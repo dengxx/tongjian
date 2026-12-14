@@ -1,0 +1,487 @@
+/* 舆地通鉴 · Pipeline 看板
+ * 数据源：data/pipeline_status.js (window.PIPELINE) + data/pipeline_history.js (window.PIPELINE_HISTORY)
+ * 兼容 schema v2（schema/kpis/stages/events/lines）与旧键（L0_catalog…lines_active）降级。
+ * 每 20s 重拉（script 注入 + 缓存击穿）。全部动态文本走 textContent，防注入。
+ */
+"use strict";
+
+var REFRESH_MS = 20000;
+var STALE_MS = 5 * 60 * 1000;
+var STAGE_ORDER = ["L0_radar", "L1_fetch", "L2_archive", "L3_ingest",
+  "L4_extract", "L5_material", "L6_publish", "V_verify"];
+var STAGE_LABEL = {
+  L0_radar: "雷达", L1_fetch: "采集", L2_archive: "归档", L3_ingest: "入库",
+  L4_extract: "抽取", L5_material: "素材/考据", L6_publish: "产出/发布", V_verify: "验证"
+};
+var STATE_LABEL = {
+  running: "运行中", ok: "正常", warn: "告警",
+  blocked: "受阻", manual: "人工驱动", idle: "空闲"
+};
+var KPI_DEFS = [
+  { key: "books", label: "古籍 · 部" },
+  { key: "chars", label: "字符总量" },
+  { key: "passages", label: "段落" },
+  { key: "mentions", label: "地名提及" },
+  { key: "evidence", label: "证据链" },
+  { key: "material_verified", label: "素材已核" },
+  { key: "material_total", label: "素材总量" },
+  { key: "material_s", label: "S 级素材" },
+  { key: "research", label: "研究稿" },
+  { key: "verify_ok", label: "验证通过" }
+];
+var HIST_SERIES = [
+  { key: "books", label: "古籍（部）", color: "#5b9dff" },
+  { key: "evidence", label: "证据链", color: "#45c07d" },
+  { key: "material_verified", label: "素材已核", color: "#e6b455" }
+];
+
+var gPipe = null;          // 最近一次成功加载的 window.PIPELINE
+var gHist = null;
+var gLoadOk = false;       // 本轮 status.js 是否加载成功
+var gLoadErr = false;      // 是否出现加载失败（网络/404）
+var gLastTopTs = null;     // 事件流上次首条 ts（新事件高亮用）
+var gPrevSamples = null;   // 上一轮 history 样本数（KPI 趋势）
+
+function $(id) { return document.getElementById(id); }
+function setText(el, s) { if (el) el.textContent = (s === null || s === undefined) ? "" : String(s); }
+function fmtNum(n) {
+  if (typeof n !== "number" || !isFinite(n)) return "—";
+  return n.toLocaleString("en-US");
+}
+function parseTs(s) {
+  if (!s || typeof s !== "string") return null;
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+}
+function fmtRel(tsStr, nowMs) {
+  var d = parseTs(tsStr);
+  if (!d || isNaN(d.getTime())) return tsStr ? String(tsStr) : "—";
+  var diff = Math.max(0, (nowMs !== undefined ? nowMs : Date.now()) - d.getTime());
+  if (diff < 60 * 1000) return Math.floor(diff / 1000) + " 秒前";
+  if (diff < 3600 * 1000) return Math.floor(diff / 60 / 1000) + " 分钟前";
+  if (diff < 86400 * 1000) return Math.floor(diff / 3600 / 1000) + " 小时前";
+  return Math.floor(diff / 86400 / 1000) + " 天前";
+}
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+
+/* ---------- 数据加载 ---------- */
+function loadScriptOnce(src) {
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement("script");
+    s.dataset.dshData = "1";
+    s.src = src + "?t=" + Date.now();      // 缓存击穿
+    s.onload = function () { resolve(); };
+    s.onerror = function () { reject(new Error("load failed: " + src)); };
+    document.head.appendChild(s);
+    // 清理旧的数据 script，防止 head 无限增长
+    var olds = document.querySelectorAll("script[data-dsh-data='1']");
+    for (var i = 0; i < olds.length - 1; i++) olds[i].remove();
+  });
+}
+function loadData() {
+  gPipe = null; gHist = null; gLoadOk = false; gLoadErr = false;
+  return loadScriptOnce("data/pipeline_status.js").then(function () {
+    gPipe = window.PIPELINE || null;
+    gLoadOk = !!gPipe;
+    return loadScriptOnce("data/pipeline_history.js");
+  }).then(function () {
+    gHist = window.PIPELINE_HISTORY || null;
+  }).catch(function () {
+    gLoadErr = true;
+  }).then(function () {
+    renderAll();
+  });
+}
+
+/* ---------- 页头 / 连接态 ---------- */
+function renderHeader(nowMs) {
+  var conn = $("conn"), connText = $("connText"), updAt = $("updAt");
+  conn.className = "conn";
+  if (!gLoadOk) {
+    conn.classList.add("conn--err");
+    setText(connText, gLoadErr ? "连接失败" : "等待数据…");
+    setText(updAt, "尚未取到任何快照");
+    document.title = "舆地通鉴 · Pipeline（离线）";
+    return;
+  }
+  var updated = gPipe && gPipe.updated;
+  var d = parseTs(updated);
+  var age = d ? (nowMs - d.getTime()) : NaN;
+  var rel = fmtRel(updated, nowMs);
+  var connCls, connStr;
+  if (!d || isNaN(age) || age < 0) { connCls = "conn--stale"; connStr = "时间戳异常"; }
+  else if (age > STALE_MS) { connCls = "conn--stale"; connStr = "数据过期 · " + rel; }
+  else { connCls = "conn--ok"; connStr = "实时正常 · " + rel; }
+  conn.classList.add(connCls);
+  setText(connText, connStr);
+  setText(updAt, "快照 " + (updated || "—"));
+  document.title = "舆地通鉴 · Pipeline · " + rel;
+}
+
+/* ---------- 降级提示 ---------- */
+function renderBanner() {
+  var b = $("banner");
+  b.textContent = "";
+  if (gLoadOk && gPipe && !(gPipe.stages && gPipe.stages.length)) {
+    b.classList.remove("hidden");
+    setText(b, "当前快照为旧版结构（无 stages 字段），已降级展示基础指标；待 schema v2 快照推送后自动呈现完整 8 阶段视图。");
+  } else if (gLoadOk) {
+    b.classList.add("hidden");
+  } else {
+    b.classList.add("hidden");
+  }
+}
+
+/* ---------- KPI ---------- */
+function kpisFromLegacy(p) {
+  var l2 = p && p.L2_ingest || {};
+  var l3 = p && p.L3_geo || {};
+  return {
+    books: typeof l2.books === "number" ? l2.books : null,
+    chars: typeof l2.chars === "number" ? l2.chars : null,
+    mentions: typeof l3.mentions === "number" ? l3.mentions : null,
+    evidence: null, passages: null,
+    material_verified: null, material_total: null, material_s: null,
+    research: null, verify_ok: null
+  };
+}
+function lastSampleK() {
+  var s = gHist && gHist.samples;
+  if (s && s.length && s[s.length - 1] && s[s.length - 1].k) return s[s.length - 1].k;
+  return null;
+}
+function renderKpis(nowMs) {
+  var row = $("kpiRow");
+  row.textContent = "";
+  if (!gLoadOk) return;
+  var isV2 = gPipe && typeof gPipe.schema === "number" && gPipe.schema >= 2 && gPipe.kpis;
+  var k = isV2 ? gPipe.kpis : kpisFromLegacy(gPipe);
+  var prev = lastSampleK();
+  KPI_DEFS.forEach(function (def) {
+    var v = k ? k[def.key] : null;
+    var card = el("div", "kpi");
+    card.appendChild(el("div", "kpi-label", def.label));
+    card.appendChild(el("div", "kpi-value", fmtNum(v)));
+    var delta = el("div", "kpi-delta");
+    if (prev && typeof prev[def.key] === "number" && typeof v === "number" && v !== prev[def.key]) {
+      var diffv = v - prev[def.key];
+      delta.classList.add(diffv > 0 ? "up" : "down");
+      setText(delta, (diffv > 0 ? "▲ " : "▼ ") + fmtNum(Math.abs(diffv)) + " 较上一采样");
+    }
+    card.appendChild(delta);
+    row.appendChild(card);
+  });
+}
+
+/* ---------- 阶段卡片 ---------- */
+function sortStages(stages) {
+  return stages.slice().sort(function (a, b) {
+    var ia = STAGE_ORDER.indexOf(a && a.id), ib = STAGE_ORDER.indexOf(b && b.id);
+    if (ia === -1) ia = 99; if (ib === -1) ib = 99;
+    return ia - ib;
+  });
+}
+function stageCard(st) {
+  var card = el("div", "stage");
+  var top = el("div", "stage-top");
+  top.appendChild(el("span", "stage-layer", st.layer || (st.id || "").split("_")[0] || "—"));
+  top.appendChild(el("span", "stage-name", st.name || STAGE_LABEL[st.id] || st.id || "未知阶段"));
+  var state = STATE_LABEL[st.state] ? st.state : "idle";
+  var badge = el("span", "badge badge--" + state, STATE_LABEL[state]);
+  top.appendChild(badge);
+  card.appendChild(top);
+
+  var p = st.progress || null;
+  var pct = (p && typeof p.pct === "number") ? Math.max(0, Math.min(100, p.pct)) : null;
+  if (pct !== null) {
+    var prog = el("div", "prog");
+    var bar = el("div", "prog-bar");
+    bar.style.width = pct.toFixed(1) + "%";
+    prog.appendChild(bar);
+    var meta = el("div", "prog-meta");
+    meta.appendChild(el("span", null, pct.toFixed(1) + "%"));
+    meta.appendChild(el("span", null,
+      (p.done !== undefined && p.done !== null ? fmtNum(p.done) : "—") +
+      " / " + (p.total !== undefined && p.total !== null ? fmtNum(p.total) : "—") +
+      (p.unit ? " " + p.unit : "")));
+    card.appendChild(prog);
+    card.appendChild(meta);
+  }
+
+  if (st.summary) card.appendChild(el("div", "stage-summary", st.summary));
+
+  if (st.metrics && st.metrics.length) {
+    var mwrap = el("div", "stage-metrics");
+    st.metrics.forEach(function (m) {
+      if (!m) return;
+      var item = el("span", "m");
+      item.appendChild(document.createTextNode((m.label || "—") + " "));
+      item.appendChild(el("b", null, m.value !== undefined && m.value !== null ? m.value : "—"));
+      mwrap.appendChild(item);
+    });
+    if (mwrap.childNodes.length) card.appendChild(mwrap);
+  }
+
+  var det = st.detail;
+  var hasDet = det && (typeof det === "object" && Object.keys(det).length);
+  if (hasDet) {
+    card.classList.add("clickable");
+    var detBox = el("div", "stage-detail hidden");
+    Object.keys(det).forEach(function (k) {
+      var row = el("div", "d-row");
+      row.appendChild(el("span", "d-key", k));
+      var v = det[k];
+      var vs;
+      if (Array.isArray(v)) vs = v.join("、");
+      else if (v && typeof v === "object") vs = JSON.stringify(v);
+      else vs = String(v);
+      row.appendChild(el("span", "d-val", vs.length > 220 ? vs.slice(0, 220) + "…" : vs));
+      detBox.appendChild(row);
+    });
+    card.appendChild(detBox);
+    card.appendChild(el("div", "stage-hint", "点击展开/收起详情"));
+    card.addEventListener("click", function () { detBox.classList.toggle("hidden"); });
+  }
+
+  var foot = el("div", "stage-foot");
+  setText(foot, st.updated_at ? "阶段数据更新于 " + fmtRel(st.updated_at, Date.now()) : "");
+  card.appendChild(foot);
+  return card;
+}
+
+/* 旧键 → 伪 stages（降级，不白屏） */
+function legacyStages(p) {
+  var out = [];
+  function push(id, layer, state, summary, metrics) {
+    out.push({ id: id, name: STAGE_LABEL[id] || id, layer: layer, state: state,
+      summary: summary, metrics: metrics, updated_at: p && p.updated, detail: null });
+  }
+  var l0 = p && p.L0_catalog || {};
+  var radar = l0.radar || {};
+  var src = l0.sources || {};
+  var srcMetrics = Object.keys(src).map(function (k) { return { label: k, value: fmtNum(src[k]) }; });
+  push("L0_radar", "L0", radar.covered ? "ok" : "idle",
+    "雷达源覆盖 " + (radar.covered || 0) + "/" + (radar.total || 19) +
+    "；待处理 " + (radar.pending !== undefined ? radar.pending : "—") + " 条",
+    srcMetrics);
+
+  var l1 = p && p.L1_fetch || {};
+  var gw = l1.guji_work || {};
+  var lines = p && p.lines_active || [];
+  push("L1_fetch", "L1", lines.length ? "running" : "idle",
+    "古籍队列 done=" + (gw.done || 0) + " queued=" + (gw.queued || 0) +
+    " hold=" + (gw.hold || 0) + " 大部头=" + (gw.big || 0) +
+    "；活动线 " + lines.length + " 条",
+    [{ label: "排队", value: fmtNum(gw.queued) }, { label: "完成", value: fmtNum(gw.done) }]);
+
+  var l2 = p && p.L2_ingest || {};
+  push("L3_ingest", "L3", "ok",
+    "已入库 " + fmtNum(l2.books) + " 部 / " + fmtNum(l2.chars) + " 字符；入库 worker " + (l2.workers || 0),
+    [{ label: "书籍", value: fmtNum(l2.books) }, { label: "字符", value: fmtNum(l2.chars) }]);
+
+  var l3 = p && p.L3_geo || {};
+  push("L4_extract", "L4", "warn",
+    "旧快照合并视图：地名提及 " + fmtNum(l3.mentions) + "，消歧解析 " + fmtNum(l3.resolved),
+    [{ label: "提及", value: fmtNum(l3.mentions) }, { label: "解析", value: fmtNum(l3.resolved) }]);
+
+  var l4 = p && p.L4_engines || {};
+  var yange = l4.yange || {};
+  var gate = typeof yange.gate === "string" ? yange.gate : "";
+  var gateState = gate.indexOf("fail") === 0 ? "blocked" : "warn";
+  push("L5_material", "L5", "manual",
+    "旧快照无素材分状态；引擎闸门 yange gate = " + (gate || "—"),
+    [{ label: "claims", value: fmtNum(yange.claims) }, { label: "闸门", value: gate || "—" }]);
+
+  push("L6_publish", "L6", "warn", "旧快照无发布状态；发布循环由 publish_site.py 推送", []);
+  push("V_verify", "V", "warn", "旧快照无验证汇总；待 W1 verify_report 接入", []);
+  push("L2_archive", "L2", "warn", "旧快照无归档覆盖数据；待 v2 快照", []);
+  return out;
+}
+
+function renderStages() {
+  var grid = $("stageGrid");
+  grid.textContent = "";
+  if (!gLoadOk) {
+    grid.appendChild(el("div", "ev-empty", "尚未取到快照数据。页面每 20 秒重试；若长时间无数据请检查发布循环。"));
+    return;
+  }
+  var stages = (gPipe && Array.isArray(gPipe.stages) && gPipe.stages.length)
+    ? sortStages(gPipe.stages)
+    : legacyStages(gPipe);
+  stages.forEach(function (st) { grid.appendChild(stageCard(st)); });
+}
+
+/* ---------- 事件流 ---------- */
+function renderEvents() {
+  var list = $("eventList");
+  var prevTop = gLastTopTs;
+  list.textContent = "";
+  var evs = (gLoadOk && gPipe && Array.isArray(gPipe.events)) ? gPipe.events.slice(0, 40) : [];
+  if (!evs.length) {
+    list.appendChild(el("li", "ev-empty", gLoadOk ? "暂无事件（等待调度器写入 pipeline_event）" : "尚未取到快照数据"));
+    gLastTopTs = prevTop;
+    return;
+  }
+  var newTop = evs[0] && evs[0].ts;
+  var freshCount = (prevTop && newTop && prevTop !== newTop) ? 3 : 0;
+  evs.forEach(function (ev, i) {
+    if (!ev) return;
+    var li = el("li", "ev ev--" + (ev.kind || "info"));
+    if (i < freshCount) li.classList.add("fresh");
+    li.appendChild(el("span", "ev-ts", (ev.ts || "—").slice(5)));   // 去掉年份，省宽
+    li.appendChild(el("span", "ev-stage", ev.stage || "system"));
+    li.appendChild(el("span", "ev-msg", ev.message || ""));
+    list.appendChild(li);
+  });
+  gLastTopTs = newTop;
+}
+
+/* ---------- 历史趋势 ---------- */
+function sparkSVG(values, color, w, h, pad) {
+  pad = pad || 3;
+  var n = values.length;
+  var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+  if (max === min) { max = min + 1; }
+  var pts = values.map(function (v, i) {
+    var x = pad + (w - pad * 2) * (n === 1 ? 0.5 : i / (n - 1));
+    var y = h - pad - (h - pad * 2) * ((v - min) / (max - min));
+    return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  });
+  var svgNS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.classList.add("hist-svg");
+  var areaPts = pts.slice();
+  areaPts.push([pts[pts.length - 1][0], h - 1], [pts[0][0], h - 1]);
+  var area = document.createElementNS(svgNS, "polygon");
+  area.setAttribute("points", areaPts.map(function (p) { return p.join(","); }).join(" "));
+  area.setAttribute("fill", color);
+  area.setAttribute("opacity", "0.12");
+  svg.appendChild(area);
+  var line = document.createElementNS(svgNS, "polyline");
+  line.setAttribute("points", pts.map(function (p) { return p.join(","); }).join(" "));
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", color);
+  line.setAttribute("stroke-width", "1.8");
+  line.setAttribute("stroke-linejoin", "round");
+  line.setAttribute("stroke-linecap", "round");
+  svg.appendChild(line);
+  var last = pts[pts.length - 1];
+  var dot = document.createElementNS(svgNS, "circle");
+  dot.setAttribute("cx", last[0]); dot.setAttribute("cy", last[1]); dot.setAttribute("r", "2.6");
+  dot.setAttribute("fill", color);
+  svg.appendChild(dot);
+  return svg;
+}
+function renderHistory() {
+  var box = $("histCharts");
+  box.textContent = "";
+  var strip = $("stageStrip");
+  strip.textContent = "";
+  var samples = gHist && Array.isArray(gHist.samples) ? gHist.samples : [];
+  if (!samples.length) {
+    box.appendChild(el("div", "hist-empty", "历史采样积累中（快照循环每 ≥120s 采一条，保留 12 小时）…"));
+    return;
+  }
+  HIST_SERIES.forEach(function (def) {
+    var pts = [];
+    samples.forEach(function (s) {
+      var k = s && s.k;
+      if (k && typeof k[def.key] === "number") pts.push({ t: s.t, v: k[def.key] });
+    });
+    if (!pts.length) return;
+    var card = el("div", "hist-card");
+    var head = el("div", "hist-head");
+    head.appendChild(el("span", "hist-label", def.label));
+    head.appendChild(el("span", "hist-now", fmtNum(pts[pts.length - 1].v)));
+    card.appendChild(head);
+    var values = pts.map(function (p) { return p.v; });
+    card.appendChild(sparkSVG(values, def.color, 300, 54, 4));
+    card.appendChild(el("div", "hist-range",
+      pts.length + " 个采样 · " + (pts[0].t || "").slice(5, 16) + " → " + (pts[pts.length - 1].t || "").slice(5, 16)));
+    box.appendChild(card);
+  });
+  if (!box.childNodes.length) {
+    box.appendChild(el("div", "hist-empty", "历史采样暂无可绘序列…"));
+  }
+
+  /* 阶段状态条带（每阶段一行，时间→右） */
+  var stageIds = [];
+  samples.forEach(function (s) {
+    var sMap = s && s.s;
+    if (sMap) Object.keys(sMap).forEach(function (id) {
+      if (stageIds.indexOf(id) === -1) stageIds.push(id);
+    });
+  });
+  stageIds.sort(function (a, b) {
+    var ia = STAGE_ORDER.indexOf(a), ib = STAGE_ORDER.indexOf(b);
+    if (ia === -1) ia = 99; if (ib === -1) ib = 99;
+    return ia - ib;
+  });
+  if (stageIds.length) {
+    stageIds.forEach(function (id) {
+      var row = el("div", "strip-row");
+      row.appendChild(el("span", "strip-name", id));
+      var cells = el("div", "strip-cells");
+      samples.forEach(function (s) {
+        var stv = s && s.s && s.s[id];
+        var cell = el("span", "strip-cell" + (stv ? " st-" + String(stv).toUpperCase() : ""));
+        cell.title = (s.t || "") + " " + id + " = " + (stv || "—");
+        cells.appendChild(cell);
+      });
+      row.appendChild(cells);
+      strip.appendChild(row);
+    });
+  }
+}
+
+/* ---------- 页脚 ---------- */
+function renderFooter() {
+  var f = $("ftrBody");
+  f.textContent = "";
+  f.appendChild(document.createTextNode("数据源 data/map/pipeline_status.js · 每 " + (REFRESH_MS / 1000) + " 秒自动刷新"));
+  if (gLoadOk && gPipe && gPipe.updated) {
+    f.appendChild(el("span", null, " · 快照生成 " + gPipe.updated));
+  }
+  if (gHist && Array.isArray(gHist.samples) && gHist.samples.length) {
+    f.appendChild(el("span", null, " · 历史采样 " + gHist.samples.length + " 条"));
+  }
+  fetch("data/meta.json?t=" + Date.now()).then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (meta) {
+    if (meta && meta.built_at) {
+      f.appendChild(el("span", null, " · 页面发布 " + meta.built_at));
+    }
+  }).catch(function () { /* meta 缺失不打扰 */ });
+}
+
+function renderLocalLink() {
+  var host = location.hostname;
+  var isLocal = host === "127.0.0.1" || host === "localhost" || host === "[::1]" || host === "";
+  var a = $("localPanelLink");
+  if (isLocal) a.classList.remove("hidden"); else a.classList.add("hidden");
+}
+
+function renderAll() {
+  var nowMs = Date.now();
+  renderHeader(nowMs);
+  renderBanner();
+  renderKpis(nowMs);
+  renderStages();
+  renderEvents();
+  renderHistory();
+  renderFooter();
+  renderLocalLink();
+}
+
+/* ---------- 启动 ---------- */
+renderAll();                 // 先渲染空骨架，避免白屏
+loadData();
+setInterval(loadData, REFRESH_MS);

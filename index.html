@@ -1,3 +1,63 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>舆地通鉴 · Pipeline</title>
-<meta http-equiv="refresh" content="30"><style>body{font-family:system-ui;background:#0f1420;color:#dde4f0;padding:40px}code{color:#7fb0ff}</style></head>
-<body><h1>舆地通鉴 · Pipeline 状态页</h1><p>站点已就绪，等待首个快照推送（publish_site.py）。</p><p>每 10 分钟由调度员定时推送。</p></body></html>
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>舆地通鉴 · Pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap hdr-row">
+    <div class="hdr-left">
+      <h1 class="brand">舆地通鉴<span class="brand-dot">·</span>Pipeline</h1>
+      <p class="subtitle">古籍地名考据流水线 · 半实时状态看板</p>
+    </div>
+    <div class="hdr-right">
+      <div id="conn" class="conn conn--unknown">
+        <span class="conn-dot"></span><span id="connText">连接中…</span>
+      </div>
+      <div id="updAt" class="upd-at">等待数据…</div>
+      <nav class="hdr-links">
+        <a href="https://github.com/dengxx/yuditongjian-site" target="_blank" rel="noopener">站点仓库</a>
+        <a href="data/pipeline_status.js?t=meta" target="_blank" rel="noopener">数据源</a>
+        <a id="localPanelLink" href="http://127.0.0.1:8471/yudi_pipeline.html" target="_blank" rel="noopener" class="hidden">本地面板</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="banner" class="banner hidden"></section>
+
+  <section aria-label="关键指标">
+    <div id="kpiRow" class="kpi-row"></div>
+  </section>
+
+  <section aria-label="阶段流水线">
+    <h2 class="sec-title">阶段流水线<span class="sec-sub">L0 → V · 8 阶段</span></h2>
+    <div id="stageGrid" class="stage-grid"></div>
+  </section>
+
+  <div class="cols">
+    <section class="col-events" aria-label="事件流">
+      <h2 class="sec-title">事件流<span class="sec-sub">最近 40 条 · 新在上</span></h2>
+      <ol id="eventList" class="event-list"></ol>
+    </section>
+    <section class="col-hist" aria-label="历史趋势">
+      <h2 class="sec-title">历史趋势<span class="sec-sub">近 12 小时采样</span></h2>
+      <div id="histCharts" class="hist"></div>
+      <div id="stageStrip" class="stage-strip"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap" id="ftrBody">数据源 data/map/pipeline_status.js · 每 20 秒自动刷新</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
