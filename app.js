@@ -343,6 +343,19 @@ function renderEvents() {
 }
 
 /* ---------- 历史趋势 ---------- */
+/* history 采样时间兼容两种形态：契约字符串 "YYYY-MM-DD HH:MM:SS" 与 epoch 秒（数字） */
+function fmtHistT(t) {
+  if (typeof t === "number") {
+    var d = new Date(t < 1e12 ? t * 1000 : t); // 秒 / 毫秒都容忍
+    if (!isNaN(d.getTime())) {
+      function p2(n) { return (n < 10 ? "0" : "") + n; }
+      return p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " +
+        p2(d.getHours()) + ":" + p2(d.getMinutes());
+    }
+    return String(t);
+  }
+  return String(t == null ? "" : t);
+}
 function sparkSVG(values, color, w, h, pad) {
   pad = pad || 3;
   var n = values.length;
@@ -405,7 +418,7 @@ function renderHistory() {
     var values = pts.map(function (p) { return p.v; });
     card.appendChild(sparkSVG(values, def.color, 300, 54, 4));
     card.appendChild(el("div", "hist-range",
-      pts.length + " 个采样 · " + (pts[0].t || "").slice(5, 16) + " → " + (pts[pts.length - 1].t || "").slice(5, 16)));
+      pts.length + " 个采样 · " + fmtHistT(pts[0].t) + " → " + fmtHistT(pts[pts.length - 1].t)));
     box.appendChild(card);
   });
   if (!box.childNodes.length) {
@@ -433,7 +446,7 @@ function renderHistory() {
       samples.forEach(function (s) {
         var stv = s && s.s && s.s[id];
         var cell = el("span", "strip-cell" + (stv ? " st-" + String(stv).toUpperCase() : ""));
-        cell.title = (s.t || "") + " " + id + " = " + (stv || "—");
+        cell.title = fmtHistT(s.t) + " " + id + " = " + (stv || "—");
         cells.appendChild(cell);
       });
       row.appendChild(cells);
