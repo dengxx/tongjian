@@ -1,7 +1,7 @@
 {
-  "built_at": "2026-12-14 22:59:23",
-  "pipeline_updated": "2026-12-14 22:59:23",
-  "schema": null,
+  "built_at": "2026-12-14 23:03:21",
+  "pipeline_updated": "2026-12-14 23:03:21",
+  "schema": 2,
   "generator": "tools/publish_site.py",
   "url": "https://dengxx.github.io/yuditongjian-site/"
 }
