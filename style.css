@@ -107,6 +107,50 @@ main { flex: 1; padding: 18px 0 30px; }
 .kpi-delta { font-size: 11px; margin-top: 1px; color: var(--tx-3); min-height: 14px; }
 .kpi-delta.up { color: var(--ok); }
 .kpi-delta.down { color: var(--err); }
+.kpi-spark { display: block; width: 100%; height: 22px; margin-top: 5px; }
+
+/* ---------- W13 趋势区 ---------- */
+.trend-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-top: 26px;
+}
+.trend-head .sec-title { margin: 0; }
+.range-switch {
+  display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+  overflow: hidden; background: var(--panel);
+}
+.range-switch button {
+  appearance: none; border: none; background: transparent; cursor: pointer;
+  color: var(--tx-3); font-size: 12px; font-family: inherit;
+  padding: 4px 14px; transition: color .15s, background .15s;
+}
+.range-switch button + button { border-left: 1px solid var(--line); }
+.range-switch button:hover { color: var(--tx); }
+.range-switch button.on { background: var(--panel-2); color: var(--acc); }
+.trend-grid {
+  display: grid; gap: 12px; margin-top: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.trend-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 10px 12px 8px; min-width: 0;
+}
+.trend-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.trend-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.trend-label { font-size: 13px; font-weight: 600; color: var(--tx-2); white-space: nowrap; }
+.trend-now-wrap { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+.trend-now { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trend-delta { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.trend-delta.up { color: var(--ok); }
+.trend-delta.down { color: var(--err); }
+.trend-delta.flat { color: var(--tx-3); }
+.trend-n { color: var(--tx-3); font-size: 10.5px; white-space: nowrap; }
+.trend-svg { display: block; width: 100%; height: 64px; margin-top: 4px; }
+.trend-axis {
+  display: flex; justify-content: space-between; gap: 8px;
+  color: var(--tx-3); font-size: 10.5px; margin-top: 2px;
+  font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap;
+}
 
 /* ---------- 阶段卡片 ---------- */
 .stage-grid {

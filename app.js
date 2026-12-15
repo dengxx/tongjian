@@ -445,6 +445,121 @@ function sparkSVG(values, color, w, h, pad) {
   svg.appendChild(dot);
   return svg;
 }
+/* ---------- W13 趋势区（大图 + 时间轴 + 起止/变化标注 + 12h/24h/全部） ---------- */
+function inTrendRange(e, refE) {
+  var win = TREND_RANGE_S[gTrendRange];
+  if (!win || typeof e !== "number" || typeof refE !== "number") return true;
+  return e >= refE - win;
+}
+function trendSVG(pts, color, w, h, pad) {
+  pad = pad || 4;
+  var values = pts.map(function (p) { return p.v; });
+  var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+  if (max === min) { max = min + 1; }
+  var n = pts.length;
+  var x0 = typeof pts[0].e === "number" ? pts[0].e : 0;
+  var x1 = typeof pts[n - 1].e === "number" ? pts[n - 1].e : x0 + 1;
+  var span = (x1 - x0) || 1;
+  var svgNS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.classList.add("trend-svg");
+  var pts2 = pts.map(function (p) {
+    var fx = typeof p.e === "number" ? (p.e - x0) / span : (n === 1 ? 0.5 : pts.indexOf(p) / (n - 1));
+    var y = h - pad - (h - pad * 2) * ((p.v - min) / (max - min));
+    return [Math.round((pad + (w - pad * 2) * fx) * 10) / 10, Math.round(y * 10) / 10];
+  });
+  var areaPts = pts2.slice();
+  areaPts.push([pts2[pts2.length - 1][0], h - 1], [pts2[0][0], h - 1]);
+  var area = document.createElementNS(svgNS, "polygon");
+  area.setAttribute("points", areaPts.map(function (p) { return p.join(","); }).join(" "));
+  area.setAttribute("fill", color);
+  area.setAttribute("opacity", "0.10");
+  svg.appendChild(area);
+  var line = document.createElementNS(svgNS, "polyline");
+  line.setAttribute("points", pts2.map(function (p) { return p.join(","); }).join(" "));
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", color);
+  line.setAttribute("stroke-width", "1.8");
+  line.setAttribute("stroke-linejoin", "round");
+  line.setAttribute("stroke-linecap", "round");
+  svg.appendChild(line);
+  var last = pts2[pts2.length - 1];
+  var dot = document.createElementNS(svgNS, "circle");
+  dot.setAttribute("cx", last[0]); dot.setAttribute("cy", last[1]); dot.setAttribute("r", "2.6");
+  dot.setAttribute("fill", color);
+  svg.appendChild(dot);
+  return svg;
+}
+function renderTrendSwitch() {
+  var box = $("trendRange");
+  if (!box) return;
+  var buttons = box.querySelectorAll("button[data-range]");
+  Array.prototype.forEach.call(buttons, function (b) {
+    b.classList.toggle("on", b.getAttribute("data-range") === gTrendRange);
+    b.onclick = function () {
+      gTrendRange = b.getAttribute("data-range") || "all";
+      renderTrendSwitch();
+      renderTrends();
+    };
+  });
+}
+function renderTrends() {
+  var grid = $("trendGrid");
+  if (!grid) return;
+  grid.textContent = "";
+  var sub = $("trendSub");
+  var samples = gHist && Array.isArray(gHist.samples) ? gHist.samples : [];
+  if (!samples.length) {
+    if (sub) setText(sub, "等待历史采样…");
+    grid.appendChild(el("div", "hist-empty", "历史采样积累中（快照循环每 ≥120s 采一条）…"));
+    return;
+  }
+  /* 过滤时间窗：以最新样本为参照，页面时钟偏移也不影响 */
+  var refE = sampleEpoch(samples[samples.length - 1]) || 0;
+  var win = TREND_RANGE_S[gTrendRange];
+  var kept = samples.filter(function (s) { return inTrendRange(sampleEpoch(s), refE); });
+  var firstT = kept.length ? fmtHistT(kept[0].t) : "—";
+  var lastT = fmtHistT(samples[samples.length - 1].t);
+  if (sub) setText(sub, kept.length + " 个采样 · " + firstT + " → " + lastT +
+    (win ? "（近 " + (gTrendRange === "12h" ? "12" : "24") + " 小时）" : "（全部 " + samples.length + " 条）"));
+  var drawn = 0;
+  TREND_SERIES.forEach(function (def) {
+    var pts = histSeries(def.key, kept);
+    if (pts.length < 2) return;
+    drawn++;
+    var v0 = pts[0].v, v1 = pts[pts.length - 1].v;
+    var diff = v1 - v0;
+    var pct = v0 ? Math.round(diff * 1000 / v0) / 10 : null;
+    var card = el("div", "trend-card");
+    var top = el("div", "trend-top");
+    var left = el("div", "trend-left");
+    left.appendChild(el("span", "trend-label", def.label));
+    var nowWrap = el("span", "trend-now-wrap");
+    nowWrap.appendChild(el("b", "trend-now", fmtNum(v1)));
+    var delta = el("span", "trend-delta " + (diff > 0 ? "up" : diff < 0 ? "down" : "flat"));
+    setText(delta, (diff > 0 ? "▲+" : diff < 0 ? "▼" : "±") + fmtNum(Math.abs(diff)) +
+      (pct !== null && diff !== 0 ? "（" + (diff > 0 ? "+" : "") + pct + "%）" : ""));
+    nowWrap.appendChild(delta);
+    left.appendChild(nowWrap);
+    top.appendChild(left);
+    top.appendChild(el("span", "trend-n", pts.length + " 点"));
+    card.appendChild(top);
+    card.appendChild(trendSVG(pts, def.color, 300, 64, 5));
+    var axis = el("div", "trend-axis");
+    axis.appendChild(el("span", null, "起 " + fmtHistT(pts[0].t) + " · " + fmtNum(v0)));
+    var mid = pts[Math.floor(pts.length / 2)];
+    axis.appendChild(el("span", null, mid ? fmtHistT(mid.t) : ""));
+    axis.appendChild(el("span", null, "止 " + fmtHistT(pts[pts.length - 1].t) + " · " + fmtNum(v1)));
+    card.appendChild(axis);
+    grid.appendChild(card);
+  });
+  if (!drawn) {
+    grid.appendChild(el("div", "hist-empty", "该时间窗内暂无可绘序列（历史样本较少或键缺失）…"));
+  }
+}
+
 function renderHistory() {
   var box = $("histCharts");
   box.textContent = "";
@@ -498,7 +613,8 @@ function renderHistory() {
       samples.forEach(function (s) {
         var stv = s && s.s && s.s[id];
         var cell = el("span", "strip-cell" + (stv ? " st-" + String(stv).toUpperCase() : ""));
-        cell.title = fmtHistT(s.t) + " " + id + " = " + (stv || "—");
+        cell.title = fmtHistT(s.t) + " " + (STAGE_LABEL[id] || id) +
+          " = " + (STATE_LABEL[stv] || stv || "—");
         cells.appendChild(cell);
       });
       row.appendChild(cells);
@@ -511,7 +627,8 @@ function renderHistory() {
 function renderFooter() {
   var f = $("ftrBody");
   f.textContent = "";
-  f.appendChild(document.createTextNode("数据源 data/map/pipeline_status.js · 每 " + (REFRESH_MS / 1000) + " 秒自动刷新"));
+  f.appendChild(document.createTextNode("数据源 data/map/pipeline_status.js · 页面每 " +
+    (REFRESH_MS / 1000) + " 秒刷新 · 发布线" + UPDATE_NOTE));
   if (gLoadOk && gPipe && gPipe.updated) {
     f.appendChild(el("span", null, " · 快照生成 " + gPipe.updated));
   }
@@ -542,6 +659,8 @@ function renderAll() {
   renderStages();
   renderEvents();
   renderHistory();
+  renderTrends();
+  renderTrendSwitch();
   renderFooter();
   renderLocalLink();
 }

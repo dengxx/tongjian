@@ -41,6 +41,18 @@
     <div id="stageGrid" class="stage-grid"></div>
   </section>
 
+  <section aria-label="指标趋势">
+    <div class="trend-head">
+      <h2 class="sec-title">趋势<span class="sec-sub" id="trendSub">从 pipeline_history 采样取数</span></h2>
+      <div id="trendRange" class="range-switch" role="group" aria-label="趋势时间范围">
+        <button type="button" data-range="12h">12 小时</button>
+        <button type="button" data-range="24h">24 小时</button>
+        <button type="button" data-range="all" class="on">全部</button>
+      </div>
+    </div>
+    <div id="trendGrid" class="trend-grid"></div>
+  </section>
+
   <div class="cols">
     <section class="col-events" aria-label="事件流">
       <h2 class="sec-title">事件流<span class="sec-sub">最近 40 条 · 新在上</span></h2>
@@ -55,7 +67,7 @@
 </main>
 
 <footer class="ftr">
-  <div class="wrap" id="ftrBody">数据源 data/map/pipeline_status.js · 每 20 秒自动刷新</div>
+  <div class="wrap" id="ftrBody">数据源 data/map/pipeline_status.js · 页面每 20 秒刷新 · 发布线每 30 分钟检查更新，有变更才推送</div>
 </footer>
 
 <script src="app.js"></script>
