@@ -1,12 +1,15 @@
 /* 舆地通鉴 · Pipeline 看板
  * 数据源：data/pipeline_status.js (window.PIPELINE) + data/pipeline_history.js (window.PIPELINE_HISTORY)
  * 兼容 schema v2（schema/kpis/stages/events/lines）与旧键（L0_catalog…lines_active）降级。
- * 每 20s 重拉（script 注入 + 缓存击穿）。全部动态文本走 textContent，防注入。
+ * 页面每 20s 重拉 Pages 上的数据文件（script 注入 + 缓存击穿）；
+ * 站点数据由发布线每 30 分钟检查一次、有内容变更才推送（W13）。
+ * 全部动态文本走 textContent，防注入。
  */
 "use strict";
 
 var REFRESH_MS = 20000;
-var STALE_MS = 5 * 60 * 1000;
+var STALE_MS = 45 * 60 * 1000;   // W13：发布 30 分钟/次 + Pages 部署延迟，45 分钟内不算过期
+var UPDATE_NOTE = "每 30 分钟检查更新，有变更才推送";
 var STAGE_ORDER = ["L0_radar", "L1_fetch", "L2_archive", "L3_ingest",
   "L4_extract", "L5_material", "L6_publish", "V_verify"];
 var STAGE_LABEL = {
@@ -34,6 +37,19 @@ var HIST_SERIES = [
   { key: "evidence", label: "证据链", color: "#45c07d" },
   { key: "material_verified", label: "素材已核", color: "#e6b455" }
 ];
+/* W13 趋势区大图序列（从 pipeline_history.js k 键取；旧数据缺键自动跳过） */
+var TREND_SERIES = [
+  { key: "books", label: "古籍（部）", color: "#5b9dff" },
+  { key: "chars", label: "字符总量", color: "#4cc9f0" },
+  { key: "passages", label: "段落", color: "#39b8a0" },
+  { key: "mentions", label: "地名提及", color: "#9a8cff" },
+  { key: "evidence", label: "证据链", color: "#45c07d" },
+  { key: "material_verified", label: "素材已核", color: "#e6b455" },
+  { key: "material_total", label: "素材总量", color: "#d98f4e" },
+  { key: "research", label: "研究稿", color: "#f072a8" }
+];
+var TREND_RANGE_S = { "12h": 12 * 3600, "24h": 24 * 3600, "all": null };
+var gTrendRange = "all";
 
 var gPipe = null;          // 最近一次成功加载的 window.PIPELINE
 var gHist = null;
@@ -86,16 +102,25 @@ function loadScriptOnce(src) {
 }
 function loadData() {
   gPipe = null; gHist = null; gLoadOk = false; gLoadErr = false;
+  /* W13：分两段加载——快照到手先渲染整页，历史随后补渲染（KPI 迷你线/趋势区），互不阻塞 */
   return loadScriptOnce("data/pipeline_status.js").then(function () {
     gPipe = window.PIPELINE || null;
     gLoadOk = !!gPipe;
-    return loadScriptOnce("data/pipeline_history.js");
-  }).then(function () {
-    gHist = window.PIPELINE_HISTORY || null;
   }).catch(function () {
     gLoadErr = true;
   }).then(function () {
-    renderAll();
+    renderAll();                       // 第一段：不等历史
+    return loadScriptOnce("data/pipeline_history.js").then(function () {
+      gHist = window.PIPELINE_HISTORY || null;
+    }).catch(function () {
+      gHist = null;                    // 历史缺失不阻塞、不报错
+    }).then(function () {
+      var nowMs = Date.now();
+      renderKpis(nowMs);               // 第二段：历史相关区块
+      renderHistory();
+      renderTrends();
+      renderFooter();
+    });
   });
 }
 
@@ -117,7 +142,7 @@ function renderHeader(nowMs) {
   var connCls, connStr;
   if (!d || isNaN(age) || age < 0) { connCls = "conn--stale"; connStr = "时间戳异常"; }
   else if (age > STALE_MS) { connCls = "conn--stale"; connStr = "数据过期 · " + rel; }
-  else { connCls = "conn--ok"; connStr = "实时正常 · " + rel; }
+  else { connCls = "conn--ok"; connStr = "数据 " + rel + " · 30 分钟/次"; }
   conn.classList.add(connCls);
   setText(connText, connStr);
   setText(updAt, "快照 " + (updated || "—"));
@@ -156,12 +181,32 @@ function lastSampleK() {
   if (s && s.length && s[s.length - 1] && s[s.length - 1].k) return s[s.length - 1].k;
   return null;
 }
+/* history 样本 → [{t, e(epoch 秒), v}]；缺键/非数值样本自动跳过（兼容旧数据） */
+function sampleEpoch(s) {
+  if (s && typeof s._e === "number") return s._e;
+  var d = parseTs(s && s.t);
+  return d ? Math.round(d.getTime() / 1000) : null;
+}
+function histSeries(key, samples) {
+  var pts = [];
+  (samples || []).forEach(function (s) {
+    var kk = s && s.k;
+    if (kk && typeof kk[key] === "number") pts.push({ t: s.t, e: sampleEpoch(s), v: kk[key] });
+  });
+  return pts;
+}
+function trendColor(key) {
+  for (var i = 0; i < TREND_SERIES.length; i++) if (TREND_SERIES[i].key === key) return TREND_SERIES[i].color;
+  for (var j = 0; j < HIST_SERIES.length; j++) if (HIST_SERIES[j].key === key) return HIST_SERIES[j].color;
+  return "#5b9dff";
+}
 function renderKpis(nowMs) {
   var row = $("kpiRow");
   row.textContent = "";
   if (!gLoadOk) return;
   var isV2 = gPipe && typeof gPipe.schema === "number" && gPipe.schema >= 2 && gPipe.kpis;
   var k = isV2 ? gPipe.kpis : kpisFromLegacy(gPipe);
+  var samples = gHist && Array.isArray(gHist.samples) ? gHist.samples : [];
   var prev = lastSampleK();
   KPI_DEFS.forEach(function (def) {
     var v = k ? k[def.key] : null;
@@ -175,6 +220,13 @@ function renderKpis(nowMs) {
       setText(delta, (diffv > 0 ? "▲ " : "▼ ") + fmtNum(Math.abs(diffv)) + " 较上一采样");
     }
     card.appendChild(delta);
+    /* W13：KPI 迷你趋势线（≥2 个历史采样才画；verify_ok 0/1 也画成台阶线） */
+    var pts = histSeries(def.key, samples);
+    if (pts.length >= 2) {
+      card.appendChild(sparkSVG(pts.map(function (p) { return p.v; }),
+                                trendColor(def.key), 120, 24, 2.5))
+        .classList.add("kpi-spark");
+    }
     row.appendChild(card);
   });
 }
