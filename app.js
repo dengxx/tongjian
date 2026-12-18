@@ -304,6 +304,16 @@ function stageCard(st) {
   var foot = el("div", "stage-foot");
   setText(foot, st.updated_at ? "阶段数据更新于 " + fmtRel(st.updated_at, Date.now()) : "");
   card.appendChild(foot);
+  if (st && st.id === "L5_material") {
+    var jump = el("button", "stage-jump", "查看素材图鉴 →");
+    jump.type = "button";
+    jump.addEventListener("click", function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var sec = $("materialSection");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    card.insertBefore(jump, foot);
+  }
   return card;
 }
 
@@ -651,6 +661,277 @@ function renderLocalLink() {
   if (isLocal) a.classList.remove("hidden"); else a.classList.add("hidden");
 }
 
+/* ---------- W15 素材图鉴 ---------- */
+var MAT_PAGE = 80;
+var MAT_REFRESH_MS = 300000;          // 图鉴体量 ~1MB，5 分钟刷一次即可；入库后最迟一次快照+轮询可见
+var gMat = null;
+var gMatLoaded = false;
+var gMatErr = false;
+var matState = { dim: "all", type: "all", q: "", limit: MAT_PAGE };
+
+function matGradeClass(g) {
+  g = String(g || "").toUpperCase();
+  if (g === "S") return "mat-g--s";
+  if (g === "A") return "mat-g--a";
+  if (g === "B") return "mat-g--b";
+  if (g === "C") return "mat-g--c";
+  return "";
+}
+
+function matTypeName(code) {
+  var t = gMat && gMat.types ? gMat.types[code] : null;
+  return t ? t.name : code;
+}
+
+function matDimByKey(key) {
+  if (!gMat || !Array.isArray(gMat.dims)) return null;
+  for (var i = 0; i < gMat.dims.length; i++) {
+    if (gMat.dims[i].key === key) return gMat.dims[i];
+  }
+  return null;
+}
+
+function matChip(box, text, count, on, attrs, disabled, title) {
+  var b = el("button", null);
+  b.type = "button";
+  b.setAttribute("role", "tab");
+  b.setAttribute("aria-selected", on ? "true" : "false");
+  if (on) b.classList.add("on");
+  if (disabled) b.classList.add("disabled");
+  Object.keys(attrs || {}).forEach(function (k) { b.setAttribute(k, attrs[k]); });
+  b.appendChild(document.createTextNode(text));
+  if (count !== null && count !== undefined) {
+    b.appendChild(el("span", "mat-count", count));
+  }
+  if (title) b.title = title;
+  box.appendChild(b);
+  return b;
+}
+
+function matSearchText(it) {
+  return [it.title, it.hook, it.ev, it.note, it.src, it.type, matTypeName(it.type)]
+    .join(" ").toLowerCase();
+}
+
+function matCard(it) {
+  var card = el("article", "mat-card");
+  var top = el("div", "mat-card-top");
+  top.appendChild(el("span", "mat-type", it.type + " · " + matTypeName(it.type)));
+  var g = String(it.grade || "").toUpperCase();
+  if (g) top.appendChild(el("span", "mat-grade " + matGradeClass(g), g + " 级"));
+  top.appendChild(el("span", "mat-status " + (it.status === "pending" ? "mat-status--pending" : "mat-status--ok"),
+    it.status === "pending" ? "待考" : "已核"));
+  if (typeof it.fun === "number") top.appendChild(el("span", "mat-score", "趣 " + it.fun));
+  if (typeof it.know === "number") top.appendChild(el("span", "mat-score", "知 " + it.know));
+  card.appendChild(top);
+  card.appendChild(el("h3", "mat-title", it.title || "（无标题）"));
+  if (it.hook) card.appendChild(el("div", "mat-hook", it.hook));
+  if (it.ev) {
+    var ev = el("blockquote", "mat-ev");
+    ev.appendChild(el("span", "mat-ev-tag", "证据"));
+    ev.appendChild(document.createTextNode(it.ev));
+    card.appendChild(ev);
+  }
+  if (it.note) {
+    var n = el("div", "mat-note");
+    n.appendChild(el("span", "mat-note-tag", "考据"));
+    n.appendChild(document.createTextNode(it.note));
+    card.appendChild(n);
+  }
+  if (it.src) card.appendChild(el("div", "mat-src", "出处：" + it.src));
+  return card;
+}
+
+function renderMaterials() {
+  var statsBox = $("matStats"), dimsBox = $("matDims"), typesBox = $("matTypes");
+  var head = $("matListHead"), list = $("matList"), moreWrap = $("matMoreWrap");
+  if (!statsBox || !list) return;
+  statsBox.textContent = "";
+  dimsBox.textContent = "";
+  typesBox.textContent = "";
+  head.textContent = "";
+  list.textContent = "";
+
+  if (!gMat) {
+    statsBox.appendChild(el("span", "mat-stat", gMatErr ? "素材数据加载失败，5 分钟后重试…" : "素材图鉴加载中…"));
+    moreWrap.classList.add("hidden");
+    return;
+  }
+
+  /* 概览条 */
+  [["已收录素材", gMat.total, ""], ["已核", gMat.verified, ""], ["待考", gMat.pending, ""],
+   ["S 级", gMat.s, "mat-stat--s"], ["A 级", gMat.a, ""]].forEach(function (p) {
+    var c = el("span", "mat-stat " + p[2]);
+    c.appendChild(document.createTextNode(p[0] + " "));
+    c.appendChild(el("b", null, fmtNum(p[1])));
+    statsBox.appendChild(c);
+  });
+  if (gMat.generated) statsBox.appendChild(el("span", "mat-stat mat-stat--t", "图鉴生成于 " + gMat.generated));
+
+  /* 维度页签 */
+  if (matState.dim !== "all" && !matDimByKey(matState.dim)) matState.dim = "all";
+  matChip(dimsBox, "全部维度", fmtNum(gMat.total), matState.dim === "all", { "data-dim": "all" });
+  gMat.dims.forEach(function (d) {
+    matChip(dimsBox, d.name, fmtNum(d.total), matState.dim === d.key, { "data-dim": d.key }, false,
+      d.full + " · 已核 " + fmtNum(d.verified) + " · S " + fmtNum(d.s) + " · A " + fmtNum(d.a));
+  });
+
+  /* 视角页签：单维度显示全部视角（空视角置灰为规划中），全部维度只列有素材的视角 */
+  var listTypes = [];
+  if (matState.dim === "all") {
+    Object.keys(gMat.types).forEach(function (k) { if (gMat.types[k].built) listTypes.push(k); });
+    listTypes.sort(function (a, b) {
+      var ia = parseInt(String(a).replace(/\D/g, ""), 10) || 0;
+      var ib = parseInt(String(b).replace(/\D/g, ""), 10) || 0;
+      return ia - ib;
+    });
+  } else {
+    var dim = matDimByKey(matState.dim);
+    listTypes = dim ? dim.types.slice() : [];
+  }
+  var curTypes = {};
+  listTypes.forEach(function (k) { curTypes[k] = true; });
+  if (matState.type !== "all" && !curTypes[matState.type]) matState.type = "all";
+  var sumTotal = 0, sumVerified = 0;
+  listTypes.forEach(function (k) { sumTotal += gMat.types[k].total || 0; sumVerified += gMat.types[k].verified || 0; });
+  matChip(typesBox, "全部视角 · 已核 " + fmtNum(sumVerified) + " / " + fmtNum(sumTotal), null,
+    matState.type === "all", { "data-type": "all" });
+  listTypes.forEach(function (k) {
+    var t = gMat.types[k];
+    var label = t.code + " " + t.name;
+    if (!t.built) {
+      matChip(typesBox, label, "待建", false, { "data-type": k }, true,
+        "规划中的视角：素材引擎尚未产出（" + (t.desc || t.family) + "）");
+    } else {
+      matChip(typesBox, label, fmtNum(t.total), matState.type === k, { "data-type": k }, false,
+        "已核 " + fmtNum(t.verified) + " / 共 " + fmtNum(t.total) + " · 待考 " + fmtNum(t.pending) +
+        " · S " + fmtNum(t.s) + " · A " + fmtNum(t.a) + (t.desc ? " · " + t.desc : ""));
+    }
+  });
+
+  /* 过滤 */
+  var q = String(matState.q || "").trim().toLowerCase();
+  var pool;
+  if (q) {
+    pool = gMat.items.filter(function (it) { return matSearchText(it).indexOf(q) !== -1; });
+  } else {
+    pool = gMat.items.filter(function (it) {
+      if (matState.type !== "all") return it.type === matState.type;
+      if (matState.dim !== "all") {
+        var dm = matDimByKey(matState.dim);
+        return !!(dm && dm.types.indexOf(it.type) !== -1);
+      }
+      return true;
+    });
+  }
+
+  /* 列表说明 */
+  if (q) {
+    head.appendChild(document.createTextNode("搜索「" + matState.q.trim() + "」"));
+    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条"));
+    head.appendChild(document.createTextNode("（范围：全部素材的标题 / 钩子 / 证据 / 考据）"));
+  } else if (matState.type !== "all") {
+    var sel = gMat.types[matState.type];
+    head.appendChild(document.createTextNode("视角：" + sel.code + " " + sel.name));
+    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条（已核 " + fmtNum(sel.verified) +
+      " · 待考 " + fmtNum(sel.pending) + "）"));
+    if (sel.desc) head.appendChild(el("span", "mat-desc", "说明：" + sel.desc));
+  } else if (matState.dim !== "all") {
+    var dm2 = matDimByKey(matState.dim);
+    head.appendChild(document.createTextNode("维度：" + dm2.full));
+    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条（已核 " + fmtNum(dm2.verified) + "）"));
+  } else {
+    head.appendChild(document.createTextNode("全部素材"));
+    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条"));
+    head.appendChild(document.createTextNode(" · 已核在前（S → A → B → C），待考在后"));
+  }
+
+  if (!pool.length) {
+    var emptyText;
+    if (q) emptyText = "没有匹配「" + matState.q.trim() + "」的素材，换个关键词或清空搜索。";
+    else if (matState.type !== "all" && !gMat.types[matState.type].built) {
+      emptyText = "该视角尚无素材（规划中）。" + (gMat.types[matState.type].desc || "");
+    } else emptyText = "该筛选下暂无素材。";
+    list.appendChild(el("div", "mat-empty", emptyText));
+    moreWrap.classList.add("hidden");
+    return;
+  }
+
+  var shown = pool.slice(0, matState.limit);
+  shown.forEach(function (it) { list.appendChild(matCard(it)); });
+  if (pool.length > shown.length) {
+    moreWrap.classList.remove("hidden");
+    var more = $("matMore");
+    setText(more, "加载更多（剩余 " + fmtNum(pool.length - shown.length) + " 条）");
+  } else {
+    moreWrap.classList.add("hidden");
+  }
+}
+
+function loadMaterials() {
+  return loadScriptOnce("data/pipeline_materials.js").then(function () {
+    gMat = window.PIPELINE_MATERIALS || gMat;
+    gMatLoaded = true;
+    gMatErr = !gMat;
+  }).catch(function () {
+    gMatErr = true;                    // 保留上一份图鉴，不清空
+  }).then(function () {
+    renderMaterials();
+  });
+}
+
+function matBind() {
+  var dimsBox = $("matDims"), typesBox = $("matTypes"), search = $("matSearch");
+  if (dimsBox) {
+    dimsBox.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== dimsBox && !(t.getAttribute && t.getAttribute("data-dim"))) t = t.parentNode;
+      if (!t || t === dimsBox || t.classList.contains("disabled")) return;
+      matState.dim = t.getAttribute("data-dim") || "all";
+      matState.type = "all";
+      matState.limit = MAT_PAGE;
+      renderMaterials();
+    });
+  }
+  if (typesBox) {
+    typesBox.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== typesBox && !(t.getAttribute && t.getAttribute("data-type"))) t = t.parentNode;
+      if (!t || t === typesBox) return;
+      matState.type = t.getAttribute("data-type") || "all";
+      matState.limit = MAT_PAGE;
+      renderMaterials();
+    });
+  }
+  var more = $("matMore");
+  if (more) {
+    more.addEventListener("click", function () {
+      matState.limit += MAT_PAGE;
+      renderMaterials();
+    });
+  }
+  var clear = $("matSearchClear");
+  if (search) {
+    search.addEventListener("input", function () {
+      matState.q = search.value || "";
+      matState.limit = MAT_PAGE;
+      if (clear) {
+        if (matState.q) clear.classList.remove("hidden"); else clear.classList.add("hidden");
+      }
+      renderMaterials();
+    });
+  }
+  if (clear) {
+    clear.addEventListener("click", function () {
+      if (search) { search.value = ""; search.focus(); }
+      matState.q = "";
+      matState.limit = MAT_PAGE;
+      clear.classList.add("hidden");
+      renderMaterials();
+    });
+  }
+}
+
 function renderAll() {
   var nowMs = Date.now();
   renderHeader(nowMs);
@@ -666,6 +947,8 @@ function renderAll() {
 }
 
 /* ---------- 启动 ---------- */
+matBind();
 renderAll();                 // 先渲染空骨架，避免白屏
-loadData();
+loadData().then(loadMaterials);
 setInterval(loadData, REFRESH_MS);
+setInterval(loadMaterials, MAT_REFRESH_MS);

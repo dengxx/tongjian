@@ -21,6 +21,7 @@
       </div>
       <div id="updAt" class="upd-at">等待数据…</div>
       <nav class="hdr-links">
+        <a href="#materialSection">素材图鉴</a>
         <a href="https://github.com/dengxx/yuditongjian-site" target="_blank" rel="noopener">站点仓库</a>
         <a href="data/pipeline_status.js?t=meta" target="_blank" rel="noopener">数据源</a>
         <a id="localPanelLink" href="http://127.0.0.1:8471/yudi_pipeline.html" target="_blank" rel="noopener" class="hidden">本地面板</a>
@@ -39,6 +40,22 @@
   <section aria-label="阶段流水线">
     <h2 class="sec-title">阶段流水线<span class="sec-sub">L0 → V · 8 阶段</span></h2>
     <div id="stageGrid" class="stage-grid"></div>
+  </section>
+
+  <section id="materialSection" aria-label="素材图鉴">
+    <div class="mat-head">
+      <h2 class="sec-title">素材图鉴<span class="sec-sub" id="matSub">7 维度 · 53 视角 · 逐条素材可查</span></h2>
+      <div class="mat-search">
+        <input id="matSearch" type="search" placeholder="搜标题 / 钩子 / 考据 / 引文…" autocomplete="off" spellcheck="false" aria-label="搜索素材">
+        <button id="matSearchClear" type="button" class="hidden" aria-label="清空搜索">×</button>
+      </div>
+    </div>
+    <div id="matStats" class="mat-stats"></div>
+    <div id="matDims" class="mat-dims" role="tablist" aria-label="素材维度"></div>
+    <div id="matTypes" class="mat-types" role="tablist" aria-label="素材视角"></div>
+    <div id="matListHead" class="mat-listhead"></div>
+    <div id="matList" class="mat-list"></div>
+    <div id="matMoreWrap" class="mat-more-wrap hidden"><button id="matMore" type="button">加载更多</button></div>
   </section>
 
   <section aria-label="指标趋势">
