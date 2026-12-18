@@ -44,7 +44,7 @@
 
   <section id="materialSection" aria-label="素材图鉴">
     <div class="mat-head">
-      <h2 class="sec-title">素材图鉴<span class="sec-sub" id="matSub">7 维度 · 53 视角 · 逐条素材可查</span></h2>
+      <h2 class="sec-title">素材图鉴<span class="sec-sub" id="matSub">13 维度 · 106 视角 · 逐条素材可查</span></h2>
       <div class="mat-search">
         <input id="matSearch" type="search" placeholder="搜标题 / 钩子 / 考据 / 引文…" autocomplete="off" spellcheck="false" aria-label="搜索素材">
         <button id="matSearchClear" type="button" class="hidden" aria-label="清空搜索">×</button>
@@ -52,6 +52,11 @@
     </div>
     <div id="matStats" class="mat-stats"></div>
     <div id="matDims" class="mat-dims" role="tablist" aria-label="素材维度"></div>
+    <div class="mat-lensbar">
+      <span class="mat-lenslabel" title="同一批素材换 6 种问法：时代 / 地域 / 体裁 / 母题 / 成色 / 出处">换个读法</span>
+      <div id="matLenses" class="mat-lenses" role="tablist" aria-label="素材读法"></div>
+    </div>
+    <div id="matLensGroups" class="mat-lensgroups" role="tablist" aria-label="读法切片"></div>
     <div id="matTypes" class="mat-types" role="tablist" aria-label="素材视角"></div>
     <div id="matListHead" class="mat-listhead"></div>
     <div id="matList" class="mat-list"></div>

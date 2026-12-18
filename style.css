@@ -327,6 +327,37 @@ main { flex: 1; padding: 18px 0 30px; }
   color: var(--acc); border-color: rgba(91, 157, 255, .55); background: rgba(91, 157, 255, .09);
 }
 .mat-types button.disabled { opacity: .55; cursor: pointer; border-style: dashed; }
+/* W16 读法：同一批素材的 6 种横向问法（紫色，与题材维度的蓝色区分） */
+.mat-lensbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+.mat-lenslabel {
+  font-size: 11.5px; color: var(--tx-3); border: 1px dashed var(--line); border-radius: 6px;
+  padding: 2px 7px; white-space: nowrap; background: var(--panel); cursor: help;
+}
+.mat-lenses, .mat-lensgroups { display: flex; flex-wrap: wrap; gap: 6px; }
+.mat-lenses { flex: 1 1 auto; }
+.mat-lenses button, .mat-lensgroups button {
+  appearance: none; font-family: inherit; cursor: pointer;
+  background: var(--panel); color: var(--tx-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 2px 11px; font-size: 12px; line-height: 1.5;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.mat-lenses button:hover, .mat-lensgroups button:hover { border-color: #4a3a6e; color: var(--tx); }
+.mat-lenses button.on {
+  color: #cdb4ff; border-color: rgba(201, 166, 255, .6); background: rgba(201, 166, 255, .10); font-weight: 600;
+}
+.mat-lenses button::before { content: "◇ "; font-size: 10px; opacity: .7; }
+.mat-lenses button.on::before { content: "◆ "; }
+.mat-lensgroups {
+  margin: 0 0 8px; padding: 6px 9px; border-left: 2px solid rgba(201, 166, 255, .45);
+  background: rgba(201, 166, 255, .04); border-radius: 0 8px 8px 0;
+}
+.mat-lensgroups button { background: transparent; border-color: transparent; border-radius: 7px; padding: 2px 8px; }
+.mat-lensgroups button:hover { background: var(--panel); border-color: #3a3050; }
+.mat-lensgroups button.on {
+  color: #cdb4ff; border-color: rgba(201, 166, 255, .55); background: rgba(201, 166, 255, .10); font-weight: 600;
+}
+.mat-lens-active { display: inline-block; margin-left: 6px; color: #cdb4ff; font-size: 12px; }
+.mat-lens-tags { color: var(--tx-3); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 .mat-count { margin-left: 6px; font-size: 11px; color: var(--tx-3); font-variant-numeric: tabular-nums; }
 .mat-listhead { margin: 14px 0 8px; font-size: 12.5px; color: var(--tx-2); line-height: 1.6; }
 .mat-listhead b { color: var(--tx); }
@@ -398,6 +429,7 @@ main { flex: 1; padding: 18px 0 30px; }
   .mat-head { align-items: stretch; }
   .mat-search { max-width: none; }
   .mat-stat--t { margin-left: 0; width: 100%; border-style: none; padding-left: 0; }
+  .mat-lens-active { display: block; margin-left: 0; }
   body { font-size: 13.5px; }
 }
 

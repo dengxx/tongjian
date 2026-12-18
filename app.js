@@ -667,7 +667,7 @@ var MAT_REFRESH_MS = 300000;          // 图鉴体量 ~1MB，5 分钟刷一次�
 var gMat = null;
 var gMatLoaded = false;
 var gMatErr = false;
-var matState = { dim: "all", type: "all", q: "", limit: MAT_PAGE };
+var matState = { dim: "all", type: "all", lensAxis: "", lensKey: "", q: "", limit: MAT_PAGE };
 
 function matGradeClass(g) {
   g = String(g || "").toUpperCase();
@@ -689,6 +689,36 @@ function matDimByKey(key) {
     if (gMat.dims[i].key === key) return gMat.dims[i];
   }
   return null;
+}
+
+/* W16 读法：同一批素材的 6 种横向问法（时代 / 地域 / 体裁 / 母题 / 成色 / 出处） */
+function matLensAxis(key) {
+  if (!gMat || !Array.isArray(gMat.lenses)) return null;
+  for (var i = 0; i < gMat.lenses.length; i++) {
+    if (gMat.lenses[i].key === key) return gMat.lenses[i];
+  }
+  return null;
+}
+
+function matLensGroup(axis, key) {
+  var ax = typeof axis === "string" ? matLensAxis(axis) : axis;
+  if (!ax || !Array.isArray(ax.groups)) return null;
+  for (var i = 0; i < ax.groups.length; i++) {
+    if (ax.groups[i].key === key) return ax.groups[i];
+  }
+  return null;
+}
+
+function matLensLabel(axis, key) {
+  var g = matLensGroup(axis, key);
+  return g ? g.name : "";
+}
+
+function matLensHit(it, axis, key) {
+  var lv = it && it.lens ? it.lens[axis] : null;
+  if (lv === undefined || lv === null) return false;
+  if (Object.prototype.toString.call(lv) === "[object Array]") return lv.indexOf(key) !== -1;
+  return lv === key;
 }
 
 function matChip(box, text, count, on, attrs, disabled, title) {
@@ -738,17 +768,39 @@ function matCard(it) {
     n.appendChild(document.createTextNode(it.note));
     card.appendChild(n);
   }
+  if (it.lens) {
+    var tags = [];
+    if (it.lens.era !== "unmarked") {
+      var eraN = matLensLabel("era", it.lens.era);
+      if (eraN) tags.push("时代 " + eraN);
+    }
+    var geos = [];
+    (it.lens.geo || []).forEach(function (g) {
+      if (g === "unk") return;
+      var gn = matLensLabel("geo", g);
+      if (gn && geos.indexOf(gn) === -1) geos.push(gn);
+    });
+    if (geos.length) tags.push("地域 " + geos.slice(0, 3).join("/"));
+    if (it.lens.motif !== "other") {
+      var motifN = matLensLabel("motif", it.lens.motif);
+      if (motifN) tags.push("母题 " + motifN);
+    }
+    if (tags.length) card.appendChild(el("div", "mat-lens-tags", tags.join(" · ")));
+  }
   if (it.src) card.appendChild(el("div", "mat-src", "出处：" + it.src));
   return card;
 }
 
 function renderMaterials() {
   var statsBox = $("matStats"), dimsBox = $("matDims"), typesBox = $("matTypes");
+  var lensesBox = $("matLenses"), lensGroupsBox = $("matLensGroups");
   var head = $("matListHead"), list = $("matList"), moreWrap = $("matMoreWrap");
   if (!statsBox || !list) return;
   statsBox.textContent = "";
   dimsBox.textContent = "";
   typesBox.textContent = "";
+  if (lensesBox) lensesBox.textContent = "";
+  if (lensGroupsBox) lensGroupsBox.textContent = "";
   head.textContent = "";
   list.textContent = "";
 
@@ -767,6 +819,16 @@ function renderMaterials() {
     statsBox.appendChild(c);
   });
   if (gMat.generated) statsBox.appendChild(el("span", "mat-stat mat-stat--t", "图鉴生成于 " + gMat.generated));
+
+  /* 副标题动态化：题材维度 + 读法维度 = 总维度；题材视角 + 读法切片 = 总视角 */
+  var matSub = $("matSub");
+  if (matSub) {
+    var lensDefs = Array.isArray(gMat.lenses) ? gMat.lenses : [];
+    var slices = 0;
+    lensDefs.forEach(function (l) { slices += (l.groups || []).length; });
+    matSub.textContent = (gMat.dims.length + lensDefs.length) + " 维度（" + gMat.dims.length + " 题材 + " +
+      lensDefs.length + " 读法）· " + (Object.keys(gMat.types || {}).length + slices) + " 视角 · 逐条素材可查";
+  }
 
   /* 维度页签 */
   if (matState.dim !== "all" && !matDimByKey(matState.dim)) matState.dim = "all";
@@ -809,6 +871,41 @@ function renderMaterials() {
     }
   });
 
+  /* 读法页签（W16）：选一条读法轴 → 展开该轴的切片 → 与题材筛选叠加 */
+  var lensDefsR = Array.isArray(gMat.lenses) ? gMat.lenses : [];
+  if (lensesBox) {
+    if (!lensDefsR.length) {
+      lensesBox.classList.add("hidden");
+    } else {
+      lensesBox.classList.remove("hidden");
+      var axisOk = false;
+      lensDefsR.forEach(function (l) {
+        if (l.key === matState.lensAxis) axisOk = true;
+        matChip(lensesBox, l.name, null, matState.lensAxis === l.key, { "data-lens-axis": l.key }, false,
+          l.desc + "（点开可挑切片）");
+      });
+      if (!axisOk) { matState.lensAxis = ""; matState.lensKey = ""; }
+    }
+  }
+  if (lensGroupsBox) {
+    var lax = matState.lensAxis ? matLensAxis(matState.lensAxis) : null;
+    if (!lax) {
+      lensGroupsBox.classList.add("hidden");
+    } else {
+      lensGroupsBox.classList.remove("hidden");
+      matChip(lensGroupsBox, "全部" + lax.name, null, matState.lensKey === "", { "data-lens-group": "" }, false,
+        "不按" + lax.name + "筛选");
+      var lensKeyOk = matState.lensKey === "";
+      lax.groups.forEach(function (g) {
+        var on = matState.lensKey === g.key;
+        if (on) lensKeyOk = true;
+        matChip(lensGroupsBox, g.name, fmtNum(g.count), on, { "data-lens-group": g.key }, false,
+          g.desc + " · 已核 " + fmtNum(g.verified) + " / 共 " + fmtNum(g.count));
+      });
+      if (!lensKeyOk) matState.lensKey = "";
+    }
+  }
+
   /* 过滤 */
   var q = String(matState.q || "").trim().toLowerCase();
   var pool;
@@ -816,34 +913,49 @@ function renderMaterials() {
     pool = gMat.items.filter(function (it) { return matSearchText(it).indexOf(q) !== -1; });
   } else {
     pool = gMat.items.filter(function (it) {
-      if (matState.type !== "all") return it.type === matState.type;
-      if (matState.dim !== "all") {
+      if (matState.type !== "all") {
+        if (it.type !== matState.type) return false;
+      } else if (matState.dim !== "all") {
         var dm = matDimByKey(matState.dim);
-        return !!(dm && dm.types.indexOf(it.type) !== -1);
+        if (!(dm && dm.types.indexOf(it.type) !== -1)) return false;
       }
+      if (matState.lensKey && !matLensHit(it, matState.lensAxis, matState.lensKey)) return false;
       return true;
     });
   }
 
   /* 列表说明 */
+  var poolVerified = 0;
+  pool.forEach(function (it) { if (it.status !== "pending") poolVerified++; });
   if (q) {
     head.appendChild(document.createTextNode("搜索「" + matState.q.trim() + "」"));
     head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条"));
     head.appendChild(document.createTextNode("（范围：全部素材的标题 / 钩子 / 证据 / 考据）"));
-  } else if (matState.type !== "all") {
-    var sel = gMat.types[matState.type];
-    head.appendChild(document.createTextNode("视角：" + sel.code + " " + sel.name));
-    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条（已核 " + fmtNum(sel.verified) +
-      " · 待考 " + fmtNum(sel.pending) + "）"));
-    if (sel.desc) head.appendChild(el("span", "mat-desc", "说明：" + sel.desc));
-  } else if (matState.dim !== "all") {
-    var dm2 = matDimByKey(matState.dim);
-    head.appendChild(document.createTextNode("维度：" + dm2.full));
-    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条（已核 " + fmtNum(dm2.verified) + "）"));
   } else {
-    head.appendChild(document.createTextNode("全部素材"));
-    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条"));
-    head.appendChild(document.createTextNode(" · 已核在前（S → A → B → C），待考在后"));
+    var selT = null;
+    if (matState.type !== "all") {
+      selT = gMat.types[matState.type];
+      head.appendChild(document.createTextNode("视角：" + selT.code + " " + selT.name));
+    } else if (matState.dim !== "all") {
+      var dm2 = matDimByKey(matState.dim);
+      head.appendChild(document.createTextNode("维度：" + dm2.full));
+    } else {
+      head.appendChild(document.createTextNode("全部素材"));
+    }
+    head.appendChild(el("b", null, " · " + fmtNum(pool.length) + " 条（已核 " + fmtNum(poolVerified) +
+      " · 待考 " + fmtNum(pool.length - poolVerified) + "）"));
+    if (matState.type === "all" && matState.dim === "all" && !matState.lensKey) {
+      head.appendChild(document.createTextNode(" · 已核在前（S → A → B → C），待考在后"));
+    }
+    if (matState.lensKey) {
+      var laxNow = matLensAxis(matState.lensAxis);
+      var lgNow = matLensGroup(laxNow, matState.lensKey);
+      if (laxNow && lgNow) {
+        head.appendChild(el("span", "mat-lens-active",
+          "读法：" + laxNow.name + " · " + lgNow.name + " — " + (lgNow.desc || "")));
+      }
+    }
+    if (selT && selT.desc) head.appendChild(el("span", "mat-desc", "说明：" + selT.desc));
   }
 
   if (!pool.length) {
@@ -882,6 +994,12 @@ function loadMaterials() {
 
 function matBind() {
   var dimsBox = $("matDims"), typesBox = $("matTypes"), search = $("matSearch");
+  var lensesBox = $("matLenses"), lensGroupsBox = $("matLensGroups"), clear = $("matSearchClear");
+  function resetSearch() {
+    if (search && matState.q) search.value = "";
+    matState.q = "";
+    if (clear) clear.classList.add("hidden");
+  }
   if (dimsBox) {
     dimsBox.addEventListener("click", function (ev) {
       var t = ev.target;
@@ -890,6 +1008,7 @@ function matBind() {
       matState.dim = t.getAttribute("data-dim") || "all";
       matState.type = "all";
       matState.limit = MAT_PAGE;
+      resetSearch();
       renderMaterials();
     });
   }
@@ -900,6 +1019,34 @@ function matBind() {
       if (!t || t === typesBox) return;
       matState.type = t.getAttribute("data-type") || "all";
       matState.limit = MAT_PAGE;
+      resetSearch();
+      renderMaterials();
+    });
+  }
+  if (lensesBox) {
+    lensesBox.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== lensesBox && !(t.getAttribute && t.hasAttribute && t.hasAttribute("data-lens-axis"))) t = t.parentNode;
+      if (!t || t === lensesBox) return;
+      var axis = t.getAttribute("data-lens-axis");
+      if (matState.lensAxis === axis) {
+        matState.lensAxis = ""; matState.lensKey = "";
+      } else {
+        matState.lensAxis = axis; matState.lensKey = "";
+      }
+      matState.limit = MAT_PAGE;
+      resetSearch();
+      renderMaterials();
+    });
+  }
+  if (lensGroupsBox) {
+    lensGroupsBox.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== lensGroupsBox && !(t.getAttribute && t.hasAttribute && t.hasAttribute("data-lens-group"))) t = t.parentNode;
+      if (!t || t === lensGroupsBox) return;
+      matState.lensKey = t.getAttribute("data-lens-group") || "";
+      matState.limit = MAT_PAGE;
+      resetSearch();
       renderMaterials();
     });
   }
@@ -910,7 +1057,6 @@ function matBind() {
       renderMaterials();
     });
   }
-  var clear = $("matSearchClear");
   if (search) {
     search.addEventListener("input", function () {
       matState.q = search.value || "";
