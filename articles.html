@@ -1,113 +1,215 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>舆地通鉴 · 文章导航</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<meta name="robots" content="index, follow">
+<title>舆地通鉴 · 文章</title>
+<meta name="description" content="舆地通鉴：以古籍为证，为地名作传。已刊与将刊的考据文章。">
+<style>
+  :root{
+    --bg:#0b0e13; --bg-soft:#10141c;
+    --ink:#e9e2cf; --ink-dim:#a9a290; --ink-faint:#6f6a5c;
+    --accent:#c2452d; --accent-soft:#d9694f;
+    --gold:#c8a15a;
+    --hair:rgba(233,226,207,.14); --hair-soft:rgba(233,226,207,.08);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(200,161,90,.06), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(194,69,45,.05), transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:var(--serif);
+    min-height:100vh;
+  }
+  ::selection{background:rgba(194,69,45,.35); color:var(--ink)}
+
+  .wrap{max-width:720px; margin:0 auto; padding:0 24px}
+
+  /* ---------- masthead ---------- */
+  .mast{padding:76px 0 40px; text-align:center}
+  .mast-kicker{
+    font-family:var(--sans); font-size:12px; letter-spacing:.55em;
+    text-indent:.55em; color:var(--ink-faint); text-transform:uppercase;
+    margin-bottom:26px;
+  }
+  .mast-title{
+    font-size:clamp(44px, 9vw, 68px); font-weight:600;
+    letter-spacing:.14em; text-indent:.14em; line-height:1.1;
+    display:flex; align-items:center; justify-content:center; gap:18px;
+  }
+  .seal{
+    flex:none; width:44px; height:44px; border-radius:3px;
+    background:var(--accent); color:#f4ead8;
+    font-size:26px; line-height:44px; text-align:center; text-indent:0;
+    transform:rotate(-4deg);
+    box-shadow:0 2px 14px rgba(194,69,45,.35);
+  }
+  .mast-rule{
+    width:64px; height:1px; margin:30px auto 22px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity:.8;
+  }
+  .mast-sub{
+    font-size:15px; color:var(--ink-dim); letter-spacing:.18em; text-indent:.18em;
+  }
+  .mast-count{
+    margin-top:14px; font-family:var(--sans); font-size:12px;
+    color:var(--ink-faint); letter-spacing:.3em; text-indent:.3em;
+  }
+
+  /* ---------- sections ---------- */
+  .sec{padding:34px 0 8px}
+  .sec + .sec{border-top:1px solid var(--hair-soft); margin-top:30px}
+  .sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:6px}
+  .sec-name{
+    font-size:20px; font-weight:600; letter-spacing:.3em; color:var(--ink);
+  }
+  .sec-line{flex:1; height:1px; background:var(--hair-soft)}
+  .sec-count{font-family:var(--sans); font-size:12px; color:var(--ink-faint)}
+
+  /* ---------- article items ---------- */
+  .art{padding:30px 0 32px}
+  .art + .art{border-top:1px dashed var(--hair-soft)}
+  .art-title{
+    font-size:26px; font-weight:600; line-height:1.5;
+    letter-spacing:.04em; color:var(--ink);
+    transition:color .25s ease;
+  }
+  a.art-link{display:block; text-decoration:none; color:inherit; outline:none}
+  a.art-link:hover .art-title,
+  a.art-link:focus-visible .art-title{color:var(--accent-soft)}
+  .art-summary{
+    margin-top:14px; font-size:15px; line-height:2; color:var(--ink-dim);
+    letter-spacing:.02em;
+  }
+  .art-meta{
+    margin-top:18px; display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px;
+    font-family:var(--sans); font-size:12.5px; color:var(--ink-faint);
+    letter-spacing:.12em;
+  }
+  .art-dot{width:3px;height:3px;border-radius:50%;background:var(--ink-faint);opacity:.7}
+  .pill{
+    display:inline-block; padding:3px 10px; border-radius:2px;
+    font-size:11.5px; letter-spacing:.2em; text-indent:.2em;
+  }
+  .pill-soon{color:var(--gold); border:1px solid rgba(200,161,90,.45); background:rgba(200,161,90,.07)}
+  .pill-lock{color:var(--ink-dim); border:1px solid var(--hair)}
+  .art-cta{
+    margin-top:16px; display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--sans); font-size:13.5px; letter-spacing:.22em;
+    color:var(--accent-soft); text-decoration:none;
+  }
+  .art-cta .arrow{transition:transform .25s ease; font-size:14px}
+  a.art-link:hover .art-cta .arrow{transform:translateX(5px)}
+  .art-cta-standalone{margin-top:16px; display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--sans); font-size:13.5px; letter-spacing:.22em;
+    color:var(--accent-soft); text-decoration:none;}
+  .art-cta-standalone:hover{color:var(--accent)}
+  .art-cta-standalone .arrow{transition:transform .25s ease}
+  .art-cta-standalone:hover .arrow{transform:translateX(5px)}
+
+  /* ---------- footer ---------- */
+  .foot{
+    margin-top:56px; padding:34px 0 46px; text-align:center;
+    border-top:1px solid var(--hair-soft);
+    font-family:var(--sans); font-size:12px; color:var(--ink-faint);
+    letter-spacing:.4em; text-indent:.4em;
+  }
+
+  /* ---------- fallback ---------- */
+  .empty{padding:60px 0 80px; text-align:center; color:var(--ink-faint);
+    font-size:14px; letter-spacing:.3em; text-indent:.3em}
+
+  @media (max-width:560px){
+    .mast{padding-top:56px}
+    .art-title{font-size:22px}
+    .sec-name{font-size:18px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
 </head>
 <body>
-<header class="hdr">
-  <div class="wrap hdr-row">
-    <div class="hdr-left">
-      <h1 class="brand">舆地通鉴<span class="brand-dot">·</span>文章导航</h1>
-      <p class="subtitle">古籍地名考据 · 已发布与已成稿的文章，分门别类</p>
+  <header class="mast">
+    <div class="wrap">
+      <div class="mast-kicker">古籍 · 地名 · 考据</div>
+      <h1 class="mast-title">舆地通鉴<span class="seal">舆</span></h1>
+      <div class="mast-rule"></div>
+      <p class="mast-sub">以古籍为证，为地名作传</p>
+      <div class="mast-count" id="mastCount"></div>
     </div>
-    <div class="hdr-right">
-      <nav class="hdr-links">
-        <a href="./">← 返回看板</a>
-        <a href="https://github.com/dengxx/tongjian" target="_blank" rel="noopener">站点仓库</a>
-      </nav>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main class="wrap">
-  <section id="artMeta" class="art-meta"></section>
-  <div id="artRoot"></div>
-</main>
+  <main class="wrap" id="root">
+    <div class="empty">文章整理中 · 敬请期待</div>
+  </main>
 
-<footer class="ftr">
-  <div class="wrap">数据来自 data/pipeline_articles.js（注册表 tools/material_articles.json）· 随每次发布更新</div>
-</footer>
+  <footer class="foot">逐条考据 · 慢慢更新</footer>
 
 <script src="data/pipeline_articles.js"></script>
 <script>
 (function () {
-  var root = document.getElementById("artRoot");
-  var meta = document.getElementById("artMeta");
-  var d = window.PIPELINE_ARTICLES;
-  if (!d || !d.categories || !d.categories.length) {
-    meta.textContent = "";
-    root.innerHTML = '<div class="art-empty">暂无文章数据（等下次发布，或注册表为空）。</div>';
-    return;
-  }
-  var bits = [];
-  if (d.counts) {
-    bits.push("已发布 " + d.counts.published + " 篇");
-    bits.push("已成稿 " + d.counts.produced + " 篇");
-  }
-  if (d.generated) bits.push("生成于 " + d.generated);
-  meta.textContent = bits.join(" · ");
+  var root = document.getElementById("root");
+  var data = window.PIPELINE_ARTICLES || null;
+  if (!data || !data.categories || !data.categories.length) return;
 
-  d.categories.forEach(function (cat) {
-    var sec = document.createElement("section");
-    sec.className = "art-sec";
-    var h = document.createElement("h2");
-    h.className = "sec-title";
-    h.textContent = cat.name;
-    sec.appendChild(h);
-    cat.articles.forEach(function (a) {
-      var card = document.createElement("article");
-      card.className = "art-card";
-      card.id = a.key;
-      var top = document.createElement("div");
-      top.className = "art-card-top";
-      var st = document.createElement("span");
-      st.className = "art-badge art-badge--" + a.status;
-      st.textContent = a.label || a.status;
-      top.appendChild(st);
-      if (a.protected) {
-        var p = document.createElement("span");
-        p.className = "art-badge art-badge--prot";
-        p.textContent = "口令保护";
-        top.appendChild(p);
-      }
-      var dt = document.createElement("span");
-      dt.className = "art-date";
-      dt.textContent = a.date;
-      top.appendChild(dt);
-      card.appendChild(top);
-      var t = document.createElement("h3");
-      t.className = "art-title";
-      t.textContent = a.title;
-      card.appendChild(t);
-      if (a.url) {
-        var link = document.createElement("a");
-        link.className = "art-link";
-        link.href = a.url;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = a.protected ? "打开文章（需口令）→" : "打开文章 →";
-        card.appendChild(link);
-      } else {
-        var todo = document.createElement("span");
-        todo.className = "art-todo";
-        todo.textContent = "公众号发布后回填链接";
-        card.appendChild(todo);
-      }
-      if (a.item_ids && a.item_ids.length) {
-        var ids = document.createElement("div");
-        ids.className = "art-items";
-        ids.textContent = "素材图鉴 " + a.item_ids.map(function (i) { return "#" + i; }).join(" / ");
-        card.appendChild(ids);
-      }
-      sec.appendChild(card);
+  var STATUS_TEXT = { "published": "已刊", "produced": "待刊" };
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-    root.appendChild(sec);
+  }
+
+  function metaRow(a) {
+    var bits = [];
+    if (a.date) bits.push('<span>' + esc(a.date) + '</span>');
+    if (a.protected) bits.push('<span class="pill pill-lock">凭口令阅读</span>');
+    if (a.status === "produced") bits.push('<span class="pill pill-soon">即将刊出</span>');
+    return '<div class="art-meta">' + bits.join('<span class="art-dot"></span>') + '</div>';
+  }
+
+  function cta(a) {
+    if (a.status !== "published" || !a.url) return "";
+    var txt = a.protected ? "凭口令阅读" : "阅读全文";
+    return '<span class="art-cta"><span>' + txt + '</span><span class="arrow">→</span></span>';
+  }
+
+  function item(a) {
+    var inner =
+      '<h2 class="art-title">' + esc(a.title) + '</h2>' +
+      (a.summary ? '<p class="art-summary">' + esc(a.summary) + '</p>' : '') +
+      metaRow(a) + cta(a);
+    if (a.status === "published" && a.url) {
+      return '<article class="art"><a class="art-link" id="' + esc(a.key) + '" href="' +
+             esc(a.url) + '" target="_blank" rel="noopener">' + inner + '</a></article>';
+    }
+    return '<article class="art" id="' + esc(a.key) + '">' + inner + '</article>';
+  }
+
+  var html = "";
+  data.categories.forEach(function (cat) {
+    if (!cat.articles || !cat.articles.length) return;
+    html += '<section class="sec">' +
+      '<div class="sec-head"><span class="sec-name">' + esc(cat.name) + '</span>' +
+      '<span class="sec-line"></span><span class="sec-count">' +
+      cat.articles.length + ' 篇</span></div>' +
+      cat.articles.map(item).join("") +
+      '</section>';
   });
+  root.innerHTML = html || '<div class="empty">文章整理中 · 敬请期待</div>';
+
+  var c = data.counts || {};
+  var mc = document.getElementById("mastCount");
+  if (mc && c.total) {
+    mc.textContent = "已刊 " + (c.published || 0) + " · 待刊 " + (c.produced || 0);
+  }
 })();
 </script>
 </body>
