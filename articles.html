@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <title>舆地通鉴 · 文章</title>
-<meta name="description" content="舆地通鉴：以古籍为证，为地名作传。地名考据文章目录。">
+<meta name="description" content="舆地通鉴：以古籍为证，为地名作传。地名考据文章目录，支持搜索。">
 <style>
 :root{
   --ink:#3F3F3F; --title:#1e1e1e; --dim:#8a8578; --faint:#5a5648;
@@ -37,8 +37,20 @@ body{
 .tagline{font-size:14px;color:var(--dim);letter-spacing:.3em;text-indent:.3em;margin:0}
 .count{margin-top:10px;font-size:12px;color:var(--dim);letter-spacing:.3em;text-indent:.3em}
 
+/* ---------- 搜索框 ---------- */
+.searchbar{margin-top:22px;display:flex;justify-content:center}
+.searchbar input{
+  width:100%;max-width:480px;padding:9px 16px;
+  font:inherit;font-size:14px;letter-spacing:.05em;color:var(--ink);
+  background:#fff;border:1px solid var(--hair);border-radius:3px;outline:none;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.searchbar input::placeholder{color:#b5ae9d}
+.searchbar input:focus{border-color:var(--zhu);box-shadow:0 0 0 3px rgba(178,34,34,.08)}
+.searchbar input::-webkit-search-cancel-button{-webkit-appearance:none}
+
 /* ---------- 文章列表 ---------- */
-.list{margin-top:30px;border-top:2px solid var(--hair)}
+.list{margin-top:26px;border-top:2px solid var(--hair)}
 .art{padding:26px 6px 28px;border-bottom:1px solid var(--hair)}
 .art:last-child{border-bottom:none}
 a.art-link{display:block;text-decoration:none;color:inherit;outline:none}
@@ -56,6 +68,22 @@ a.art-link:hover .art-title,a.art-link:focus-visible .art-title{color:var(--zhu)
 }
 .art-cta .arrow{transition:transform .2s ease;font-size:14px}
 a.art-link:hover .arrow{transform:translateX(4px)}
+mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
+
+/* ---------- 分页 ---------- */
+.pager{
+  margin-top:28px;display:none;align-items:center;justify-content:center;gap:14px;
+  font-size:13px;color:var(--dim);letter-spacing:.1em;user-select:none;
+}
+.pager.on{display:flex}
+.pager button{
+  font:inherit;font-size:13px;letter-spacing:.15em;color:var(--ink);
+  background:#fff;border:1px solid var(--hair);border-radius:3px;
+  padding:5px 14px;cursor:pointer;transition:color .2s,border-color .2s;
+}
+.pager button:hover:not(:disabled){color:var(--zhu);border-color:var(--zhu)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .pg{letter-spacing:.2em}
 
 /* ---------- 尾部 / 空态 ---------- */
 .foot{
@@ -84,14 +112,24 @@ a.art-link:hover .arrow{transform:translateX(4px)}
     <div class="count" id="mastCount"></div>
   </header>
 
+  <div class="searchbar">
+    <input id="q" type="search" placeholder="搜标题 / 简介 / 分类…" autocomplete="off">
+  </div>
+
   <main id="root">
     <div class="empty">文章整理中 · 敬请期待</div>
   </main>
 
+  <nav class="pager" id="pager">
+    <button id="prev">‹ 上一页</button>
+    <span class="pg" id="pginfo"></span>
+    <button id="next">下一页 ›</button>
+  </nav>
+
   <div class="foot">逐条考据 · 慢慢更新</div>
 </div>
 
-<script src="data/pipeline_articles.js?v=2"></script>
+<script src="data/pipeline_articles.js?v=3"></script>
 <script>
 (function () {
   var root = document.getElementById("root");
@@ -104,7 +142,7 @@ a.art-link:hover .arrow{transform:translateX(4px)}
     });
   }
 
-  /* 拍平分类，按日期倒序（重构：不做已刊/未刊区分） */
+  /* 拍平分类，按日期倒序；不做已刊/未刊区分 */
   var arts = [];
   data.categories.forEach(function (cat) {
     (cat.articles || []).forEach(function (a) {
@@ -114,29 +152,85 @@ a.art-link:hover .arrow{transform:translateX(4px)}
   if (!arts.length) return;
   arts.sort(function (x, y) { return (y.a.date || "").localeCompare(x.a.date || ""); });
 
-  var n = document.getElementById("mastCount");
-  if (n) n.textContent = "文章 " + arts.length + " 篇";
+  var PAGE_SIZE = 5;
+  var state = { q: "", page: 1 };
 
-  var html = '<div class="list">';
-  arts.forEach(function (row) {
+  var input = document.getElementById("q");
+  var pager = document.getElementById("pager");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var pginfo = document.getElementById("pginfo");
+  var mastCount = document.getElementById("mastCount");
+  mastCount.textContent = "文章 " + arts.length + " 篇";
+
+  function filtered() {
+    if (!state.q) return arts;
+    var q = state.q.toLowerCase();
+    return arts.filter(function (r) {
+      var hay = (r.a.title + " " + (r.a.summary || "") + " " + r.cat).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function mark(s) {
+    var e = esc(s);
+    if (!state.q) return e;
+    var q = esc(state.q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    try { return e.replace(new RegExp(q, "gi"), function (m) { return "<mark>" + m + "</mark>"; }); }
+    catch (err) { return e; }
+  }
+
+  function itemHtml(row) {
     var a = row.a;
     var inner =
-      '<h2 class="art-title">' + esc(a.title) + '</h2>' +
-      '<div class="art-cat">' + esc(row.cat) + '</div>' +
-      (a.summary ? '<p class="art-summary">' + esc(a.summary) + '</p>' : '') +
+      '<h2 class="art-title">' + mark(a.title) + '</h2>' +
+      '<div class="art-cat">' + mark(row.cat) + '</div>' +
+      (a.summary ? '<p class="art-summary">' + mark(a.summary) + '</p>' : '') +
       (a.date ? '<div class="art-meta">' + esc(a.date) + '</div>' : '') +
       (a.status === "published" && a.url
         ? '<span class="art-cta"><span>阅读全文</span><span class="arrow">→</span></span>'
         : '');
     if (a.status === "published" && a.url) {
-      html += '<article class="art"><a class="art-link" id="' + esc(a.key) + '" href="' +
-              esc(a.url) + '" target="_blank" rel="noopener">' + inner + '</a></article>';
-    } else {
-      html += '<article class="art" id="' + esc(a.key) + '">' + inner + '</article>';
+      return '<article class="art"><a class="art-link" id="' + esc(a.key) + '" href="' +
+             esc(a.url) + '" target="_blank" rel="noopener">' + inner + '</a></article>';
     }
+    return '<article class="art" id="' + esc(a.key) + '">' + inner + '</article>';
+  }
+
+  function render() {
+    var list = filtered();
+    var total = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (state.page > total) state.page = total;
+    var slice = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+
+    if (!list.length) {
+      root.innerHTML = '<div class="empty">没找到「' + esc(state.q) + '」相关的文章</div>';
+    } else {
+      var html = '<div class="list">';
+      slice.forEach(function (row) { html += itemHtml(row); });
+      html += '</div>';
+      root.innerHTML = html;
+    }
+
+    pager.classList.toggle("on", total > 1);
+    pginfo.textContent = "第 " + state.page + " / " + total + " 页";
+    prev.disabled = state.page <= 1;
+    next.disabled = state.page >= total;
+  }
+
+  var deb = null;
+  input.addEventListener("input", function () {
+    clearTimeout(deb);
+    deb = setTimeout(function () {
+      state.q = input.value.trim();
+      state.page = 1;
+      render();
+    }, 150);
   });
-  html += '</div>';
-  root.innerHTML = html;
+  prev.addEventListener("click", function () { state.page--; render(); });
+  next.addEventListener("click", function () { state.page++; render(); });
+
+  render();
 })();
 </script>
 </body>
