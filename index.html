@@ -9,6 +9,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- W19c token 门：默认整页假 404；持 token（localStorage 或 ?t=/#t= 注入）经 WebCrypto 校验后放行 -->
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <div class="gate-404"><b>404</b>&nbsp;Not Found</div>
+    <div class="gate-sub">The requested URL was not found on this server.</div>
+    <div class="gate-form">
+      <input id="gatePass" type="password" autocomplete="off" spellcheck="false" aria-label="access token">
+      <button id="gateGo" type="button" aria-label="解锁">→</button>
+    </div>
+  </div>
+</div>
 <header class="hdr">
   <div class="wrap hdr-row">
     <div class="hdr-left">

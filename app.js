@@ -79,6 +79,102 @@ var gLastFallbackMs = 0;   // 上次静态兜底加载时刻（节流）
 var gLiveSha = null;       // 当前展示数据对应的 live 分支 commit sha
 var gLiveNextAt = 0;       // 下次允许请求 GitHub API 的时刻（按配额预算推算）
 
+/* ---------- W19c token 门：站点数据全量 AES-256-GCM 密文，持 token 者本地解密 ----------
+ * token 生成：python tools/site_crypto.py --gen-token（写入 data/secrets/site_admin_token.txt，不入仓）。
+ * 密钥派生：SHA-256(token) 32B → AES-GCM decrypt-only Key；密文格式 {"v":1,"enc":"<b64(iv||ct)>"}
+ * 或 js 侧 window.__ENC_<NAME>="<b64>"。无 token / 错 token：页面显示假 404 或「连接失败」，拿不到业务数据。
+ */
+var ADMIN_LS = "ytj_admin_token";
+var ADMIN_TOKEN_RE = /^ytj_[0-9a-fA-F]{8,64}$/;
+var gAesKey = null;        // 解锁后的 CryptoKey(AES-GCM)；null = 门未过，不发起任何数据请求
+
+function gateHasCrypto() {
+  return !!(window.crypto && window.crypto.subtle && window.crypto.subtle.importKey
+    && window.crypto.subtle.decrypt && window.TextEncoder);
+}
+function gateTokenFromUrl() {
+  var m = location.search.match(/[?&]t=(ytj_[0-9a-fA-F]{8,64})/) || location.hash.match(/t=(ytj_[0-9a-fA-F]{8,64})/);
+  return m ? m[1] : "";
+}
+function gateStoredToken() {
+  try { var t = localStorage.getItem(ADMIN_LS); return t || ""; } catch (e) { return ""; }
+}
+function gateSaveToken(t) { try { localStorage.setItem(ADMIN_LS, t); } catch (e) { /* 隐私模式忽略 */ } }
+function gateDeriveKey(token) {
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)).then(function (kd) {
+    return crypto.subtle.importKey("raw", kd, { name: "AES-GCM" }, false, ["decrypt"]);
+  });
+}
+function decryptJson(b64) {
+  var bin = atob(String(b64));
+  var raw = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+  if (raw.length < 13) throw new Error("bad ciphertext");
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, gAesKey, raw.slice(12))
+    .then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+}
+/* live 通道：fetchJSON 返回 {"v":1,"enc":...} → 解密出业务 JSON（兼容明文旧数据） */
+function fetchEncJSON(url) {
+  return fetchJSON(url).then(function (j) {
+    if (j && typeof j.enc === "string") return decryptJson(j.enc);
+    return j;
+  });
+}
+/* 静态兜底 / 图鉴：loadScriptOnce 后读 window.__ENC_<name> 密文串（兼容明文全局变量） */
+function readEncGlobal(name) {
+  var enc = window["__ENC_" + name];
+  if (typeof enc === "string") return decryptJson(enc);
+  return Promise.resolve(window[name] || null);
+}
+function gateSetup() {
+  var g = $("gate");
+  if (!g) return Promise.resolve(false);
+  g.classList.remove("hidden");
+  var box = $("gatePass"), btn = $("gateGo");
+  function tryToken() {
+    var t = (box && box.value || "").trim();
+    if (!ADMIN_TOKEN_RE.test(t) || !gateHasCrypto()) { if (box) { box.value = ""; box.focus(); } return; }
+    gateDeriveKey(t).then(function (k) {
+      gAesKey = k;
+      gateSaveToken(t);
+      g.classList.add("hidden");
+      bootData();
+    }).catch(function () { if (box) { box.value = ""; box.focus(); } });
+  }
+  if (btn) btn.addEventListener("click", tryToken);
+  if (box) box.addEventListener("keydown", function (ev) { if (ev.key === "Enter") tryToken(); });
+  return Promise.resolve(false);
+}
+function gateInit() {
+  var g = $("gate");
+  if (!g) return Promise.resolve(true);          // 无门元素（理论上 index 之外不引用本文件）直接放行
+  var t = gateTokenFromUrl();
+  if (t) {                                       // ?t= / #t= 注入 → 存下并从地址栏抹掉
+    gateSaveToken(t);
+    try {
+      history.replaceState(null, "", location.pathname
+        + location.search.replace(/([?&])t=[^&]+/g, function (_, p) { return p === "?" ? "?" : ""; })
+        + location.hash.replace(/t=[^&]+/g, ""));
+    } catch (e) { /* 无视 */ }
+    t = "";
+  }
+  t = t || gateStoredToken();
+  if (!ADMIN_TOKEN_RE.test(t) || !gateHasCrypto()) return gateSetup();
+  return gateDeriveKey(t).then(function (k) {
+    gAesKey = k;
+    g.classList.add("hidden");
+    return true;
+  }).catch(function () { return gateSetup(); });
+}
+function bootData() {
+  /* W18 缓存 sha 先秒出（raw sha URL 不可变可缓存），再按配额预算走 API 流程 */
+  try {
+    var cached = localStorage.getItem("ytj_live_sha");
+    if (cached && /^[0-9a-f]{40}$/.test(cached)) fetchLiveSha(cached).catch(function () { });
+  } catch (e) { /* 隐私模式忽略 */ }
+  loadLiveData().then(loadMaterials);
+}
+
 function $(id) { return document.getElementById(id); }
 function setText(el, s) { if (el) el.textContent = (s === null || s === undefined) ? "" : String(s); }
 function fmtNum(n) {
@@ -125,14 +221,17 @@ function loadData() {
   gPipe = null; gHist = null; gLoadOk = false; gLoadErr = false; gLive = false;
   /* W13：分两段加载——快照到手先渲染整页，历史随后补渲染（KPI 迷你线/趋势区），互不阻塞 */
   return loadScriptOnce("data/pipeline_status.js").then(function () {
-    gPipe = window.PIPELINE || null;
-    gLoadOk = !!gPipe;
+    /* W19c：数据是 AES-GCM 密文（window.__ENC_PIPELINE_STATUS）；明文旧格式兜底 */
+    return readEncGlobal("PIPELINE").then(function (p) {
+      gPipe = p;
+      gLoadOk = !!gPipe;
+    }).catch(function () { gLoadErr = true; });
   }).catch(function () {
     gLoadErr = true;
   }).then(function () {
     renderAll();                       // 第一段：不等历史
     return loadScriptOnce("data/pipeline_history.js").then(function () {
-      gHist = window.PIPELINE_HISTORY || null;
+      return readEncGlobal("PIPELINE_HISTORY").then(function (h) { gHist = h; });
     }).catch(function () {
       gHist = null;                    // 历史缺失不阻塞、不报错
     }).then(function () {
@@ -155,8 +254,8 @@ function fetchJSON(url) {
 /* 用不可变 commit sha 取 live 分支数据（sha URL 首取 MISS 即最新；旧 sha 内容永远不变，可安全缓存） */
 function fetchLiveSha(sha) {
   return Promise.all([
-    fetchJSON(LIVE_RAW_BASE + sha + "/data/pipeline_status.json"),
-    fetchJSON(LIVE_RAW_BASE + sha + "/data/pipeline_history.json").catch(function () { return null; })
+    fetchEncJSON(LIVE_RAW_BASE + sha + "/data/pipeline_status.json"),
+    fetchEncJSON(LIVE_RAW_BASE + sha + "/data/pipeline_history.json").catch(function () { return null; })
   ]).then(function (res) {
     var p = res[0], h = res[1];
     if (!p || typeof p !== "object" || !p.updated || !Array.isArray(p.stages)) throw new Error("bad live payload");
@@ -1157,9 +1256,11 @@ function matRenderPager(wrap, totalItems, pages) {
 
 function loadMaterials() {
   return loadScriptOnce("data/pipeline_materials.js").then(function () {
-    gMat = window.PIPELINE_MATERIALS || gMat;
-    gMatLoaded = true;
-    gMatErr = !gMat;
+    return readEncGlobal("PIPELINE_MATERIALS").then(function (m) {
+      if (m) gMat = m;
+      gMatLoaded = !!gMat;
+      gMatErr = !gMat;
+    }).catch(function () { gMatErr = true; });   // 保留上一份图鉴，不清空
   }).catch(function () {
     gMatErr = true;                    // 保留上一份图鉴，不清空
   }).then(function () {
@@ -1287,13 +1388,7 @@ function renderAll() {
 /* ---------- 启动 ---------- */
 matBind();
 renderAll();                 // 先渲染空骨架，避免白屏
-/* W18：上次的 commit sha 先秒出（raw sha URL 不可变、可缓存），再按配额预算查 API 拿更新的 sha */
-(function () {
-  try {
-    var cached = localStorage.getItem("ytj_live_sha");
-    if (cached && /^[0-9a-f]{40}$/.test(cached)) fetchLiveSha(cached).catch(function () {});
-  } catch (e) { /* 隐私模式忽略 */ }
-})();
-loadLiveData().then(loadMaterials);
-setInterval(function () { loadLiveData(); }, REFRESH_MS);
-setInterval(loadMaterials, MAT_REFRESH_MS);
+/* W19c：先过 token 门，放行后才拉数据；轮询在解锁后才有意义 */
+gateInit().then(function (ok) { if (ok) bootData(); });
+setInterval(function () { if (gAesKey) loadLiveData(); }, REFRESH_MS);
+setInterval(function () { if (gAesKey) loadMaterials(); }, MAT_REFRESH_MS);

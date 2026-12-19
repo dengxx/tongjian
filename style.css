@@ -482,3 +482,28 @@ html, body { max-width: 100%; overflow-x: hidden; }
   background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 28px; color: var(--tx-2); text-align: center;
 }
+
+/* ---------- W19c token 门（默认假 404，持 token 解锁） ---------- */
+.gate {
+  position: fixed; inset: 0; z-index: 999;
+  background: #f6f7f9; color: #24292f;
+  display: flex; align-items: center; justify-content: center;
+  font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.gate.gate--hidden { display: none; }
+.gate-box { width: min(420px, 86vw); }
+.gate-404 { font-size: 24px; font-weight: 600; letter-spacing: .2px; }
+.gate-404 b { font-size: 56px; font-weight: 700; letter-spacing: -1px; }
+.gate-sub { color: #57606a; font-size: 14px; margin-top: 8px; }
+.gate-form { display: flex; gap: 8px; margin-top: 26px; }
+.gate-form input {
+  flex: 1; padding: 8px 12px; font-size: 14px; font-family: var(--mono, monospace);
+  border: 1px solid #d0d7de; border-radius: 6px; background: #fff; color: #24292f;
+}
+.gate-form input:focus { outline: 2px solid #0969da33; border-color: #0969da; }
+.gate-form button {
+  padding: 8px 14px; font-size: 14px; font-weight: 600;
+  border: 1px solid rgba(27,31,36,.15); border-radius: 6px;
+  background: #f6f8fa; color: #24292f; cursor: pointer;
+}
+.gate-form button:hover { background: #eef1f4; }
