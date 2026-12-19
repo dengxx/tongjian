@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>舆地通鉴 · 文章导航</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap hdr-row">
+    <div class="hdr-left">
+      <h1 class="brand">舆地通鉴<span class="brand-dot">·</span>文章导航</h1>
+      <p class="subtitle">古籍地名考据 · 已发布与已成稿的文章，分门别类</p>
+    </div>
+    <div class="hdr-right">
+      <nav class="hdr-links">
+        <a href="./">← 返回看板</a>
+        <a href="https://github.com/dengxx/yuditongjian-site" target="_blank" rel="noopener">站点仓库</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="artMeta" class="art-meta"></section>
+  <div id="artRoot"></div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">数据来自 data/pipeline_articles.js（注册表 tools/material_articles.json）· 随每次发布更新</div>
+</footer>
+
+<script src="data/pipeline_articles.js"></script>
+<script>
+(function () {
+  var root = document.getElementById("artRoot");
+  var meta = document.getElementById("artMeta");
+  var d = window.PIPELINE_ARTICLES;
+  if (!d || !d.categories || !d.categories.length) {
+    meta.textContent = "";
+    root.innerHTML = '<div class="art-empty">暂无文章数据（等下次发布，或注册表为空）。</div>';
+    return;
+  }
+  var bits = [];
+  if (d.counts) {
+    bits.push("已发布 " + d.counts.published + " 篇");
+    bits.push("已成稿 " + d.counts.produced + " 篇");
+  }
+  if (d.generated) bits.push("生成于 " + d.generated);
+  meta.textContent = bits.join(" · ");
+
+  d.categories.forEach(function (cat) {
+    var sec = document.createElement("section");
+    sec.className = "art-sec";
+    var h = document.createElement("h2");
+    h.className = "sec-title";
+    h.textContent = cat.name;
+    sec.appendChild(h);
+    cat.articles.forEach(function (a) {
+      var card = document.createElement("article");
+      card.className = "art-card";
+      card.id = a.key;
+      var top = document.createElement("div");
+      top.className = "art-card-top";
+      var st = document.createElement("span");
+      st.className = "art-badge art-badge--" + a.status;
+      st.textContent = a.label || a.status;
+      top.appendChild(st);
+      if (a.protected) {
+        var p = document.createElement("span");
+        p.className = "art-badge art-badge--prot";
+        p.textContent = "口令保护";
+        top.appendChild(p);
+      }
+      var dt = document.createElement("span");
+      dt.className = "art-date";
+      dt.textContent = a.date;
+      top.appendChild(dt);
+      card.appendChild(top);
+      var t = document.createElement("h3");
+      t.className = "art-title";
+      t.textContent = a.title;
+      card.appendChild(t);
+      if (a.url) {
+        var link = document.createElement("a");
+        link.className = "art-link";
+        link.href = a.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = a.protected ? "打开文章（需口令）→" : "打开文章 →";
+        card.appendChild(link);
+      } else {
+        var todo = document.createElement("span");
+        todo.className = "art-todo";
+        todo.textContent = "公众号发布后回填链接";
+        card.appendChild(todo);
+      }
+      if (a.item_ids && a.item_ids.length) {
+        var ids = document.createElement("div");
+        ids.className = "art-items";
+        ids.textContent = "素材图鉴 " + a.item_ids.map(function (i) { return "#" + i; }).join(" / ");
+        card.appendChild(ids);
+      }
+      sec.appendChild(card);
+    });
+    root.appendChild(sec);
+  });
+})();
+</script>
+</body>
+</html>
