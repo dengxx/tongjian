@@ -764,12 +764,13 @@ function renderLocalLink() {
 }
 
 /* ---------- W15 素材图鉴 ---------- */
-var MAT_PAGE = 80;
+var MAT_PAGE = 10;                    // 分页：默认每页 10 条（W19b）
+var MAT_SIZES = [10, 20, 50, 100];    // 可选每页条数
 var MAT_REFRESH_MS = 300000;          // 图鉴体量 ~1MB，5 分钟刷一次即可；入库后最迟一次快照+轮询可见
 var gMat = null;
 var gMatLoaded = false;
 var gMatErr = false;
-var matState = { dim: "all", type: "all", lensAxis: "", lensKey: "", q: "", limit: MAT_PAGE };
+var matState = { dim: "all", type: "all", lensAxis: "", lensKey: "", q: "", page: 1, size: MAT_PAGE };
 
 function matGradeClass(g) {
   g = String(g || "").toUpperCase();
@@ -908,7 +909,7 @@ function matCard(it) {
   return card;
 }
 
-function renderMaterials() {
+function renderMaterials(scrollTop) {
   var statsBox = $("matStats"), dimsBox = $("matDims"), typesBox = $("matTypes");
   var lensesBox = $("matLenses"), lensGroupsBox = $("matLensGroups");
   var head = $("matListHead"), list = $("matList"), moreWrap = $("matMoreWrap");
@@ -1086,15 +1087,72 @@ function renderMaterials() {
     return;
   }
 
-  var shown = pool.slice(0, matState.limit);
+  /* 分页（W19b）：默认每页 10 条，页码条 + 每页条数切换 */
+  var pages = Math.max(1, Math.ceil(pool.length / matState.size));
+  if (matState.page > pages) matState.page = pages;
+  if (matState.page < 1) matState.page = 1;
+  var start = (matState.page - 1) * matState.size;
+  var shown = pool.slice(start, start + matState.size);
   shown.forEach(function (it) { list.appendChild(matCard(it)); });
-  if (pool.length > shown.length) {
-    moreWrap.classList.remove("hidden");
-    var more = $("matMore");
-    setText(more, "加载更多（剩余 " + fmtNum(pool.length - shown.length) + " 条）");
-  } else {
-    moreWrap.classList.add("hidden");
+  matRenderPager(moreWrap, pool.length, pages);
+  if (scrollTop && head.scrollIntoView) {
+    try { head.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    catch (e) { head.scrollIntoView(); }
   }
+}
+
+function matPagerNums(cur, total) {
+  if (total <= 9) {
+    var all = [];
+    for (var i = 1; i <= total; i++) all.push(i);
+    return all;
+  }
+  var nums = [1];
+  var lo = Math.max(2, cur - 1), hi = Math.min(total - 1, cur + 1);
+  if (lo > 2) nums.push("…");
+  for (var j = lo; j <= hi; j++) nums.push(j);
+  if (hi < total - 1) nums.push("…");
+  nums.push(total);
+  return nums;
+}
+
+function matRenderPager(wrap, totalItems, pages) {
+  wrap.classList.remove("hidden");
+  wrap.textContent = "";
+  var pager = el("div", "mat-pager");
+  var prev = el("button", "mat-pg-btn");
+  prev.type = "button";
+  prev.setAttribute("data-mat-page", String(matState.page - 1));
+  prev.disabled = matState.page <= 1;
+  prev.textContent = "‹ 上一页";
+  pager.appendChild(prev);
+  matPagerNums(matState.page, pages).forEach(function (n) {
+    if (n === "…") { pager.appendChild(el("span", "mat-pg-gap", "…")); return; }
+    var b = el("button", "mat-pg-btn" + (n === matState.page ? " on" : ""));
+    b.type = "button";
+    b.setAttribute("data-mat-page", String(n));
+    b.textContent = String(n);
+    pager.appendChild(b);
+  });
+  var next = el("button", "mat-pg-btn");
+  next.type = "button";
+  next.setAttribute("data-mat-page", String(matState.page + 1));
+  next.disabled = matState.page >= pages;
+  next.textContent = "下一页 ›";
+  pager.appendChild(next);
+  wrap.appendChild(pager);
+
+  var foot = el("div", "mat-pager mat-pager--foot");
+  MAT_SIZES.forEach(function (s) {
+    var b = el("button", "mat-pg-btn mat-pg-size" + (s === matState.size ? " on" : ""));
+    b.type = "button";
+    b.setAttribute("data-mat-size", String(s));
+    b.textContent = s + " 条/页";
+    foot.appendChild(b);
+  });
+  foot.appendChild(el("span", "mat-pg-info",
+    "第 " + matState.page + " / " + pages + " 页 · 共 " + fmtNum(totalItems) + " 条"));
+  wrap.appendChild(foot);
 }
 
 function loadMaterials() {
@@ -1124,7 +1182,7 @@ function matBind() {
       if (!t || t === dimsBox || t.classList.contains("disabled")) return;
       matState.dim = t.getAttribute("data-dim") || "all";
       matState.type = "all";
-      matState.limit = MAT_PAGE;
+      matState.page = 1;
       resetSearch();
       renderMaterials();
     });
@@ -1135,7 +1193,7 @@ function matBind() {
       while (t && t !== typesBox && !(t.getAttribute && t.getAttribute("data-type"))) t = t.parentNode;
       if (!t || t === typesBox) return;
       matState.type = t.getAttribute("data-type") || "all";
-      matState.limit = MAT_PAGE;
+      matState.page = 1;
       resetSearch();
       renderMaterials();
     });
@@ -1151,7 +1209,7 @@ function matBind() {
       } else {
         matState.lensAxis = axis; matState.lensKey = "";
       }
-      matState.limit = MAT_PAGE;
+      matState.page = 1;
       resetSearch();
       renderMaterials();
     });
@@ -1162,22 +1220,39 @@ function matBind() {
       while (t && t !== lensGroupsBox && !(t.getAttribute && t.hasAttribute && t.hasAttribute("data-lens-group"))) t = t.parentNode;
       if (!t || t === lensGroupsBox) return;
       matState.lensKey = t.getAttribute("data-lens-group") || "";
-      matState.limit = MAT_PAGE;
+      matState.page = 1;
       resetSearch();
       renderMaterials();
     });
   }
-  var more = $("matMore");
-  if (more) {
-    more.addEventListener("click", function () {
-      matState.limit += MAT_PAGE;
-      renderMaterials();
+  /* 分页条（W19b）：页码 + 每页条数 */
+  var pagerWrap = $("matMoreWrap");
+  if (pagerWrap) {
+    pagerWrap.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== pagerWrap &&
+             !(t.getAttribute && (t.getAttribute("data-mat-page") || t.getAttribute("data-mat-size")))) {
+        t = t.parentNode;
+      }
+      if (!t || t === pagerWrap) return;
+      var ps = t.getAttribute("data-mat-size");
+      if (ps) {
+        var s = parseInt(ps, 10);
+        if (!s || s === matState.size) return;
+        matState.size = s;
+        matState.page = 1;
+      } else {
+        var p = parseInt(t.getAttribute("data-mat-page"), 10);
+        if (!p || p === matState.page) return;
+        matState.page = p;
+      }
+      renderMaterials(true);
     });
   }
   if (search) {
     search.addEventListener("input", function () {
       matState.q = search.value || "";
-      matState.limit = MAT_PAGE;
+      matState.page = 1;
       if (clear) {
         if (matState.q) clear.classList.remove("hidden"); else clear.classList.add("hidden");
       }
@@ -1188,7 +1263,7 @@ function matBind() {
     clear.addEventListener("click", function () {
       if (search) { search.value = ""; search.focus(); }
       matState.q = "";
-      matState.limit = MAT_PAGE;
+      matState.page = 1;
       clear.classList.add("hidden");
       renderMaterials();
     });
