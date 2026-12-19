@@ -1,21 +1,25 @@
 /* 舆地通鉴 · Pipeline 看板
- * 数据源（W18 实时通道）：每 15s fetch  github raw 的 live 分支纯 JSON
- *   https://raw.githubusercontent.com/dengxx/yuditongjian-site/live/data/pipeline_status.json
- *   https://raw.githubusercontent.com/dengxx/yuditongjian-site/live/data/pipeline_history.json
- *   （tools/publish_live.py 每 ~15s 检查快照、有变化就 amend+force 推到 live 分支；不触发 Pages 构建）
- * 静态兜底：实时源不可达时回退同源 data/pipeline_status.js / pipeline_history.js（Pages main 每 10 分钟发布）。
+ * 数据源（W18 实时通道，客户端每 15s tick）：
+ *   ① GitHub API 取 live 分支 head sha（匿名配额 60 次/小时/IP → 按 x-ratelimit-remaining/reset 预算自适应，约 60s 查一次）
+ *      https://api.github.com/repos/dengxx/yuditongjian-site/git/ref/heads/live
+ *   ② 用不可变 commit sha 取 raw 纯 JSON（分支 URL 被 raw CDN 缓存约 5 分钟且各边缘不一致 → 必须走 sha URL）：
+ *      https://raw.githubusercontent.com/dengxx/yuditongjian-site/<sha>/data/pipeline_status.json
+ *      https://raw.githubusercontent.com/dengxx/yuditongjian-site/<sha>/data/pipeline_history.json
+ *   ③ tools/publish_live.py 每 15s 检查快照、有变化就 amend+force 推到站点仓 live 分支（单滚动提交，不触发 Pages 构建）。
+ *   端到端新鲜度：快照约 30s 一轮 + 发现新提交约 ≤60s → 约 1 分钟级；配额耗尽/网络失败时保留上次画面并标「重连中」，超 5 分钟回退静态兜底。
+ * 静态兜底：同源 data/pipeline_status.js / pipeline_history.js（Pages main 由 publish_site.py 每 10 分钟发布）。
  * 兼容 schema v2（schema/kpis/stages/events/lines）与旧键（L0_catalog…lines_active）降级。
  * 全部动态文本走 textContent，防注入。
  */
 "use strict";
 
-var REFRESH_MS = 15000;          // W18：实时通道轮询（快照循环 ~32s 一轮，live 推送 ~15s 一轮）
+var REFRESH_MS = 15000;          // W18：页面 tick（到点且配额预算允许时才查 GitHub API 拿新 sha）
 var STALE_MS = 45 * 60 * 1000;   // 静态兜底（Pages main 10 分钟发布 + 部署延迟）超过 45 分钟算过期
-var UPDATE_NOTE = "实时通道 15 秒轮询 + 静态兜底每 10 分钟发布";
-var LIVE_BASE = "https://raw.githubusercontent.com/dengxx/yuditongjian-site/live/data/";
-var LIVE_STATUS_URL = LIVE_BASE + "pipeline_status.json";
-var LIVE_HISTORY_URL = LIVE_BASE + "pipeline_history.json";
-var LIVE_META_URL = LIVE_BASE + "meta_live.json";
+var UPDATE_NOTE = "实时通道约 1 分钟级（GitHub API 查新提交 + raw 按 commit sha 取数）+ 静态兜底每 10 分钟发布";
+var LIVE_SHA_API = "https://api.github.com/repos/dengxx/yuditongjian-site/git/ref/heads/live";
+var LIVE_RAW_BASE = "https://raw.githubusercontent.com/dengxx/yuditongjian-site/";
+var LIVE_MIN_GAP_MS = 20000;         // API 两次请求最小间隔
+var LIVE_MAX_GAP_MS = 90000;         // 预算充足时 API 轮询间隔上限（约 60s 实际）
 var LIVE_STALE_MS = 5 * 60 * 1000;   // 实时源超过 5 分钟没更新 → 标“实时源滞后”，随后切静态兜底
 var STAGE_ORDER = ["L0_radar", "L1_fetch", "L2_archive", "L3_ingest",
   "L4_extract", "L5_material", "L6_publish", "V_verify"];
@@ -71,6 +75,8 @@ var gLive = false;         // W18：当前展示的数据是否来自实时通�
 var gLiveErr = false;      // 最近一次实时 fetch 是否失败（重连中提示）
 var gLiveFailAt = 0;       // 实时通道连续失败起点（epoch ms）
 var gLastFallbackMs = 0;   // 上次静态兜底加载时刻（节流）
+var gLiveSha = null;       // 当前展示数据对应的 live 分支 commit sha
+var gLiveNextAt = 0;       // 下次允许请求 GitHub API 的时刻（按配额预算推算）
 
 function $(id) { return document.getElementById(id); }
 function setText(el, s) { if (el) el.textContent = (s === null || s === undefined) ? "" : String(s); }
@@ -138,27 +144,60 @@ function loadData() {
   });
 }
 
-/* ---------- W18：实时通道（github raw live 分支） ---------- */
+/* ---------- W18：实时通道（GitHub API 解析 live 分支 head sha → raw 按 sha 取数） ---------- */
 function fetchJSON(url) {
   return fetch(url, { cache: "no-store" }).then(function (r) {
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   });
 }
-function loadLiveData(ts) {
-  ts = ts || Date.now();
+/* 用不可变 commit sha 取 live 分支数据（sha URL 首取 MISS 即最新；旧 sha 内容永远不变，可安全缓存） */
+function fetchLiveSha(sha) {
   return Promise.all([
-    fetchJSON(LIVE_STATUS_URL + "?t=" + ts),
-    fetchJSON(LIVE_HISTORY_URL + "?t=" + ts).catch(function () { return null; })
+    fetchJSON(LIVE_RAW_BASE + sha + "/data/pipeline_status.json"),
+    fetchJSON(LIVE_RAW_BASE + sha + "/data/pipeline_history.json").catch(function () { return null; })
   ]).then(function (res) {
     var p = res[0], h = res[1];
     if (!p || typeof p !== "object" || !p.updated || !Array.isArray(p.stages)) throw new Error("bad live payload");
     gPipe = p;
     gHist = h || gHist || null;
     gLive = true; gLiveErr = false; gLoadOk = true; gLoadErr = false; gLiveFailAt = 0;
+    gLiveSha = sha;
+    try { localStorage.setItem("ytj_live_sha", sha); } catch (e) { /* 隐私模式忽略 */ }
     renderAll();
+    return true;
+  });
+}
+/* 查询 live 分支 head（按 x-ratelimit-remaining/reset 自适应间隔：约 60s/次，留 3 次余量；配额尽 → 等 reset） */
+function liveNextPollDelay(r) {
+  var now = Date.now(), delay = LIVE_MAX_GAP_MS;
+  var rem = parseInt(r.headers.get("x-ratelimit-remaining"), 10);
+  var reset = parseInt(r.headers.get("x-ratelimit-reset"), 10) * 1000;
+  if (isFinite(rem) && isFinite(reset) && reset > now) {
+    var usable = Math.max(0, rem - 3);
+    delay = usable <= 0 ? (reset - now + 2000)
+      : Math.max(LIVE_MIN_GAP_MS, Math.min(LIVE_MAX_GAP_MS, Math.floor((reset - now) / usable)));
+  }
+  return Math.max(LIVE_MIN_GAP_MS, delay);
+}
+function loadLiveData(ts) {
+  ts = ts || Date.now();
+  if (gLiveNextAt && ts < gLiveNextAt) return Promise.resolve();
+  return fetch(LIVE_SHA_API, { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
+    .then(function (r) {
+      gLiveNextAt = Date.now() + liveNextPollDelay(r);
+      if (!r.ok) throw new Error("api HTTP " + r.status);
+      return r.json();
+    })
+    .then(function (ref) {
+      var sha = ref && ref.object && ref.object.sha;
+      if (!sha) throw new Error("bad ref payload");
+      if (gLiveSha === sha && gLive) { gLiveErr = false; renderHeader(Date.now()); return null; }
+      return fetchLiveSha(sha);
+    })
   }).catch(function () {
     gLiveErr = true;
+    if (!gLiveNextAt || gLiveNextAt < ts + LIVE_MIN_GAP_MS) gLiveNextAt = ts + LIVE_MAX_GAP_MS;
     if (!gLiveFailAt) gLiveFailAt = ts;
     /* 实时不可达：从未成功过 → 立即回退静态；已展示实时数据 → 先保留画面，
        连续失败超过 LIVE_STALE_MS 再切静态兜底（每 REFRESH_MS 重试一次） */
