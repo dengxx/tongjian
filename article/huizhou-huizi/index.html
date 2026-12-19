@@ -34,6 +34,23 @@ box-shadow:0 2px 14px rgba(0,0,0,.10)}
 .foot{margin-top:44px;padding-top:22px;text-align:center;border-top:2px solid var(--hair);
 font-size:12px;color:var(--dim);letter-spacing:.4em;text-indent:.4em}
 .foot a{color:var(--zhu);text-decoration:none;letter-spacing:.2em}
+
+/* W19e2 悬停脚注 */
+.cite{position:relative;cursor:help;color:#b22222;font-weight:700;font-size:12px;
+line-height:1;vertical-align:super;letter-spacing:0;margin:0 2px;outline:none}
+.cite .tip{position:absolute;left:50%;bottom:170%;transform:translateX(-50%);
+width:min(380px,76vw);background:#fffdf7;border:1px solid #d8d2c2;border-radius:4px;
+box-shadow:0 6px 22px rgba(0,0,0,.16);padding:10px 13px;font-size:12.5px;line-height:1.85;
+color:#3F3F3F;text-align:justify;letter-spacing:.2px;font-weight:400;
+opacity:0;visibility:hidden;transition:opacity .15s ease;z-index:30;pointer-events:none}
+.cite:hover .tip,.cite:focus .tip{opacity:1;visibility:visible}
+.cite .tip::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);
+border:6px solid transparent;border-top-color:#d8d2c2}
+.cite .tip{font-family:inherit}
+.src-rest{margin:2.2em 0 0;font-size:13px;color:#8a8578}
+.src-rest summary{cursor:pointer;letter-spacing:.2em}
+.src-rest ol{margin:.6em 0 0;padding-left:1.6em;line-height:1.8;text-align:justify}
+
 @media (max-width:560px){.paper{padding:22px 12px 30px}h1{font-size:23px}
 body{font-size:16px}}
 </style>
@@ -48,7 +65,7 @@ body{font-size:16px}}
     <div class="headrule"></div>
   </header>
   <main class="body">
-    <p>翻开《说文解字》，我本来只是想查查，安徽的「徽」到底是什么意思。</p>
+    <p>翻开《说文解字》<sup class="cite" tabindex="0" title="许慎：《说文解字·巾部》「幑」条；段玉裁：《说文解字注》「幑」条（校订传抄错乱）；《周易·坎卦》上六「系用徽纆」；嵇康：《琴赋》。">[2]<span class="tip">许慎：《说文解字·巾部》「幑」条；段玉裁：《说文解字注》「幑」条（校订传抄错乱）；《周易·坎卦》上六「系用徽纆」；嵇康：《琴赋》。</span></sup><sup class="cite" tabindex="0" title="许慎：《说文解字》卷十三上《糸部》「徽」条；段玉裁：《说文解字注》同条。">[1]<span class="tip">许慎：《说文解字》卷十三上《糸部》「徽」条；段玉裁：《说文解字注》同条。</span></sup>，我本来只是想查查，安徽的「徽」到底是什么意思。</p>
     <p>结果，许慎一句话把我干沉默了。</p>
     <p><strong>徽，衺幅也。一曰三糾繩也。从糸，微省聲。</strong></p>
     <p>东汉那位文字学家，把「徽」放进了「糸」部。丝线、绳索、缠绕，才是它的左邻右舍。</p>
@@ -66,7 +83,7 @@ body{font-size:16px}}
     <p>翻完这一页，我甚至怀疑：安徽人介绍自己时说的那个「徽」，真的从这儿来吗？</p>
     <p>当然，汉字不会永远只活在许慎的字典里。</p>
     <p>后来的「徽」，长出了很多张新脸。</p>
-    <p>《尔雅·释诂》说：「徽，善也。」</p>
+    <p>《尔雅·释诂》<sup class="cite" tabindex="0" title="《尔雅·释诂》《尚书·舜典》；《诗经·小雅·角弓》《诗经·大雅·思齐》；《汉书·扬雄传下》「高张急徽」及颜师古注。">[3]<span class="tip">《尔雅·释诂》《尚书·舜典》；《诗经·小雅·角弓》《诗经·大雅·思齐》；《汉书·扬雄传下》「高张急徽」及颜师古注。</span></sup>说：「徽，善也。」</p>
     <p>《尚书·舜典》说：「慎徽五典。」这里的徽，是美善，是发扬。</p>
     <p>《诗经》里就更多了。《小雅》说「君子有徽猷」，君子的好谋略；《大雅》说「太姒嗣徽音」，太姒继承美好的声名。后来林徽因的名字，也常被联想到这句「徽音」。</p>
     <p>「徽」怎么从绑腿布，拐到美善去的？</p>
@@ -95,7 +112,7 @@ body{font-size:16px}}
     <p>刚打完仗的地方，改名，改叫「徽」。</p>
     <p>你要是只翻字书，很容易顺理成章：徽，美也，善也。兵火之后取个美好的字眼，多讲得通。</p>
     <p>但越往志书里钻，越发现事情没那么顺。</p>
-    <p>明弘治《徽州府志》卷一，把两种旧说并排摆在一起：</p>
+    <p>明弘治《徽州府志》<sup class="cite" tabindex="0" title="明弘治《徽州府志》卷一《地理·沿革》引诸说及卷十一李以申《新安续志总序》，明弘治十五年（1502）刻本。">[4]<span class="tip">明弘治《徽州府志》卷一《地理·沿革》引诸说及卷十一李以申《新安续志总序》，明弘治十五年（1502）刻本。</span></sup>卷一，把两种旧说并排摆在一起：</p>
     <p>「旧云取绩溪之大徽村为名，或云徽美也，故以为名。」</p>
     <p>注意这两个词：「旧云」，「或云」。写志的人自己都在说——听说的。</p>
     <p>早在南宋，李以申为《新安续志》写总序时，就端出第三种说法：</p>
@@ -146,18 +163,13 @@ body{font-size:16px}}
     <p>下次再有人问你：安徽的徽，是什么意思？</p>
     <p>你可以笑着告诉他：</p>
     <p>那根绳子啊，从汉朝一直牵到了今天。</p>
-    <p>以上，既然看到这里了，如果觉得不错，随手点个赞、在看、转发三连吧，如果想第一时间收到推送，也可以给我个星标⭐～谢谢你看我的文章，我们，下次再见。</p>
-    <p>---</p>
-    <h2>征引文献</h2>
-    <p>1. 许慎：《说文解字》卷十三上《糸部》「徽」条；段玉裁：《说文解字注》同条。</p>
-    <p>2. 许慎：《说文解字·巾部》「幑」条；段玉裁：《说文解字注》「幑」条（校订传抄错乱）；《周易·坎卦》上六「系用徽纆」；嵇康：《琴赋》。</p>
-    <p>3. 《尔雅·释诂》《尚书·舜典》；《诗经·小雅·角弓》《诗经·大雅·思齐》；《汉书·扬雄传下》「高张急徽」及颜师古注。</p>
-    <p>4. 明弘治《徽州府志》卷一《地理·沿革》引诸说及卷十一李以申《新安续志总序》，明弘治十五年（1502）刻本。</p>
-    <p>5. 清《钦定大清一统志》卷七十八《徽州府一·建置沿革》《徽州府一·山川》。</p>
-    <p>6. 《国务院关于安徽省调整徽州地区行政区划的批复》（1987年11月27日）；现行行政区划资料。</p>
-    <p>7. 安徽省人民政府网站《历史沿革》：「安徽」取安庆府、徽州府首字得名，建省于清康熙六年（1667年）。</p>
-    <p>&gt; 附记：本文开头所引两条释义，是东汉许慎的认识，不等于「徽」字最早的来源或全部用法；「徽」与「幑」的合流、字义引申过程，学界有不同讨论。徽州得名并存大徽村、徽岭徽溪、徽美三说，宋以后方志多称「旧云」「说者」，没有当时官方释名的明文，本文不作唯一判定。徽岭「麾」「翬」等异文，仅据所见方志转述。文中“我倾向先有带徽的老地名”为作者推演，不是定论。今政区沿革据1987年国务院批复及现行区划；徽州区为今黄山市辖区，不在明清徽州府六县之内。文化名片一段为概述，具体源流各有专书，不一一展开。</p>
-    <p>&gt; 📍 我是考据小人，一个替你翻故纸堆的账号。下一期想翻哪个字？评论区点一个字，得票最高的先写。</p>
+    <details class="src-rest"><summary>其余征引文献（3）</summary>
+      <ol start="5">
+      <li>清《钦定大清一统志》卷七十八《徽州府一·建置沿革》《徽州府一·山川》。</li>
+      <li>《国务院关于安徽省调整徽州地区行政区划的批复》（1987年11月27日）；现行行政区划资料。</li>
+      <li>安徽省人民政府网站《历史沿革》：「安徽」取安庆府、徽州府首字得名，建省于清康熙六年（1667年）。</li>
+      </ol>
+    </details>
   </main>
   <div class="foot"><a href="../articles.html">舆地通鉴 · 文章目录</a></div>
 </div>
