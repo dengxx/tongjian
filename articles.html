@@ -187,10 +187,10 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
       '<div class="art-cat">' + mark(row.cat) + '</div>' +
       (a.summary ? '<p class="art-summary">' + mark(a.summary) + '</p>' : '') +
       (a.date ? '<div class="art-meta">' + esc(a.date) + '</div>' : '') +
-      (a.status === "published" && a.url
+      (a.url
         ? '<span class="art-cta"><span>阅读全文</span><span class="arrow">→</span></span>'
         : '');
-    if (a.status === "published" && a.url) {
+    if (a.url) {
       return '<article class="art"><a class="art-link" id="' + esc(a.key) + '" href="' +
              esc(a.url) + '" target="_blank" rel="noopener">' + inner + '</a></article>';
     }
