@@ -13,7 +13,7 @@
   <div class="wrap hdr-row">
     <div class="hdr-left">
       <h1 class="brand">舆地通鉴<span class="brand-dot">·</span>Pipeline</h1>
-      <p class="subtitle">古籍地名考据流水线 · 半实时状态看板</p>
+<p class="subtitle">古籍地名考据流水线 · 实时状态看板</p>
     </div>
     <div class="hdr-right">
       <div id="conn" class="conn conn--unknown">
@@ -81,7 +81,7 @@
       <ol id="eventList" class="event-list"></ol>
     </section>
     <section class="col-hist" aria-label="历史趋势">
-      <h2 class="sec-title">历史趋势<span class="sec-sub">近 12 小时采样</span></h2>
+      <h2 class="sec-title">历史趋势<span class="sec-sub">全史采样（较早样本自动抽稀）</span></h2>
       <div id="histCharts" class="hist"></div>
       <div id="stageStrip" class="stage-strip"></div>
     </section>
@@ -89,7 +89,7 @@
 </main>
 
 <footer class="ftr">
-  <div class="wrap" id="ftrBody">数据源 data/map/pipeline_status.js · 页面每 20 秒刷新 · 发布线每 30 分钟检查更新，有变更才推送</div>
+  <div class="wrap" id="ftrBody">数据源 实时通道（live 分支 raw JSON，约 15–45 秒级）· 静态兜底 Pages main 每 10 分钟发布</div>
 </footer>
 
 <script src="app.js"></script>

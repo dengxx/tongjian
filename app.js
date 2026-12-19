@@ -1,15 +1,22 @@
 /* 舆地通鉴 · Pipeline 看板
- * 数据源：data/pipeline_status.js (window.PIPELINE) + data/pipeline_history.js (window.PIPELINE_HISTORY)
+ * 数据源（W18 实时通道）：每 15s fetch  github raw 的 live 分支纯 JSON
+ *   https://raw.githubusercontent.com/dengxx/yuditongjian-site/live/data/pipeline_status.json
+ *   https://raw.githubusercontent.com/dengxx/yuditongjian-site/live/data/pipeline_history.json
+ *   （tools/publish_live.py 每 ~15s 检查快照、有变化就 amend+force 推到 live 分支；不触发 Pages 构建）
+ * 静态兜底：实时源不可达时回退同源 data/pipeline_status.js / pipeline_history.js（Pages main 每 10 分钟发布）。
  * 兼容 schema v2（schema/kpis/stages/events/lines）与旧键（L0_catalog…lines_active）降级。
- * 页面每 20s 重拉 Pages 上的数据文件（script 注入 + 缓存击穿）；
- * 站点数据由发布线每 30 分钟检查一次、有内容变更才推送（W13）。
  * 全部动态文本走 textContent，防注入。
  */
 "use strict";
 
-var REFRESH_MS = 20000;
-var STALE_MS = 45 * 60 * 1000;   // W13：发布 30 分钟/次 + Pages 部署延迟，45 分钟内不算过期
-var UPDATE_NOTE = "每 30 分钟检查更新，有变更才推送";
+var REFRESH_MS = 15000;          // W18：实时通道轮询（快照循环 ~32s 一轮，live 推送 ~15s 一轮）
+var STALE_MS = 45 * 60 * 1000;   // 静态兜底（Pages main 10 分钟发布 + 部署延迟）超过 45 分钟算过期
+var UPDATE_NOTE = "实时通道 15 秒轮询 + 静态兜底每 10 分钟发布";
+var LIVE_BASE = "https://raw.githubusercontent.com/dengxx/yuditongjian-site/live/data/";
+var LIVE_STATUS_URL = LIVE_BASE + "pipeline_status.json";
+var LIVE_HISTORY_URL = LIVE_BASE + "pipeline_history.json";
+var LIVE_META_URL = LIVE_BASE + "meta_live.json";
+var LIVE_STALE_MS = 5 * 60 * 1000;   // 实时源超过 5 分钟没更新 → 标“实时源滞后”，随后切静态兜底
 var STAGE_ORDER = ["L0_radar", "L1_fetch", "L2_archive", "L3_ingest",
   "L4_extract", "L5_material", "L6_publish", "V_verify"];
 var STAGE_LABEL = {
@@ -27,15 +34,17 @@ var KPI_DEFS = [
   { key: "mentions", label: "地名提及" },
   { key: "evidence", label: "证据链" },
   { key: "material_verified", label: "素材已核" },
-  { key: "material_total", label: "素材总量" },
-  { key: "material_s", label: "S 级素材" },
+  { key: "material_active", label: "已收录素材" },
+  { key: "material_total", label: "素材池总量" },
+  { key: "material_s", label: "S+A 级素材" },
   { key: "research", label: "研究稿" },
   { key: "verify_ok", label: "验证通过" }
 ];
 var HIST_SERIES = [
   { key: "books", label: "古籍（部）", color: "#5b9dff" },
   { key: "evidence", label: "证据链", color: "#45c07d" },
-  { key: "material_verified", label: "素材已核", color: "#e6b455" }
+  { key: "material_verified", label: "素材已核", color: "#e6b455" },
+  { key: "material_active", label: "已收录素材", color: "#7be0b0" }
 ];
 /* W13 趋势区大图序列（从 pipeline_history.js k 键取；旧数据缺键自动跳过） */
 var TREND_SERIES = [
@@ -45,7 +54,8 @@ var TREND_SERIES = [
   { key: "mentions", label: "地名提及", color: "#9a8cff" },
   { key: "evidence", label: "证据链", color: "#45c07d" },
   { key: "material_verified", label: "素材已核", color: "#e6b455" },
-  { key: "material_total", label: "素材总量", color: "#d98f4e" },
+  { key: "material_active", label: "已收录素材", color: "#7be0b0" },
+  { key: "material_total", label: "素材池总量", color: "#d98f4e" },
   { key: "research", label: "研究稿", color: "#f072a8" }
 ];
 var TREND_RANGE_S = { "12h": 12 * 3600, "24h": 24 * 3600, "all": null };
@@ -57,6 +67,10 @@ var gLoadOk = false;       // 本轮 status.js 是否加载成功
 var gLoadErr = false;      // 是否出现加载失败（网络/404）
 var gLastTopTs = null;     // 事件流上次首条 ts（新事件高亮用）
 var gPrevSamples = null;   // 上一轮 history 样本数（KPI 趋势）
+var gLive = false;         // W18：当前展示的数据是否来自实时通道（false=静态兜底）
+var gLiveErr = false;      // 最近一次实时 fetch 是否失败（重连中提示）
+var gLiveFailAt = 0;       // 实时通道连续失败起点（epoch ms）
+var gLastFallbackMs = 0;   // 上次静态兜底加载时刻（节流）
 
 function $(id) { return document.getElementById(id); }
 function setText(el, s) { if (el) el.textContent = (s === null || s === undefined) ? "" : String(s); }
@@ -101,7 +115,7 @@ function loadScriptOnce(src) {
   });
 }
 function loadData() {
-  gPipe = null; gHist = null; gLoadOk = false; gLoadErr = false;
+  gPipe = null; gHist = null; gLoadOk = false; gLoadErr = false; gLive = false;
   /* W13：分两段加载——快照到手先渲染整页，历史随后补渲染（KPI 迷你线/趋势区），互不阻塞 */
   return loadScriptOnce("data/pipeline_status.js").then(function () {
     gPipe = window.PIPELINE || null;
@@ -124,6 +138,39 @@ function loadData() {
   });
 }
 
+/* ---------- W18：实时通道（github raw live 分支） ---------- */
+function fetchJSON(url) {
+  return fetch(url, { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+function loadLiveData(ts) {
+  ts = ts || Date.now();
+  return Promise.all([
+    fetchJSON(LIVE_STATUS_URL + "?t=" + ts),
+    fetchJSON(LIVE_HISTORY_URL + "?t=" + ts).catch(function () { return null; })
+  ]).then(function (res) {
+    var p = res[0], h = res[1];
+    if (!p || typeof p !== "object" || !p.updated || !Array.isArray(p.stages)) throw new Error("bad live payload");
+    gPipe = p;
+    gHist = h || gHist || null;
+    gLive = true; gLiveErr = false; gLoadOk = true; gLoadErr = false; gLiveFailAt = 0;
+    renderAll();
+  }).catch(function () {
+    gLiveErr = true;
+    if (!gLiveFailAt) gLiveFailAt = ts;
+    /* 实时不可达：从未成功过 → 立即回退静态；已展示实时数据 → 先保留画面，
+       连续失败超过 LIVE_STALE_MS 再切静态兜底（每 REFRESH_MS 重试一次） */
+    if (!gLoadOk || (ts - gLiveFailAt >= LIVE_STALE_MS && ts - (gLastFallbackMs || 0) >= REFRESH_MS)) {
+      gLastFallbackMs = ts;
+      return loadData();
+    }
+    renderHeader(Date.now());          // 刷新“重连中”提示
+    return null;
+  });
+}
+
 /* ---------- 页头 / 连接态 ---------- */
 function renderHeader(nowMs) {
   var conn = $("conn"), connText = $("connText"), updAt = $("updAt");
@@ -141,8 +188,12 @@ function renderHeader(nowMs) {
   var rel = fmtRel(updated, nowMs);
   var connCls, connStr;
   if (!d || isNaN(age) || age < 0) { connCls = "conn--stale"; connStr = "时间戳异常"; }
-  else if (age > STALE_MS) { connCls = "conn--stale"; connStr = "数据过期 · " + rel; }
-  else { connCls = "conn--ok"; connStr = "数据 " + rel + " · 30 分钟/次"; }
+  else if (gLive) {
+    if (age > LIVE_STALE_MS) { connCls = "conn--stale"; connStr = "实时源滞后 · 数据 " + rel + " · 等待恢复"; }
+    else { connCls = "conn--ok"; connStr = "实时 · 数据 " + rel + (gLiveErr ? " · 重连中" : " · " + (REFRESH_MS / 1000) + " 秒刷新"); }
+  }
+  else if (age > STALE_MS) { connCls = "conn--stale"; connStr = "静态兜底 · 数据过期 · " + rel; }
+  else { connCls = "conn--ok"; connStr = "静态兜底 · 数据 " + rel + " · " + (REFRESH_MS / 1000) + " 秒重试实时源"; }
   conn.classList.add(connCls);
   setText(connText, connStr);
   setText(updAt, "快照 " + (updated || "—"));
@@ -172,7 +223,7 @@ function kpisFromLegacy(p) {
     chars: typeof l2.chars === "number" ? l2.chars : null,
     mentions: typeof l3.mentions === "number" ? l3.mentions : null,
     evidence: null, passages: null,
-    material_verified: null, material_total: null, material_s: null,
+    material_verified: null, material_active: null, material_total: null, material_s: null,
     research: null, verify_ok: null
   };
 }
@@ -370,7 +421,7 @@ function renderStages() {
   var grid = $("stageGrid");
   grid.textContent = "";
   if (!gLoadOk) {
-    grid.appendChild(el("div", "ev-empty", "尚未取到快照数据。页面每 20 秒重试；若长时间无数据请检查发布循环。"));
+    grid.appendChild(el("div", "ev-empty", "尚未取到快照数据。页面每 " + (REFRESH_MS / 1000) + " 秒重试；若长时间无数据请检查发布循环。"));
     return;
   }
   var stages = (gPipe && Array.isArray(gPipe.stages) && gPipe.stages.length)
@@ -533,7 +584,7 @@ function renderTrends() {
   var firstT = kept.length ? fmtHistT(kept[0].t) : "—";
   var lastT = fmtHistT(samples[samples.length - 1].t);
   if (sub) setText(sub, kept.length + " 个采样 · " + firstT + " → " + lastT +
-    (win ? "（近 " + (gTrendRange === "12h" ? "12" : "24") + " 小时）" : "（全部 " + samples.length + " 条）"));
+    (win ? "（近 " + (gTrendRange === "12h" ? "12" : "24") + " 小时）" : "（全部 " + samples.length + " 条 · 保留全史，早期样本自动抽稀）"));
   var drawn = 0;
   TREND_SERIES.forEach(function (def) {
     var pts = histSeries(def.key, kept);
@@ -577,7 +628,7 @@ function renderHistory() {
   strip.textContent = "";
   var samples = gHist && Array.isArray(gHist.samples) ? gHist.samples : [];
   if (!samples.length) {
-    box.appendChild(el("div", "hist-empty", "历史采样积累中（快照循环每 ≥120s 采一条，保留 12 小时）…"));
+    box.appendChild(el("div", "hist-empty", "历史采样积累中（快照循环每 ≥120s 采一条，保留全史，超容量时较早样本自动抽稀）…"));
     return;
   }
   HIST_SERIES.forEach(function (def) {
@@ -616,11 +667,16 @@ function renderHistory() {
     return ia - ib;
   });
   if (stageIds.length) {
+    /* W18：全史样本最多 720 条，条带列数封顶 ~180（等距抽样，保留最后一条），避免 DOM 膨胀 */
+    var step = Math.max(1, Math.ceil(samples.length / 180));
+    var shown = [];
+    for (var si = 0; si < samples.length; si += step) shown.push(samples[si]);
+    if (shown.length && shown[shown.length - 1] !== samples[samples.length - 1]) shown.push(samples[samples.length - 1]);
     stageIds.forEach(function (id) {
       var row = el("div", "strip-row");
       row.appendChild(el("span", "strip-name", id));
       var cells = el("div", "strip-cells");
-      samples.forEach(function (s) {
+      shown.forEach(function (s) {
         var stv = s && s.s && s.s[id];
         var cell = el("span", "strip-cell" + (stv ? " st-" + String(stv).toUpperCase() : ""));
         cell.title = fmtHistT(s.t) + " " + (STAGE_LABEL[id] || id) +
@@ -637,21 +693,26 @@ function renderHistory() {
 function renderFooter() {
   var f = $("ftrBody");
   f.textContent = "";
-  f.appendChild(document.createTextNode("数据源 data/map/pipeline_status.js · 页面每 " +
-    (REFRESH_MS / 1000) + " 秒刷新 · 发布线" + UPDATE_NOTE));
+  f.appendChild(document.createTextNode(gLive
+    ? "数据源 实时通道 raw.githubusercontent.com/dengxx/yuditongjian-site/live · 页面每 " + (REFRESH_MS / 1000) + " 秒刷新 · 快照循环约 30 秒一轮"
+    : "数据源 静态兜底 data/map/pipeline_status.js（Pages main 每 10 分钟发布）· 页面每 " + (REFRESH_MS / 1000) + " 秒重试实时通道"));
   if (gLoadOk && gPipe && gPipe.updated) {
     f.appendChild(el("span", null, " · 快照生成 " + gPipe.updated));
   }
   if (gHist && Array.isArray(gHist.samples) && gHist.samples.length) {
     f.appendChild(el("span", null, " · 历史采样 " + gHist.samples.length + " 条"));
   }
-  fetch("data/meta.json?t=" + Date.now()).then(function (r) {
-    return r.ok ? r.json() : null;
-  }).then(function (meta) {
-    if (meta && meta.built_at) {
-      f.appendChild(el("span", null, " · 页面发布 " + meta.built_at));
-    }
-  }).catch(function () { /* meta 缺失不打扰 */ });
+  if (gLive) {
+    fetchJSON(LIVE_META_URL + "?t=" + Date.now()).then(function (meta) {
+      if (meta && meta.pushed_at) f.appendChild(el("span", null, " · 实时推送 " + meta.pushed_at));
+    }).catch(function () { /* meta 缺失不打扰 */ });
+  } else {
+    fetchJSON("data/meta.json?t=" + Date.now()).then(function (meta) {
+      if (meta && meta.built_at) {
+        f.appendChild(el("span", null, " · 页面发布 " + meta.built_at));
+      }
+    }).catch(function () { /* meta 缺失不打扰 */ });
+  }
 }
 
 function renderLocalLink() {
@@ -1095,6 +1156,6 @@ function renderAll() {
 /* ---------- 启动 ---------- */
 matBind();
 renderAll();                 // 先渲染空骨架，避免白屏
-loadData().then(loadMaterials);
-setInterval(loadData, REFRESH_MS);
+loadLiveData().then(loadMaterials);
+setInterval(function () { loadLiveData(); }, REFRESH_MS);
 setInterval(loadMaterials, MAT_REFRESH_MS);
