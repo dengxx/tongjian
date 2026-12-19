@@ -1,7 +1,8 @@
 /* 舆地通鉴 · Pipeline 看板
  * 数据源（W18 实时通道，客户端每 15s tick）：
  *   ① GitHub API 取 live 分支 head sha（匿名配额 60 次/小时/IP → 按 x-ratelimit-remaining/reset 预算自适应，约 60s 查一次）
- *      https://api.github.com/repos/dengxx/yuditongjian-site/git/ref/heads/live
+ *      https://api.github.com/repos/dengxx/yuditongjian-site/git/ref/heads/live?cb=<rand>
+ *      （不加随机 query 时 GitHub 服务端会缓存该端点响应 ≤60s，实测加 ?cb= 后即时返回新提交 sha）
  *   ② 用不可变 commit sha 取 raw 纯 JSON（分支 URL 被 raw CDN 缓存约 5 分钟且各边缘不一致 → 必须走 sha URL）：
  *      https://raw.githubusercontent.com/dengxx/yuditongjian-site/<sha>/data/pipeline_status.json
  *      https://raw.githubusercontent.com/dengxx/yuditongjian-site/<sha>/data/pipeline_history.json
@@ -183,7 +184,8 @@ function liveNextPollDelay(r) {
 function loadLiveData(ts) {
   ts = ts || Date.now();
   if (gLiveNextAt && ts < gLiveNextAt) return Promise.resolve();
-  return fetch(LIVE_SHA_API, { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
+  /* ?cb= 随机串击穿 GitHub 服务端 ~60s 响应缓存（实测有效；cache:"no-store" 管浏览器缓存） */
+  return fetch(LIVE_SHA_API + "?cb=" + ts + "-" + Math.random().toString(36).slice(2), { cache: "no-store" })
     .then(function (r) {
       gLiveNextAt = Date.now() + liveNextPollDelay(r);
       if (!r.ok) throw new Error("api HTTP " + r.status);
@@ -195,7 +197,7 @@ function loadLiveData(ts) {
       if (gLiveSha === sha && gLive) { gLiveErr = false; renderHeader(Date.now()); return null; }
       return fetchLiveSha(sha);
     })
-  }).catch(function () {
+    .catch(function () {
     gLiveErr = true;
     if (!gLiveNextAt || gLiveNextAt < ts + LIVE_MIN_GAP_MS) gLiveNextAt = ts + LIVE_MAX_GAP_MS;
     if (!gLiveFailAt) gLiveFailAt = ts;
@@ -229,7 +231,7 @@ function renderHeader(nowMs) {
   if (!d || isNaN(age) || age < 0) { connCls = "conn--stale"; connStr = "时间戳异常"; }
   else if (gLive) {
     if (age > LIVE_STALE_MS) { connCls = "conn--stale"; connStr = "实时源滞后 · 数据 " + rel + " · 等待恢复"; }
-    else { connCls = "conn--ok"; connStr = "实时 · 数据 " + rel + (gLiveErr ? " · 重连中" : " · " + (REFRESH_MS / 1000) + " 秒刷新"); }
+    else { connCls = "conn--ok"; connStr = "实时 · 数据 " + rel + (gLiveErr ? " · 重连中" : " · 约 1 分钟刷新"); }
   }
   else if (age > STALE_MS) { connCls = "conn--stale"; connStr = "静态兜底 · 数据过期 · " + rel; }
   else { connCls = "conn--ok"; connStr = "静态兜底 · 数据 " + rel + " · " + (REFRESH_MS / 1000) + " 秒重试实时源"; }
@@ -733,7 +735,7 @@ function renderFooter() {
   var f = $("ftrBody");
   f.textContent = "";
   f.appendChild(document.createTextNode(gLive
-    ? "数据源 实时通道 raw.githubusercontent.com/dengxx/yuditongjian-site/live · 页面每 " + (REFRESH_MS / 1000) + " 秒刷新 · 快照循环约 30 秒一轮"
+    ? "数据源 实时通道 raw.githubusercontent.com/dengxx/yuditongjian-site/<commit sha> · 快照约 30 秒一轮 · 约 1 分钟发现新提交（GitHub API 配额自适应）· 静态兜底每 10 分钟发布"
     : "数据源 静态兜底 data/map/pipeline_status.js（Pages main 每 10 分钟发布）· 页面每 " + (REFRESH_MS / 1000) + " 秒重试实时通道"));
   if (gLoadOk && gPipe && gPipe.updated) {
     f.appendChild(el("span", null, " · 快照生成 " + gPipe.updated));
@@ -741,8 +743,8 @@ function renderFooter() {
   if (gHist && Array.isArray(gHist.samples) && gHist.samples.length) {
     f.appendChild(el("span", null, " · 历史采样 " + gHist.samples.length + " 条"));
   }
-  if (gLive) {
-    fetchJSON(LIVE_META_URL + "?t=" + Date.now()).then(function (meta) {
+  if (gLive && gLiveSha) {
+    fetchJSON(LIVE_RAW_BASE + gLiveSha + "/data/meta_live.json").then(function (meta) {
       if (meta && meta.pushed_at) f.appendChild(el("span", null, " · 实时推送 " + meta.pushed_at));
     }).catch(function () { /* meta 缺失不打扰 */ });
   } else {
@@ -1195,6 +1197,13 @@ function renderAll() {
 /* ---------- 启动 ---------- */
 matBind();
 renderAll();                 // 先渲染空骨架，避免白屏
+/* W18：上次的 commit sha 先秒出（raw sha URL 不可变、可缓存），再按配额预算查 API 拿更新的 sha */
+(function () {
+  try {
+    var cached = localStorage.getItem("ytj_live_sha");
+    if (cached && /^[0-9a-f]{40}$/.test(cached)) fetchLiveSha(cached).catch(function () {});
+  } catch (e) { /* 隐私模式忽略 */ }
+})();
 loadLiveData().then(loadMaterials);
 setInterval(function () { loadLiveData(); }, REFRESH_MS);
 setInterval(loadMaterials, MAT_REFRESH_MS);
