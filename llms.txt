@@ -1,6 +1,6 @@
 # 舆地通鉴
 
-> 古籍地名考据流水线：古籍雷达采集 → 素材考据 → 深度地名文章，每条史实带书证、逐字可查。Pipeline 实时状态 + 地名文章库。
+> 古籍考据流水线：古籍雷达采集 → 素材考据 → 深度文章。以古籍为证，从地名出发讲人物、故事与山河，每条史实带书证、逐字可查。Pipeline 实时状态 + 文章库。
 > 数据管线：古籍雷达(19源) → 归档 → 抽取 → 素材考据(S/A/B 三级置信) → 深度文章。
 > 文章内每条古籍引文都经原文逐字核对，未命中的一律降级为存疑并如实标注。
 > 主页 https://dengxx.github.io/tongjian/ · 文章目录 https://dengxx.github.io/tongjian/articles.html · RSS https://dengxx.github.io/tongjian/rss.xml
@@ -8,9 +8,9 @@
 ## 页面
 
 - [舆地通鉴 · Pipeline 实时状态](https://dengxx.github.io/tongjian/): 古籍考据流水线 9 阶段实时看板
-- [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部地名考据文章索引
+- [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部古籍考据文章索引
 
-## 文章（地名考据，每篇 2000+ 字，文末附逐字核对过的查证来源）
+## 文章（古籍考据：从地名出发讲人物、故事与山河，每篇 2000+ 字，文末附逐字核对过的查证来源）
 
 - [赵子龙的那个常山，是被人改了名的](https://dengxx.github.io/tongjian/article/changshan-taboo/): 「吾乃常山赵子龙也」喊了两千年——可常山这个名字，早在唐代就为避讳被改掉了。追一遍这条名字的死亡与复活。
 - [这三个省，最短的只活了16年，地图上找不到了](https://dengxx.github.io/tongjian/article/gone-provinces/): 热河、察哈尔、绥远——三个从地图上消失的省，最短的只活了16年。它们各自藏着一段近代中国的行政区划史。
