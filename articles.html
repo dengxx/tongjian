@@ -170,8 +170,8 @@
   function metaRow(a) {
     var bits = [];
     if (a.date) bits.push('<span>' + esc(a.date) + '</span>');
-    if (a.protected) bits.push('<span class="pill pill-lock">凭口令阅读</span>');
     if (a.status === "produced") bits.push('<span class="pill pill-soon">即将刊出</span>');
+    else if (a.protected && !a.url) bits.push('<span class="pill pill-lock">口令保护</span>');
     return '<div class="art-meta">' + bits.join('<span class="art-dot"></span>') + '</div>';
   }
 
