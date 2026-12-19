@@ -1,13 +1,13 @@
 /* 舆地通鉴 · Pipeline 看板
- * 数据源（W18 实时通道，客户端每 15s tick）：
- *   ① GitHub API 取 live 分支 head sha（匿名配额 60 次/小时/IP → 按 x-ratelimit-remaining/reset 预算自适应，约 60s 查一次）
+ * 数据源（W18/W19 实时通道）：
+ *   ① GitHub API 取 live 分支 head sha（匿名配额 60 次/小时/IP → 按 x-ratelimit-remaining/reset 预算自适应，≥5 分钟查一次）
  *      https://api.github.com/repos/dengxx/yuditongjian-site/git/ref/heads/live?cb=<rand>
  *      （不加随机 query 时 GitHub 服务端会缓存该端点响应 ≤60s，实测加 ?cb= 后即时返回新提交 sha）
  *   ② 用不可变 commit sha 取 raw 纯 JSON（分支 URL 被 raw CDN 缓存约 5 分钟且各边缘不一致 → 必须走 sha URL）：
  *      https://raw.githubusercontent.com/dengxx/yuditongjian-site/<sha>/data/pipeline_status.json
  *      https://raw.githubusercontent.com/dengxx/yuditongjian-site/<sha>/data/pipeline_history.json
- *   ③ tools/publish_live.py 每 15s 检查快照、有变化就 amend+force 推到站点仓 live 分支（单滚动提交，不触发 Pages 构建）。
- *   端到端新鲜度：快照约 30s 一轮 + 发现新提交约 ≤60s → 约 1 分钟级；配额耗尽/网络失败时保留上次画面并标「重连中」，超 5 分钟回退静态兜底。
+ *   ③ tools/publish_live.py 每 10 分钟检查快照（W19 与发布循环同节奏）、有变化就 amend+force 推到站点仓 live 分支（单滚动提交，不触发 Pages 构建）。
+ *   端到端新鲜度：live 推送每 10 分钟 + 发现新提交 ≤5 分钟 → 约 10–15 分钟级；配额耗尽/网络失败时保留上次画面并标「重连中」，超 30 分钟回退静态兜底。
  * 静态兜底：同源 data/pipeline_status.js / pipeline_history.js（Pages main 由 publish_site.py 每 10 分钟发布）。
  * 兼容 schema v2（schema/kpis/stages/events/lines）与旧键（L0_catalog…lines_active）降级。
  * 全部动态文本走 textContent，防注入。
@@ -16,12 +16,12 @@
 
 var REFRESH_MS = 15000;          // W18：页面 tick（到点且配额预算允许时才查 GitHub API 拿新 sha）
 var STALE_MS = 45 * 60 * 1000;   // 静态兜底（Pages main 10 分钟发布 + 部署延迟）超过 45 分钟算过期
-var UPDATE_NOTE = "实时通道约 1 分钟级（GitHub API 查新提交 + raw 按 commit sha 取数）+ 静态兜底每 10 分钟发布";
+var UPDATE_NOTE = "实时通道约 10–15 分钟级（推送与发布循环同节奏每 10 分钟，页面 ≤5 分钟发现新提交）+ 静态兜底每 10 分钟发布";
 var LIVE_SHA_API = "https://api.github.com/repos/dengxx/yuditongjian-site/git/ref/heads/live";
 var LIVE_RAW_BASE = "https://raw.githubusercontent.com/dengxx/yuditongjian-site/";
 var LIVE_MIN_GAP_MS = 20000;         // API 两次请求最小间隔
-var LIVE_MAX_GAP_MS = 90000;         // 预算充足时 API 轮询间隔上限（约 60s 实际）
-var LIVE_STALE_MS = 5 * 60 * 1000;   // 实时源超过 5 分钟没更新 → 标“实时源滞后”，随后切静态兜底
+var LIVE_MAX_GAP_MS = 300000;        // API 轮询间隔下限（W19：推送 10 分钟一次，5 分钟查新足够；配额紧张时更久）
+var LIVE_STALE_MS = 30 * 60 * 1000;  // 实时源超过 30 分钟没更新（≈3 个推送周期）→ 标“实时源滞后”，随后切静态兜底
 var STAGE_ORDER = ["L0_radar", "L1_fetch", "L2_archive", "L3_ingest",
   "L4_extract", "L5_material", "L6_publish", "V_verify"];
 var STAGE_LABEL = {
@@ -169,7 +169,7 @@ function fetchLiveSha(sha) {
     return true;
   });
 }
-/* 查询 live 分支 head（按 x-ratelimit-remaining/reset 自适应间隔：约 60s/次，留 3 次余量；配额尽 → 等 reset） */
+/* 查询 live 分支 head（按 x-ratelimit-remaining/reset 自适应间隔：≥5 分钟/次，留 3 次余量；配额尽 → 等 reset） */
 function liveNextPollDelay(r) {
   var now = Date.now(), delay = LIVE_MAX_GAP_MS;
   var rem = parseInt(r.headers.get("x-ratelimit-remaining"), 10);
@@ -177,7 +177,7 @@ function liveNextPollDelay(r) {
   if (isFinite(rem) && isFinite(reset) && reset > now) {
     var usable = Math.max(0, rem - 3);
     delay = usable <= 0 ? (reset - now + 2000)
-      : Math.max(LIVE_MIN_GAP_MS, Math.min(LIVE_MAX_GAP_MS, Math.floor((reset - now) / usable)));
+      : Math.max(LIVE_MAX_GAP_MS, Math.floor((reset - now) / usable));
   }
   return Math.max(LIVE_MIN_GAP_MS, delay);
 }
@@ -231,7 +231,7 @@ function renderHeader(nowMs) {
   if (!d || isNaN(age) || age < 0) { connCls = "conn--stale"; connStr = "时间戳异常"; }
   else if (gLive) {
     if (age > LIVE_STALE_MS) { connCls = "conn--stale"; connStr = "实时源滞后 · 数据 " + rel + " · 等待恢复"; }
-    else { connCls = "conn--ok"; connStr = "实时 · 数据 " + rel + (gLiveErr ? " · 重连中" : " · 约 1 分钟刷新"); }
+    else { connCls = "conn--ok"; connStr = "实时 · 数据 " + rel + (gLiveErr ? " · 重连中" : " · 约 10 分钟刷新"); }
   }
   else if (age > STALE_MS) { connCls = "conn--stale"; connStr = "静态兜底 · 数据过期 · " + rel; }
   else { connCls = "conn--ok"; connStr = "静态兜底 · 数据 " + rel + " · " + (REFRESH_MS / 1000) + " 秒重试实时源"; }
@@ -735,7 +735,7 @@ function renderFooter() {
   var f = $("ftrBody");
   f.textContent = "";
   f.appendChild(document.createTextNode(gLive
-    ? "数据源 实时通道 raw.githubusercontent.com/dengxx/yuditongjian-site/<commit sha> · 快照约 30 秒一轮 · 约 1 分钟发现新提交（GitHub API 配额自适应）· 静态兜底每 10 分钟发布"
+    ? "数据源 实时通道 raw.githubusercontent.com/dengxx/yuditongjian-site/<commit sha> · 推送与发布循环同节奏每 10 分钟 · 页面 ≤5 分钟发现新提交（GitHub API 配额自适应）· 静态兜底每 10 分钟发布"
     : "数据源 静态兜底 data/map/pipeline_status.js（Pages main 每 10 分钟发布）· 页面每 " + (REFRESH_MS / 1000) + " 秒重试实时通道"));
   if (gLoadOk && gPipe && gPipe.updated) {
     f.appendChild(el("span", null, " · 快照生成 " + gPipe.updated));
