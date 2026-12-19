@@ -1,0 +1,8 @@
+{
+ "pushed_at": "2026-12-26 15:47:46",
+ "snapshot_updated": "2026-12-26 15:42:46",
+ "history_samples": 667,
+ "schema": 2,
+ "enc": "aes-256-gcm(v1)",
+ "note": "W19c live channel: AES-256-GCM encrypted payloads (token-gated); pushed by tools/publish_live.py"
+}
