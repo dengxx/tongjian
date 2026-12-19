@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>舆地通鉴</title>
+    <link>https://dengxx.github.io/tongjian/</link>
+    <description>古籍地名考据流水线：古籍雷达采集 → 素材考据 → 深度地名文章，每条史实带书证、逐字可查。Pipeline 实时状态 + 地名文章库。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Sat, 19 Dec 2026 09:00:00 +0000</lastBuildDate>
+    <atom:link href="https://dengxx.github.io/tongjian/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>赵子龙的那个常山，是被人改了名的</title>
+      <link>https://dengxx.github.io/tongjian/article/changshan-taboo/</link>
+      <guid isPermaLink="true">https://dengxx.github.io/tongjian/article/changshan-taboo/</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0000</pubDate>
+      <description>「吾乃常山赵子龙也」喊了两千年——可常山这个名字，早在唐代就为避讳被改掉了。追一遍这条名字的死亡与复活。</description>
+    </item>
+    <item>
+      <title>这三个省，最短的只活了16年，地图上找不到了</title>
+      <link>https://dengxx.github.io/tongjian/article/gone-provinces/</link>
+      <guid isPermaLink="true">https://dengxx.github.io/tongjian/article/gone-provinces/</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0000</pubDate>
+      <description>热河、察哈尔、绥远——三个从地图上消失的省，最短的只活了16年。它们各自藏着一段近代中国的行政区划史。</description>
+    </item>
+    <item>
+      <title>中国地图，会从一数到万</title>
+      <link>https://dengxx.github.io/tongjian/article/number-places/</link>
+      <guid isPermaLink="true">https://dengxx.github.io/tongjian/article/number-places/</guid>
+      <pubDate>Sat, 19 Dec 2026 09:00:00 +0000</pubDate>
+      <description>三元庵、六里桥、十里铺：中国地名会从一数到万。数字地名背后，是古人给大地标坐标的老办法。</description>
+    </item>
+    <item>
+      <title>安徽的徽，原本是一根三股绳</title>
+      <link>https://dengxx.github.io/tongjian/article/huizhou-huizi/</link>
+      <guid isPermaLink="true">https://dengxx.github.io/tongjian/article/huizhou-huizi/</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0000</pubDate>
+      <description>安徽的「徽」不是徽州的徽——它原本是一根三股绳，被一代代写错、写歪，才长成了今天的模样。</description>
+    </item>
+    <item>
+      <title>长安改过14次名，才变成了西安</title>
+      <link>https://dengxx.github.io/tongjian/article/xian-rename/</link>
+      <guid isPermaLink="true">https://dengxx.github.io/tongjian/article/xian-rename/</guid>
+      <pubDate>Tue, 15 Dec 2026 09:00:00 +0000</pubDate>
+      <description>长安，中国历史上被改名最频繁的都城：十四次更名，每一刀都刻着王朝的兴衰与帝王的野心。</description>
+    </item>
+  </channel>
+</rss>
