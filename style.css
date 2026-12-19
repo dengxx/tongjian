@@ -435,3 +435,43 @@ main { flex: 1; padding: 18px 0 30px; }
 
 /* 无横向溢出保障 */
 html, body { max-width: 100%; overflow-x: hidden; }
+
+/* ---- W19：文章导航 / 素材卡文章标记 ---- */
+.mat-article {
+  font-size: 11px; font-weight: 600; color: var(--ok);
+  border: 1px solid rgba(69, 192, 125, .45);
+  background: rgba(69, 192, 125, .12);
+  border-radius: 999px; padding: 2px 8px;
+}
+.mat-article-link { margin-top: 10px; }
+.mat-article-a {
+  font-size: 12.5px; font-weight: 600; color: var(--acc);
+  text-decoration: none; border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 10px; display: inline-block;
+}
+.mat-article-a:hover { border-color: var(--acc); background: rgba(91, 157, 255, .10); }
+
+.art-meta { color: var(--tx-2); font-size: 13px; margin-bottom: 18px; }
+.art-sec { margin-bottom: 28px; }
+.art-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px;
+}
+.art-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.art-badge {
+  font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 9px;
+  border: 1px solid var(--line); color: var(--tx-2);
+}
+.art-badge--published { color: var(--ok); border-color: rgba(69, 192, 125, .45); background: rgba(69, 192, 125, .12); }
+.art-badge--produced { color: var(--warn); border-color: rgba(230, 180, 85, .45); background: rgba(230, 180, 85, .12); }
+.art-badge--prot { color: var(--manual); border-color: rgba(154, 140, 255, .45); background: rgba(154, 140, 255, .12); }
+.art-date { margin-left: auto; color: var(--tx-3); font-size: 12px; font-family: var(--mono); }
+.art-title { margin: 2px 0 10px; font-size: 17px; line-height: 1.4; }
+.art-link { font-size: 13px; font-weight: 600; color: var(--acc); text-decoration: none; }
+.art-link:hover { text-decoration: underline; }
+.art-todo { font-size: 12.5px; color: var(--tx-3); }
+.art-items { margin-top: 8px; color: var(--tx-3); font-size: 12px; font-family: var(--mono); }
+.art-empty {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 28px; color: var(--tx-2); text-align: center;
+}

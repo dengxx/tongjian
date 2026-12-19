@@ -853,6 +853,10 @@ function matCard(it) {
   if (g) top.appendChild(el("span", "mat-grade " + matGradeClass(g), g + " 级"));
   top.appendChild(el("span", "mat-status " + (it.status === "pending" ? "mat-status--pending" : "mat-status--ok"),
     it.status === "pending" ? "待考" : "已核"));
+  if (it.article) {
+    top.appendChild(el("span", "mat-article",
+      it.article.st === "published" ? "已发布" : "已产出"));
+  }
   if (typeof it.fun === "number") top.appendChild(el("span", "mat-score", "趣 " + it.fun));
   if (typeof it.know === "number") top.appendChild(el("span", "mat-score", "知 " + it.know));
   card.appendChild(top);
@@ -888,6 +892,17 @@ function matCard(it) {
       if (motifN) tags.push("母题 " + motifN);
     }
     if (tags.length) card.appendChild(el("div", "mat-lens-tags", tags.join(" · ")));
+  }
+  if (it.article) {
+    var ab = el("div", "mat-article-link");
+    var aa = document.createElement("a");
+    aa.className = "mat-article-a";
+    aa.href = it.article.u || ("articles.html#" + it.article.k);
+    aa.target = "_blank";
+    aa.rel = "noopener";
+    aa.textContent = it.article.u ? "读文章 →" : "文章导航 →";
+    ab.appendChild(aa);
+    card.appendChild(ab);
   }
   if (it.src) card.appendChild(el("div", "mat-src", "出处：" + it.src));
   return card;
