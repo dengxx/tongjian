@@ -63,7 +63,7 @@ letter-spacing:.06em}
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 每日", "description": "舆地通鉴每日页：今日一书与今日地名猜猜，每天一件古籍、一道地名年代题。", "url": "https://dengxx.github.io/tongjian/daily.html", "inLanguage": "zh-CN"}</script>
 </head>
 <body>
-<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
 <main class="site-main">
 <div class="page-head">
   <div class="pk">YUDI TONGJIAN</div>
@@ -78,7 +78,6 @@ letter-spacing:.06em}
     <div class="dy-meta" id="bk-meta"></div>
     <div class="dy-line" id="bk-line"></div>
     <div class="dy-actions">
-      <a class="dy-go" id="bk-link" href="/tongjian/library.html">去书库 →</a>
       <button type="button" class="dy-btn" id="bk-share" hidden>分享卡片</button>
       <span class="dy-fbtxt" id="bk-share-fb"></span>
     </div>
@@ -132,7 +131,6 @@ function renderBook(b){
   if(ch) segs.push('<span class="dy-ch">'+ch+'</span>');
   $("bk-meta").innerHTML = segs.join('<span class="dy-dot"> · </span>');
   $("bk-line").textContent = b[4] || "";
-  $("bk-link").href = "/tongjian/library.html?q=" + encodeURIComponent(b[0]);
   $("bk-share").hidden = false;
 }
 
@@ -280,7 +278,6 @@ boot();
   <div>舆地通鉴 · 以古籍为证，从地名出发</div>
   <div class="sf-links">
     <a href="/tongjian/articles.html">文章</a><span>·</span>
-    <a href="/tongjian/library.html">书库</a><span>·</span>
     <a href="/tongjian/place.html">地名</a><span>·</span>
     <a href="/tongjian/atlas.html">地图</a>
   </div>
