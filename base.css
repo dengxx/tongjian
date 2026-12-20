@@ -99,3 +99,32 @@ font-size:18px;color:var(--dim);cursor:pointer;padding:4px}
 .page-head h1{font-size:20px}
 .card{padding:14px}
 }
+
+/* ---------- 全站导航 + 页脚（与 tools/site_kit.py 中 NAV_CSS / FOOT_CSS 同步） ---------- */
+
+.site-nav{background:var(--paper);border-bottom:1px solid var(--hair)}
+.nav-inner{max-width:920px;margin:0 auto;padding:0 16px;display:flex;
+align-items:center;gap:18px;height:46px}
+.nav-brand{font-weight:700;color:var(--title);text-decoration:none;
+letter-spacing:.2em;font-size:15px;white-space:nowrap}
+.nav-brand em{font-style:normal;color:var(--zhu)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;
+letter-spacing:.15em;padding:4px 10px;border-radius:3px;white-space:nowrap;
+transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--zhu)}
+.nav-links a.on{color:var(--zhu);background:rgba(178,34,34,.07)}
+@media (max-width:560px){.nav-inner{gap:6px;padding:0 8px}
+.nav-brand{font-size:13px;letter-spacing:.1em}
+.nav-links a{padding:4px 5px;font-size:12px;letter-spacing:.02em}}
+
+.site-foot{max-width:920px;margin:34px auto 0;padding:22px 16px 30px;
+border-top:1px solid var(--hair);text-align:center;font-size:12px;
+color:var(--dim);letter-spacing:.2em}
+.site-foot .sf-links{margin-top:8px}
+.site-foot .sf-links a{color:var(--dim);text-decoration:none}
+.site-foot .sf-links a:hover{color:var(--zhu)}
+.site-foot .sf-links span{margin:0 6px;color:var(--hair)}
+.site-foot .sf-legal{margin-top:10px;font-size:11px;color:var(--faint);
+letter-spacing:.08em}

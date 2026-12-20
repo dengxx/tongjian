@@ -75,6 +75,62 @@ padding:4px 14px;letter-spacing:.15em}
 }
 </style>
 
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "description": "舆地通鉴历史地图：等距圆柱投影自绘点位图，支持拖拽平移、缩放与朝代断代过滤，覆盖历代政区与聚落考订点位。", "inLanguage": "zh-CN", "url": "https://dengxx.github.io/tongjian/atlas.html", "isPartOf": {"@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian"}}</script>
+</head>
+<body>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html" class="on">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
+<main class="site-main">
+
+<div class="page-head">
+  <div class="pk">舆地通鉴</div>
+  <h1>历史地图</h1>
+  <div class="pd">点位取自历代政区与聚落考订数据 · 拖拽平移 · 滚轮缩放 · 朝代断代过滤</div>
+</div>
+<div class="atlas-bar card">
+  <div class="ab-row ab-dyn" id="dynbar"></div>
+  <div class="ab-row">
+    <div class="ab-year">
+      <input id="yr" type="range" min="-763" max="1949" step="1" value="1820"
+             aria-label="年份滑杆">
+      <span id="ylab">—</span>
+    </div>
+    <input id="q" type="search" placeholder="搜索地名定位…" aria-label="搜索地名">
+    <button id="qb" class="ab-btn" title="定位">定</button>
+    <span class="ab-badge" id="cnt">载入中…</span>
+    <button id="zout" class="ab-btn" title="缩小">−</button>
+    <button id="zin" class="ab-btn" title="放大">＋</button>
+    <button id="rz" class="ab-btn" title="复位视角">复位</button>
+  </div>
+</div>
+<div class="atlas-wrap" id="wrap">
+  <canvas id="map">您的浏览器不支持 canvas，无法显示地图。</canvas>
+  <div class="atlas-tip" id="tip"></div>
+  <aside class="atlas-side" id="side"></aside>
+</div>
+<div class="card atlas-note" id="note">
+  <b>读图说明</b>　底图为等距圆柱投影自绘经纬网格（每 10°，纸色底，不画现代境界与海岸线）。
+  点位按资料等级分七级着色：一级（深朱、大）为一级政区/都城，七级（浅褐、小）为村镇汛站；
+  等级以资料 lev_rank 为准。时间过滤取「起年 ≤ 选中年 ≤ 止年」，朝代印章跳转该朝中位年份。
+  数据源 knowledge.db place_space_line（TGAZ/CHGIS 系考订点位），已清洗 1911 年村级噪声快照
+  与坐标缺失记录。点击点位查看词条卡，「词条全文」进入地名词条页。
+</div>
+<noscript><div class="empty">地图需要启用 JavaScript。</div></noscript>
+
+</main>
+
+<div class="site-foot">
+  <div>舆地通鉴 · 以古籍为证，从地名出发</div>
+  <div class="sf-links">
+    <a href="/tongjian/articles.html">文章</a><span>·</span>
+    <a href="/tongjian/library.html">书库</a><span>·</span>
+    <a href="/tongjian/place.html">地名</a><span>·</span>
+    <a href="/tongjian/atlas.html">地图</a>
+  </div>
+  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
+  © 2026 舆地通鉴</div>
+</div>
+
+
 <script src="/tongjian/assets/unlock.js"></script>
 <script>
 (function () {
@@ -511,61 +567,6 @@ function zoomAt(mx, my, f) {
 }
 })();
 </script>
-
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "description": "舆地通鉴历史地图：等距圆柱投影自绘点位图，支持拖拽平移、缩放与朝代断代过滤，覆盖历代政区与聚落考订点位。", "inLanguage": "zh-CN", "url": "https://dengxx.github.io/tongjian/atlas.html", "isPartOf": {"@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian"}}</script>
-</head>
-<body>
-<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/articles.html">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html" class="on">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
-<main class="site-main">
-
-<div class="page-head">
-  <div class="pk">舆地通鉴</div>
-  <h1>历史地图</h1>
-  <div class="pd">点位取自历代政区与聚落考订数据 · 拖拽平移 · 滚轮缩放 · 朝代断代过滤</div>
-</div>
-<div class="atlas-bar card">
-  <div class="ab-row ab-dyn" id="dynbar"></div>
-  <div class="ab-row">
-    <div class="ab-year">
-      <input id="yr" type="range" min="-763" max="1949" step="1" value="1820"
-             aria-label="年份滑杆">
-      <span id="ylab">—</span>
-    </div>
-    <input id="q" type="search" placeholder="搜索地名定位…" aria-label="搜索地名">
-    <button id="qb" class="ab-btn" title="定位">定</button>
-    <span class="ab-badge" id="cnt">载入中…</span>
-    <button id="zout" class="ab-btn" title="缩小">−</button>
-    <button id="zin" class="ab-btn" title="放大">＋</button>
-    <button id="rz" class="ab-btn" title="复位视角">复位</button>
-  </div>
-</div>
-<div class="atlas-wrap" id="wrap">
-  <canvas id="map">您的浏览器不支持 canvas，无法显示地图。</canvas>
-  <div class="atlas-tip" id="tip"></div>
-  <aside class="atlas-side" id="side"></aside>
-</div>
-<div class="card atlas-note" id="note">
-  <b>读图说明</b>　底图为等距圆柱投影自绘经纬网格（每 10°，纸色底，不画现代境界与海岸线）。
-  点位按资料等级分七级着色：一级（深朱、大）为一级政区/都城，七级（浅褐、小）为村镇汛站；
-  等级以资料 lev_rank 为准。时间过滤取「起年 ≤ 选中年 ≤ 止年」，朝代印章跳转该朝中位年份。
-  数据源 knowledge.db place_space_line（TGAZ/CHGIS 系考订点位），已清洗 1911 年村级噪声快照
-  与坐标缺失记录。点击点位查看词条卡，「词条全文」进入地名词条页。
-</div>
-<noscript><div class="empty">地图需要启用 JavaScript。</div></noscript>
-
-</main>
-
-<div class="site-foot">
-  <div>舆地通鉴 · 以古籍为证，从地名出发</div>
-  <div class="sf-links">
-    <a href="/tongjian/articles.html">文章</a><span>·</span>
-    <a href="/tongjian/library.html">书库</a><span>·</span>
-    <a href="/tongjian/place.html">地名</a><span>·</span>
-    <a href="/tongjian/atlas.html">地图</a>
-  </div>
-  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
-  © 2026 舆地通鉴</div>
-</div>
 
 <!--yd:19122e14ce34--></body>
 </html>
