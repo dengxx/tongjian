@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-yd="19122e14ce34">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -207,7 +207,7 @@ margin:0 0 10px;touch-action:none}
 #map.pt{cursor:pointer}
 #gl{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none}
 .atlas-ring{position:absolute;display:none;pointer-events:none;z-index:2;border:1.6px solid #b22222;border-radius:50%;transform:translate(-50%,-50%)}
-.atlas-zoom{position:absolute;right:10px;top:10px;z-index:5;display:flex;flex-direction:column;gap:5px}
+.atlas-zoom{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:5px}
 .atlas-zoom .ab-btn{width:34px;height:34px;padding:0;text-align:center;font-size:15px;line-height:1;background:rgba(255,253,248,.94)}
 .atlas-tip{position:absolute;display:none;pointer-events:none;z-index:5;
 background:rgba(30,28,22,.92);color:#f4efe2;font-size:12px;line-height:1.6;
@@ -295,7 +295,7 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
   .ab-seg{flex:1}
   .ab-seg button{flex:1;padding:6px 4px}
   .ab-yr{min-width:0;text-align:right;font-size:13px;margin-left:auto;flex:none}
-  .atlas-zoom{right:8px;top:8px}
+  .atlas-zoom{right:8px;top:50%}
   .atlas-zoom .ab-btn{width:32px;height:32px}
   .am-window input[type=range]{width:96px}
   .am-lab{width:30px}
@@ -567,9 +567,8 @@ function drawGrid() {
   ctx.fillStyle = 'rgba(93,84,66,.42)'; ctx.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   for (lon = Math.ceil(lon0 / step) * step; lon <= lon1; lon += step) { x = toX(lon); if (x > 2 && x < W - 46) ctx.fillText(Math.abs(lon) + (lon >= 0 ? '°E' : '°W'), x + 3, H - 6); }
-  ctx.textAlign = 'right';
-  for (lat = Math.ceil(lat0 / step) * step; lat <= lat1; lat += step) { y = toY(lat); if (y > 16 && y < H - 16) ctx.fillText(Math.abs(lat) + (lat >= 0 ? '°N' : '°S'), W - 5, y - 2); }
   ctx.textAlign = 'left';
+  for (lat = Math.ceil(lat0 / step) * step; lat <= lat1; lat += step) { y = toY(lat); if (y > 16 && y < H - 16) ctx.fillText(Math.abs(lat) + (lat >= 0 ? '°N' : '°S'), 5, y - 2); }
 }
 function drawRing(i) {
   if (!ringEl) return;
@@ -951,7 +950,13 @@ function locate(q, quiet) {
     var p = PTS[i];
     if (p[0] === q) { if (best < 0 || p[5] < PTS[best][5] || (p[5] === PTS[best][5] && p[3] < PTS[best][3])) best = i; }
   }
-  if (best < 0) { for (var j = 0; j < N; j++) { if (PTS[j][0].indexOf(q) >= 0) { best = j; break; } } }
+  if (best < 0) {   /* 无全名匹配：包含匹配里优先资料等级高、年代早的（如「长安」→ 长安县 而非 长安营） */
+    for (var j = 0; j < N; j++) {
+      var pj = PTS[j];
+      if (pj[0].indexOf(q) < 0) continue;
+      if (best < 0 || pj[5] < PTS[best][5] || (pj[5] === PTS[best][5] && pj[3] < PTS[best][3])) best = j;
+    }
+  }
   if (best < 0) { if (!quiet) toast('未找到「' + q + '」'); return false; }
   var p2 = PTS[best];
   if (!catsOn[p2[8]]) {
@@ -1160,5 +1165,5 @@ boot();
 })();
 </script>
 
-</body>
+<!--yd:19122e14ce34--></body>
 </html>
