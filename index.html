@@ -1,117 +1,376 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-CN" data-yd="0eb547304658">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>舆地通鉴 · Pipeline</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-  <link rel="canonical" href="https://dengxx.github.io/tongjian/index.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="舆地通鉴">
-  <meta property="og:locale" content="zh-CN">
-  <meta property="og:title" content="舆地通鉴 · Pipeline">
-  <meta property="og:description" content="古籍考据流水线：古籍雷达采集 → 素材考据 → 深度文章。以古籍为证，从地名出发讲人物、故事与山河，每条史实带书证、逐字可查。Pipeline 实时状态 + 文章库。">
-  <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian/", "description": "古籍考据流水线：古籍雷达采集 → 素材考据 → 深度文章。以古籍为证，从地名出发讲人物、故事与山河，每条史实带书证、逐字可查。Pipeline 实时状态 + 文章库。", "inLanguage": "zh-CN"}</script>
+<title>舆地通鉴 · 古籍里的地名与山河</title>
+<meta name="description" content="舆地通鉴——以古籍为证，从地名出发，讲人物、故事与山河。库藏古籍书名组成旋转的书球；读文章、查书库、考地名、访人物、看地图。">
+<link rel="canonical" href="https://dengxx.github.io/tongjian/">
+<meta property="og:site_name" content="舆地通鉴">
+<meta property="og:locale" content="zh-CN">
+<meta property="og:title" content="舆地通鉴 · 古籍里的地名与山河">
+<meta property="og:description" content="舆地通鉴——以古籍为证，从地名出发，讲人物、故事与山河。库藏古籍书名组成旋转的书球；读文章、查书库、考地名、访人物、看地图。">
+<link rel="stylesheet" href="/tongjian/base.css">
+<style>
+html,body{background:var(--page)}
+/* 首页主场比内页宽：主栏/导航/页脚统一放宽到 1080，纸面才撑得开书球与六宫格 */
+.site-main{max-width:1112px;padding:22px 16px 20px}
+.nav-inner{max-width:1080px}
+.site-foot{max-width:1048px}
+.home-paper{max-width:1080px;margin:0 auto;background:var(--paper);
+box-sizing:border-box;padding:24px 28px 10px;box-shadow:0 0 0 1px rgba(216,210,194,.4)}
+
+/* ---- 头部：书名地球主场 ---- */
+.hero{text-align:center;padding:10px 0 2px}
+.kicker{font-size:12px;letter-spacing:.55em;text-indent:.55em;color:var(--dim)}
+.globe-wrap{position:relative;width:min(800px,100%);height:520px;margin:4px auto 0}
+/* 旋转光晕：暖朱+淡金薄雾绕球缓转（120s 一周），只衬纸面不抢字 */
+.globe-wrap::before{
+  content:"";position:absolute;left:50%;top:50%;z-index:0;
+  width:88%;aspect-ratio:1/1;max-width:560px;transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:
+    radial-gradient(closest-side,rgba(178,34,34,.05),rgba(178,34,34,0) 70%),
+    radial-gradient(closest-side,rgba(191,155,108,.08),rgba(191,155,108,0) 82%);
+}
+.globe-wrap::after{
+  content:"";position:absolute;left:50%;top:50%;z-index:0;
+  width:96%;aspect-ratio:1/1;max-width:620px;transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(178,34,34,0) 0deg,rgba(178,34,34,.10) 40deg,rgba(178,34,34,0) 95deg,
+    rgba(191,155,108,0) 150deg,rgba(191,155,108,.10) 205deg,rgba(191,155,108,0) 260deg,
+    rgba(178,34,34,0) 310deg,rgba(178,34,34,.07) 335deg,rgba(178,34,34,0) 360deg);
+  -webkit-mask:radial-gradient(closest-side,rgba(0,0,0,.9) 58%,transparent 92%);
+          mask:radial-gradient(closest-side,rgba(0,0,0,.9) 58%,transparent 92%);
+  animation:globe-halo 120s linear infinite;
+}
+@keyframes globe-halo{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#bookGlobe{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;
+cursor:grab;touch-action:pan-y}
+#bookGlobe.is-drag{cursor:grabbing}
+.brand-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:center;
+justify-content:center;pointer-events:none}
+.brand-overlay::before{content:"";position:absolute;left:50%;top:50%;
+width:250px;max-width:54%;height:400px;max-height:96%;transform:translate(-50%,-50%);
+background:radial-gradient(closest-side,
+  rgba(250,248,242,.97) 0%,rgba(250,248,242,.86) 36%,rgba(250,248,242,0) 78%)}
+.brand-overlay .brand{position:relative;margin:0;font-weight:700;font-size:66px;
+line-height:1.12;writing-mode:vertical-rl;text-orientation:upright;
+font-family:"Kaiti SC","STKaiti","KaiTi","BiauKai","Noto Serif CJK SC","Songti SC","SimSun",serif;
+color:var(--title);letter-spacing:.22em;
+text-shadow:0 1px 0 rgba(255,255,255,.65),0 3px 14px rgba(63,63,63,.22)}
+.headrule{width:64px;height:2px;background:var(--hair);margin:22px auto 12px}
+.tagline{font-size:14px;color:var(--dim);letter-spacing:.3em;text-indent:.3em;margin:0}
+.hint{margin:10px 0 0;font-size:12px;color:#a39c88;letter-spacing:.35em;text-indent:.35em}
+
+/* ---- 全站导航 ---- */
+.portal{max-width:880px;margin:34px auto 0}
+.sec-h{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.sec-h::before,.sec-h::after{content:"";flex:1;height:1px;background:var(--hair)}
+.sec-h span{font-size:13px;color:var(--dim);letter-spacing:.5em;text-indent:.5em;
+white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{display:flex;align-items:center;gap:14px;padding:16px 16px;background:var(--card);
+border:1px solid var(--hair);border-radius:4px;text-decoration:none;color:var(--ink);
+transition:border-color .18s,box-shadow .18s,transform .18s}
+.tile:hover{border-color:rgba(178,34,34,.55);box-shadow:0 6px 18px rgba(63,63,63,.08);
+transform:translateY(-1px)}
+.tile .glyph{flex:none;width:40px;height:40px;border-radius:4px;background:var(--zhu);
+color:#fff8ee;font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","SimSun",serif;
+font-size:24px;line-height:40px;text-align:center;box-shadow:0 2px 6px rgba(178,34,34,.25)}
+.tile .tb{min-width:0;display:block}
+.tile .tl{display:flex;align-items:baseline;gap:8px}
+.tile .tl b{font-size:17px;color:var(--title);letter-spacing:.14em;font-weight:700}
+.tile .tl i{font-style:normal;font-size:12px;color:var(--zhu);letter-spacing:.04em}
+.tile .td{display:block;margin-top:1px;font-size:12px;color:var(--dim);
+letter-spacing:.03em;line-height:1.6}
+.home-search{display:flex;max-width:620px;margin:18px auto 0;gap:8px}
+.home-search input{flex:1;min-width:0;padding:10px 16px;font:inherit;font-size:14px;
+color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:4px;
+outline:none;letter-spacing:.04em}
+.home-search input::placeholder{color:#b5ae9d}
+.home-search input:focus{border-color:var(--zhu);box-shadow:0 0 0 3px rgba(178,34,34,.07)}
+.home-search button{flex:none;padding:0 22px;font:inherit;font-size:14px;
+letter-spacing:.3em;text-indent:.3em;color:#fff;background:var(--zhu);border:none;
+border-radius:4px;cursor:pointer}
+.home-search button:hover{background:#9a1c1c}
+
+/* ---- 近作 ---- */
+.latest{max-width:880px;margin:34px auto 0}
+.litems{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.litem{display:block;background:var(--card);border:1px solid var(--hair);border-radius:4px;
+padding:16px 18px 14px;text-decoration:none;color:var(--ink);
+transition:border-color .18s,box-shadow .18s}
+.litem:hover{border-color:rgba(178,34,34,.55);box-shadow:0 6px 18px rgba(63,63,63,.08)}
+.lmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);
+letter-spacing:.08em}
+.lmeta .lc{color:var(--qing)}
+.ltitle{margin:8px 0 6px;font-size:17px;line-height:1.5;font-weight:700;color:var(--title)}
+.lsum{font-size:13px;line-height:1.8;color:var(--faint);display:-webkit-box;
+-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lmore{text-align:center;margin:14px 0 0}
+.lmore a{font-size:13px;color:var(--zhu);text-decoration:none;letter-spacing:.2em}
+
+@media (max-width:860px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .litems{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .globe-wrap{height:420px}
+  .brand-overlay .brand{font-size:54px}
+}
+@media (max-width:560px){
+  .home-paper{padding:20px 12px 6px}
+  .globe-wrap{height:330px}
+  .brand-overlay .brand{font-size:40px}
+  .brand-overlay::before{width:170px;height:300px}
+  .kicker{letter-spacing:.4em;text-indent:.4em}
+  .hint{letter-spacing:.22em;text-indent:.22em}
+  .tiles{grid-template-columns:1fr}
+  .portal,.latest{margin-top:26px}
+  .litems{grid-template-columns:1fr}
+}
+
+.site-foot{max-width:920px;margin:34px auto 0;padding:22px 16px 30px;
+border-top:1px solid var(--hair);text-align:center;font-size:12px;
+color:var(--dim);letter-spacing:.2em}
+.site-foot .sf-links{margin-top:8px}
+.site-foot .sf-links a{color:var(--dim);text-decoration:none}
+.site-foot .sf-links a:hover{color:var(--zhu)}
+.site-foot .sf-links span{margin:0 6px;color:var(--hair)}
+.site-foot .sf-legal{margin-top:10px;font-size:11px;color:var(--faint);
+letter-spacing:.08em}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian/", "description": "舆地通鉴——以古籍为证，从地名出发，讲人物、故事与山河。库藏古籍书名组成旋转的书球；读文章、查书库、考地名、访人物、看地图。", "inLanguage": "zh-CN", "potentialAction": {"@type": "SearchAction", "target": "https://dengxx.github.io/tongjian/search.html?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
 <body>
-<!-- W19c token 门：默认整页假 404；持 token（localStorage 或 ?t=/#t= 注入）经 WebCrypto 校验后放行 -->
-<div id="gate" class="gate">
-  <div class="gate-box">
-    <div class="gate-404"><b>404</b>&nbsp;Not Found</div>
-    <div class="gate-sub">The requested URL was not found on this server.</div>
-    <div class="gate-form">
-      <input id="gatePass" type="password" autocomplete="off" spellcheck="false" aria-label="access token">
-      <button id="gateGo" type="button" aria-label="解锁">→</button>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html" class="on">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
+<main class="site-main">
+<div class="home-paper">
+  <header class="hero">
+    <div class="kicker">古籍 · 地名 · 人文 · 故事</div>
+    <div class="globe-wrap" id="globeWrap">
+      <canvas id="bookGlobe" role="img" aria-label="由库藏古籍书名组成的旋转书球" title="拖动拨动书球"></canvas>
+      <div class="brand-overlay"><h1 class="brand">舆地通鉴</h1></div>
     </div>
-  </div>
+    <div class="headrule"></div>
+    <p class="tagline">以古籍为证，从地名出发，讲人物、故事与山河</p>
+    <p class="hint">拖动拨球 · 点书名入书库</p>
+  </header>
+
+  <section class="portal" aria-label="全站导航">
+    <div class="sec-h"><span>全站导航</span></div>
+    <div class="tiles">
+      <a class="tile" href="/tongjian/articles.html"><span class="glyph" aria-hidden="true">文</span><span class="tb"><span class="tl"><b>文章</b><i>15 篇</i></span><span class="td">历史地名考据长文</span></span></a>
+      <a class="tile" href="/tongjian/library.html"><span class="glyph" aria-hidden="true">书</span><span class="tb"><span class="tl"><b>书库</b><i>7,712 部</i></span><span class="td">书目检索 · 按朝代与类目</span></span></a>
+      <a class="tile" href="/tongjian/place.html"><span class="glyph" aria-hidden="true">地</span><span class="tb"><span class="tl"><b>地名</b><i>11,668 处</i></span><span class="td">古今对照 · 沿革与今属</span></span></a>
+      <a class="tile" href="/tongjian/person.html"><span class="glyph" aria-hidden="true">人</span><span class="tb"><span class="tl"><b>人物</b><i>37,046 位</i></span><span class="td">历代人物 · 时间线与足迹</span></span></a>
+      <a class="tile" href="/tongjian/atlas.html"><span class="glyph" aria-hidden="true">图</span><span class="tb"><span class="tl"><b>地图</b><i>21,774 点</i></span><span class="td">历代地名点云 · 朝代筛选</span></span></a>
+      <a class="tile" href="/tongjian/daily.html"><span class="glyph" aria-hidden="true">日</span><span class="tb"><span class="tl"><b>每日</b><i>今日</i></span><span class="td">今日《长安志》· 地名猜猜</span></span></a>
+    </div>
+    <form class="home-search" action="/tongjian/search.html" method="get" role="search">
+      <input type="search" name="q" placeholder="搜索全站：地名 / 人物 / 古籍 / 文章…" aria-label="搜索全站" autocomplete="off">
+      <button type="submit">搜索</button>
+    </form>
+  </section>
+
+  <section class="latest" aria-label="近作">
+    <div class="sec-h"><span>近作</span></div>
+    <div class="litems">
+      <a class="litem" href="https://dengxx.github.io/tongjian/article/tongguan/"><span class="lmeta"><span class="lc">其他</span><span>2026-12-19</span></span><span class="ltitle">832米内叠着5个古地名，潼关这块地，改了两千年的名。</span><span class="lsum">街角那家肉夹馍店的招牌上印着潼关两个字，饼是脆的，名字是热的。</span></a>
+      <a class="litem" href="https://dengxx.github.io/tongjian/article/shexian/"><span class="lmeta"><span class="lc">字源地名</span><span>2026-12-19</span></span><span class="ltitle">一个县城，被念错了一千年。</span><span class="lsum">手机导航里输进去一个歙县。</span></a>
+      <a class="litem" href="https://dengxx.github.io/tongjian/article/number-places/"><span class="lmeta"><span class="lc">其他</span><span>2026-12-19</span></span><span class="ltitle">中国地图，会从一数到万</span><span class="lsum">三元庵、六里桥、十里铺：中国地名会从一数到万。数字地名背后，是古人给大地标坐标的老办法。</span></a>
+    </div>
+    <div class="lmore"><a href="/tongjian/articles.html">全部文章 →</a></div>
+  </section>
 </div>
-<header class="hdr">
-  <div class="wrap hdr-row">
-    <div class="hdr-left">
-      <h1 class="brand">舆地通鉴<span class="brand-dot">·</span>Pipeline</h1>
-<p class="subtitle">古籍考据流水线 · 从地名出发的人物与故事 · 实时状态看板</p>
-    </div>
-    <div class="hdr-right">
-      <div id="conn" class="conn conn--unknown">
-        <span class="conn-dot"></span><span id="connText">连接中…</span>
-      </div>
-      <div id="updAt" class="upd-at">等待数据…</div>
-      <nav class="hdr-links">
-        <a href="#materialSection">素材图鉴</a>
-        <a href="articles.html">文章导航</a>
-        <a href="https://github.com/dengxx/tongjian" target="_blank" rel="noopener">站点仓库</a>
-        <a href="data/pipeline_status.js?t=meta" target="_blank" rel="noopener">数据源</a>
-        <a id="localPanelLink" href="http://127.0.0.1:8471/yudi_pipeline.html" target="_blank" rel="noopener" class="hidden">本地面板</a>
-      </nav>
-    </div>
-  </div>
-</header>
+<script>/* 库藏书名数据 · 由 tools/build_home.py 生成，勿手改 */window.BOOK_TITLES_TOTAL=7616;window.BOOK_TITLES=["三辅黄图","东京梦华录","元和郡县图志","元丰九域志","历代帝王宅京记","关中胜迹图志","长安志","长安志图","类边长安志","雍录","洛阳伽蓝记","洛阳名园记","洛阳记","水经注","太平寰宇记","读史方舆纪要","方舆胜览","康熙字典","明一统志","大元一统志","陕西通志","三吴水利录","三吴水考","三姓山川纪","东三省舆地图说","东北舆地释略","东北边防辑要","东城杂记","东西洋考","两河清汇","中吴纪闻","临汀志","丹阳记","乌石山志","乾道临安志","乾道四明图经","云南志略","云南志蛮书","云南通志","云南风土记","云林县采访册","今水经","仙溪志","伊江集载","伊犁略志","会稽三赋","会稽志","佛国记","河南通志","侯官县乡土志","保德州志","元和郡县志","光福诸山记","光绪南汇县志","全辽备考","全辽志","八闽通志","六朝事迹编类","凤山县志","大清一统志","御定康熙字典","说文解字","说文解字系传","重修玉篇","类篇","集韵","重修广韵","龙龛手鉴","干禄字书","五经文字","九经字样","佩觿","俗书刋误","周秦刻石释音","急就篇","尔雅","广雅","方言","释名","匡谬正俗","凤山县采访册","剡录","北户录","北河纪","华阳国志","南岳小录","南平县志","南方草木状","南海志","厦门志","古清凉传","台海使槎录","台湾割据志","台湾县志","台湾地舆全图","台湾外记","台湾府志","台湾府舆图纂要","台湾府赋役册","台湾志略","台湾旅行记","台湾杂记","台湾舆图","台湾舆地汇钞","台湾通志","台湾采访册","吴中旧事","吴中水利书","吴中水利全书","吴兴备志","吴地记","吴郡图经续记","吴郡志","咸淳临安志","咸淳毗陵志","咸淳玉峰续志","嘉义管内采访册","嘉定赤城志","嘉定镇江志","嘉泰会稽志","嘉泰吴兴志","嘉靖武安县志","噶玛兰厅志","噶玛阑志略","四川通志","四明它山水利备览","四镇略迹","坤舆图说","塔子沟纪略","增补武林旧事","大唐西域记","大德昌国州图志","天台风俗志","姑苏志","孚远县乡土志","宁古塔地方乡土志","宁古塔山水记","宁古塔村屯里数","宁远县乡土志","宁远州志","安平县杂记","安广县乡土志","安溪县志","宛署杂记","宝庆会稽续志","宝庆四明志","宣和奉使高丽图经","宣和奉使髙丽图","富克锦舆地略","寿昌乘","小琉球漫志","少林寺志","居济一得","山东海疆图记","山西通志","岁华纪丽谱","岛夷志略","岫岩志略","岭南风物记","说文解字注","字诂","宁国府志","山东通志","岭外代答","岭海舆图","岭表录异","岳阳风土记","崇祯松江府志甲","東三省輿地圖說","今水經","姑蘇志·卷四","三吳水考·卷九","陝西通志·卷九","陝西通志·卷十六","四川通志·卷二","四川通志·卷六","重修廣韻·卷二","重修廣韻·卷四","重修廣韻·卷五","龍龕手鑑·卷二","龍龕手鑑·卷四","乾道臨安志·卷三","雲南通志·卷七","姓氏急就篇·卷上","五經文字","匡謬正俗","南汇县志·卷","南汇县志·卷末","南汇县志·卷首","黃安鄉土志","新會鄉土志輯稿","義州鄉土志","里安鄉土史志","锦县乡土志","巴陵鄉土志","上海鄉土志","南金鄉土志","莘縣鄉土志","閩縣鄉土志","郫縣鄉土志","遼陽鄉土志","光州鄉土志","贛縣鄉土志","蕭山鄉土志","範縣鄉土志","葭州鄉土志","德州鄉土志","趙州鄉土志","晉縣鄉土志","濰縣鄉土志","吉州鄉土志","陵縣鄉土志","晉江鄉土志","盘山厅乡土志","康平县乡土志","彰武縣鄉土志","高淳縣鄉土志","華亭縣鄉土志","長山縣鄉土志","禹城縣鄉土志","庫車州鄉土志","陸豐縣鄉土志","瀘定縣鄉土志","廣寧縣鄉土志","壽光縣鄉土志","宣威州鄉土志","武岡州鄉土志","富順縣鄉土志","銅梁縣鄉土志","綿竹縣鄉土志","輯安縣鄉土志","鎮安縣鄉土志","錦西縣鄉土志","黑龍江鄉土志","柳河縣鄉土志","東豐縣鄉土志","宣化縣鄉土志","南通縣鄉土志","英德縣鄉土志","平利縣鄉土志","惠民縣鄉土志","保德州鄉土志","榆林縣鄉土志","朝邑縣鄉土志","潼關鄉土志稿","韓城縣鄉土志","新平縣鄉土志","鹽邊廳鄉土志","懋功縣鄉土志","孚遠縣鄉土志","吳堡縣鄉土志","高陵縣鄉土志","法庫廳鄉土志","察哈爾鄉土志","富平縣鄉土志","咸陽縣鄉土志","法庫縣鄉土志","雙山縣鄉土志","始興縣鄉土志","海陽縣鄉土志","鎮原縣鄉土志","溫宿府鄉土志","高密縣鄉土志","泰州鄉土志","江寧鄉土志","恩縣鄉土志","萬縣鄉土志","平潭廳鄉土志略","灌縣鄉土志","興京鄉土志","辽源县乡土志书","靖州鄉土志","滕縣鄉土志","衡水鄉土志課本","鄒縣鄉土志","武城縣鄉土志略","騰越鄉土志","平陰縣誌鄉土志","福安鄉土志","洧川縣鄉土志","延慶州鄉土志要略","隴州鄉土志","興平縣鄉土志","新泰縣鄉土志","聊城縣鄉土志","蓋平縣鄉土志","永定縣鄉土志","新津縣鄉土志","章邱縣鄉土志","蒙化縣鄉土志","安康縣鄉土志","諸城縣鄉土志","甯陽縣鄉土志","陽城縣鄉土志","萊蕪縣鄉土志","東平州鄉土志","敦煌縣鄉土志","侯官縣鄉土志","樂陵縣鄉土志","肥城縣鄉土志","齊河縣鄉土志","雄縣鄉土志","雒南縣鄉土志","扶風縣鄉土志","陝西洛川縣鄉土志","館陶縣鄉土志","朝城縣鄉土志","平原縣鄉土志輯稿","巴塘鹽井鄉土志","溫江縣鄉土志","平度州鄉土志","膠州直隸州鄉土志","淅川直隸廳鄉土志","上元江寧鄉土合志","東寧縣誌略","科麥縣圖志","鐵嶺縣續志","清苑縣誌料","開封縣誌草略","清苑縣誌","民國上海縣誌","同治上海縣誌劄記","元和郡縣補志","咸甯長安兩縣續志","吳縣誌","余慶縣誌","懷德縣誌","寶山吳江縣誌摘抄","重修咸陽縣誌","正德松江府志","民国南汇县续志","广西通志","福州府志乾隆本","钦定盛京通志","晋江县志道光本","贵州通志","甘肃通志","福州府志万历本","汀州府志","福建通志台湾府","续修台湾府志","淳熙三山志","续修台湾县志","重修福建台湾府志","重修凤山县志","淡水厅志","杭州志","漕运通志","来安县志","武林梵志","招远县志","钦定盘山志","连城县志康熙本","闽县乡土志","诸罗县志","恒春县志","新竹县采访册","澎湖厅志","彰化县志","香山县乡土志","新竹县志初稿","黄檗山寺志","苗栗县志","重修台湾县志","永定县志康熙本","无锡县志","锦州府志","泉州府志选录","永安县志","重修台湾府志","漳州府志选录","淳熙严州图经","钵池山志","武安县志","铁岭县志","武功县志","辽阳州志","盖平县志","广宁县志","开原县志","梨树县乡土志","迪化县乡土志","柳河县乡土志","朝邑县志","锦县志","史記","漢書","漢書補注","漢書音義","漢書顏師古注","後漢書","安次縣誌藝文志","當塗縣誌","元和郡縣誌","安岳县志","昆明縣誌","洋縣縣誌備考","望奎縣誌","德安县志","懷安縣誌材料","雲南省中甸縣縣誌","開原縣誌","得榮縣誌","複縣誌略","寧靜縣誌","盱眙縣誌略","山陰縣誌校記","桓台縣誌","槁城縣誌四種","龙州县志","璦琿縣誌","武宣縣誌","雞澤縣誌料門類","義敦縣誌","同正縣誌","巴彥縣誌","鳳城縣誌書","西林縣誌書","臨河縣誌","桓仁縣誌","澠池縣誌","興城縣誌","陵川縣誌","續編綏中縣誌","石埭縣誌採訪錄","青城續修縣誌","光緒余杭縣誌稿","東台縣誌稿","平谷縣誌","重修彭山縣誌","岐山縣誌","新城縣誌","陸良縣誌稿","寬甸縣誌略","海龍縣誌","慶雲縣誌","湯原縣誌略","奉化縣誌輯略","續滎陽縣誌","雞澤縣誌","綏陽縣誌","臨泉縣誌略","昭平縣誌","棗強縣誌料","北鎮縣誌","晉縣誌料","隆化縣誌","嘉靖尤溪縣誌","洮沙縣誌","確山縣誌","德化縣誌","香河縣誌","拜泉縣誌","無錫縣誌","昭通縣志稿","靈山縣誌","甯安縣誌","增修華亭縣誌","貴定縣誌稿","樺川縣誌","定鄉縣誌","鐘山縣誌","高陽縣誌","安次縣誌","四川郡縣誌","光緒贛榆縣誌","蕭山縣誌刊誤","平潭縣誌","九族縣誌","乾隆紹興府志校記","康熙臺灣府志","徽州府志辯證","常州府志校勘記","續修台州府志芻議","興義府志續編","雍州府志","瀘縣誌","大庾縣誌","歙縣誌","銅山縣誌","聞喜縣誌","尤溪縣誌","南平縣誌","無湖縣誌","太谷縣誌","乾隆府廳州縣圖志","桐梓縣誌","許昌縣誌","里安縣誌稿","眉山縣誌","清平縣誌","樂山縣誌","甕安縣誌","浮山縣誌","貴縣誌","東平縣誌","渠縣誌","長壽縣誌","永春縣誌","陝縣誌","合江縣誌","平壩縣誌","安南縣誌","祁門縣誌","白玉縣誌","武邑縣誌","邱北縣誌","麗江縣誌","元氏縣誌","海倫縣誌","漢源縣誌","平山縣誌料集","懷寧縣誌略","龍山縣誌略","任縣誌","郫縣志","晉縣誌","盤山縣誌略","沭陽縣誌料","林甸縣誌略","葭縣誌","龍遊縣誌初稿","雅安縣誌","良鄉縣誌","新修張掖縣誌","房山縣誌","襄垣縣誌","馬邑縣誌","德陽縣誌","範縣縣誌","橫山縣誌","敘永縣誌","德江縣誌","花縣誌","醴陵縣誌","上思縣誌","阜新縣誌","昌圖縣誌","鎮東縣誌","錦西縣誌","吉林依蘭縣誌","東豐縣誌","賓縣縣誌","續滕縣誌","贊皇縣誌","馬關縣誌","平涼縣誌","吉林方正縣誌","路南縣誌","台安縣誌","林西縣誌","平民縣誌","撫順縣誌","通化縣誌","興平縣誌","盩厔縣誌","米脂縣誌","施秉縣誌","考城縣誌","汜水縣誌","蒼溪縣誌","夾江縣誌","閬中縣誌","思南縣誌稿","祁陽縣誌","大竹縣誌","黑山縣誌","興京縣誌","麻城縣誌刊誤表","陽原縣誌","寶雞縣誌","慈利縣誌","綏化縣誌","訥河縣誌","濰縣誌稿影片匯存","新修京山縣誌草例","江陵縣誌刊誤","重修和順縣誌","麻江縣誌","營口縣誌","重修崇信縣誌","新纂高臺縣誌","重修無極縣誌","西寧府續志","茬平縣誌","雅江縣圖志","內江縣誌","同普縣圖志","婺川縣備志","瞻化縣圖志","鄧科縣圖志","咸豐初朝邑縣誌","江川县志","朝城縣續志","德格縣圖志","太昭縣圖志","閩侯縣誌","民国浦江县志稿","韓城縣續志","碩督縣圖志","九龍縣圖志","夾江縣續志","畢節縣誌稿藝文志","農安縣誌","麗水縣誌","道孚縣圖志","永順縣誌","續修懷德縣誌","古宋縣誌初稿","鐵嶺縣誌","宿遷縣誌","天長縣誌纂輯志稿","武城縣圖志","鄒平縣誌","察隅縣圖志","鶴慶縣誌","光緒睢寧縣誌稿","無為縣小志","康定縣圖志","德清縣新志","荔波縣誌稿","民國新修豐順縣誌","理化縣圖志","續修新平縣誌","光緒丙子清河縣誌","臨漳縣誌略備考","丹徒縣誌摭餘","德縣誌","南通縣圖志","貢縣圖志","虞鄉縣新志","鎮海縣新志備稿","平陸縣修志採訪錄","續武陟縣誌","重修什邡縣誌","重修豐都縣誌","冬九縣圖志","續修曆城縣誌","道光鄢陵縣誌","南宮縣誌","重修蒙城縣誌","劍閣縣續志","潼關縣新志","中牟縣誌","三台縣誌","杭縣誌稿","霸縣新志","陽信縣誌","石渠縣圖志","新昌縣誌","新鄉縣續志","桂平縣誌","瀘定縣圖志","昌都縣圖志","永泰縣誌","雲間雜識","重修安澤縣縣誌","館陶縣誌","爐霍縣圖志","龍岩縣誌","新修岳陽縣誌","安縣續志","巴安縣圖志","波密縣圖志","恩達縣圖志","興仁縣補志","重修寶應縣誌辨","重修泰安縣誌","萬曆仙居縣誌","藍山縣圖志","新修曲沃縣誌","秦州記","榮縣誌","華陰縣續志","稻城縣圖志","束鹿新志考徵文料","汲縣今志","昌樂縣續志","安縣誌","綿竹縣誌","賀縣誌","南匯縣誌分目原稿","宜陽縣誌","建陽縣誌","嘉黎縣圖志","同治宿遷縣誌","續修醴泉縣誌稿","嵩明縣誌","鹽井縣圖志","密縣誌","增訂武城縣誌續編","靈石縣誌","寶山縣新志備稿","續修建水縣誌稿","續修臨沂縣誌","定青縣圖志","平陸縣圖志歌略","察雅縣圖志","民國新修武勝縣誌","續修興化縣誌","紹興縣誌採訪稿","布特哈志略","帝京岁时纪胜","帝京景物略","广州记","广志","广志绎","广清凉传","庐山记","延佑四明志","开庆四明续志","异域志","彰武县乡土志","拉池县丞志","招远县续志","新安志","日本国考略","昌吉县乡土志","同治徐州府志","昌平山水记","普陀洛迦新志","景定严州新定续志","朝鲜纪事","朝鲜赋","杨柳青小志","析津志辑佚","柳边纪略","树杞林志","桂林风土记","桂海虞衡志","梦粱录","榕城考古略","水经","永嘉郡记","江西舆地图说","河南志","河朔访古记","河源志","治河奏绩书","泰山道里记","海国四说","海国图志","海国闻见录","海塘录","淳佑临安志","清一统志台湾府","清初海强图说","渤海国记","游城南记","游宦纪闻","溪蛮丛笑","滇游记","漕船志","光緒台州府志","澉水志","澎湖台湾纪略","澎湖纪略","澎湖续编","燕魏杂记","献花岩志","王家营志","皇明九边考","益州记","益部方物略记","益部谈资","盛京疆域考","真腊风土记","石城山志","石柱记笺释","稀见地方志提要","粤剑编","续纂淮关统志","续补永平志","至元嘉禾志","至大金陵新志","至正四明续志","至顺镇江志","苑里志","英吉沙尔厅乡土志","莎车府乡土志","莲峰志","蒲犁厅乡土志","蓬山志","补陀洛迦山传","西南夷风土记","西湖水利考","西藏方舆","西藏风俗记","诸蕃志","赤松山志","赤雅","趵突泉志","辽东志","都城记胜","金门志","金陵物产风土志","钦定热河志","长乐六里志","闽部疏","闽都记","风土记","鸭江行部志","黑龙江舆图说","齐乘","龙江船厂志","絳雲樓書目","福建通志","平江记事","广东通志","延祐四明志","异域录","徐霞客游记","敬止集","昆仑河源考","昌国州图志","景定严州续志","景定建康志","朝鲜志","桂胜","水经注释","水经注集释订讹","福建通志列傳補編","宣統江蘇通志","甘肅通志稿邊防志","江蘇省通志稿","甘肅通志稿文化志","黑龍江通志綱要","福建通志凡例初稿","皇清通志綱要","廣東通志","江西通志稿"];</script>
+<script>
+(function () {
+  var T = window.BOOK_TITLES || [];
+  var canvas = document.getElementById("bookGlobe");
+  var wrap = document.getElementById("globeWrap");
+  if (!canvas || !wrap || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  if (!T.length) return;
 
-<main class="wrap">
-  <section id="banner" class="banner hidden"></section>
+  /* 固定种子洗牌：同一版库球面取样一致（与文章页旧球同源，去重全库书名） */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rnd = mulberry32(0x5A2B1C7);
+  var order = T.map(function (_, i) { return i; });
+  for (var i = order.length - 1; i > 0; i--) {
+    var j = (rnd() * (i + 1)) | 0, tmp = order[i];
+    order[i] = order[j]; order[j] = tmp;
+  }
 
-  <section aria-label="关键指标">
-    <div id="kpiRow" class="kpi-row"></div>
-  </section>
+  var W = 0, H = 0, pts = [], N = 0;
+  function buildPoints() {
+    var w = wrap.clientWidth || 760;
+    N = Math.min(T.length, w >= 660 ? 120 : (w >= 480 ? 96 : 64));
+    pts = [];
+    var GA = Math.PI * (3 - Math.sqrt(5)); /* 斐波那契均匀布点 */
+    for (var k = 0; k < N; k++) {
+      var y = 1 - (k + 0.5) * 2 / N;
+      var r = Math.sqrt(Math.max(0, 1 - y * y));
+      var th = GA * k;
+      var ki = order[k % order.length];
+      pts.push({
+        x: Math.cos(th) * r, y: y, z: Math.sin(th) * r,
+        t: T[ki], accent: (ki % 61) === 0
+      });
+    }
+  }
 
-  <section aria-label="阶段流水线">
-    <h2 class="sec-title">阶段流水线<span class="sec-sub">L0 → V · 8 阶段</span></h2>
-    <div id="stageGrid" class="stage-grid"></div>
-  </section>
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = wrap.clientWidth; H = wrap.clientHeight;
+    canvas.width = Math.max(1, Math.round(W * dpr));
+    canvas.height = Math.max(1, Math.round(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-  <section id="materialSection" aria-label="素材图鉴">
-    <div class="mat-head">
-      <h2 class="sec-title">素材图鉴<span class="sec-sub" id="matSub">13 维度 · 106 视角 · 逐条素材可查</span></h2>
-      <div class="mat-search">
-        <input id="matSearch" type="search" placeholder="搜标题 / 钩子 / 考据 / 引文…" autocomplete="off" spellcheck="false" aria-label="搜索素材">
-        <button id="matSearchClear" type="button" class="hidden" aria-label="清空搜索">×</button>
-      </div>
-    </div>
-    <div id="matStats" class="mat-stats"></div>
-    <div id="matDims" class="mat-dims" role="tablist" aria-label="素材维度"></div>
-    <div class="mat-lensbar">
-      <span class="mat-lenslabel" title="同一批素材换 6 种问法：时代 / 地域 / 体裁 / 母题 / 成色 / 出处">换个读法</span>
-      <div id="matLenses" class="mat-lenses" role="tablist" aria-label="素材读法"></div>
-    </div>
-    <div id="matLensGroups" class="mat-lensgroups" role="tablist" aria-label="读法切片"></div>
-    <div id="matTypes" class="mat-types" role="tablist" aria-label="素材视角"></div>
-    <div id="matListHead" class="mat-listhead"></div>
-    <div id="matList" class="mat-list"></div>
-    <div id="matMoreWrap" class="mat-more-wrap hidden"></div>
-  </section>
+  var theta = 0.6, tilt = -0.21, BASE = 0.08, vel = 0;
+  var FONT = '-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",sans-serif';
+  var lastDraw = null, uView = 1;
 
-  <section aria-label="指标趋势">
-    <div class="trend-head">
-      <h2 class="sec-title">趋势<span class="sec-sub" id="trendSub">从 pipeline_history 采样取数</span></h2>
-      <div id="trendRange" class="range-switch" role="group" aria-label="趋势时间范围">
-        <button type="button" data-range="12h">12 小时</button>
-        <button type="button" data-range="24h">24 小时</button>
-        <button type="button" data-range="all" class="on">全部</button>
-      </div>
-    </div>
-    <div id="trendGrid" class="trend-grid"></div>
-  </section>
+  function frame() {
+    var R = Math.min(W, H) * 0.47, cx = W / 2, cy = H / 2;
+    var u = R / 190; /* 字号随球径缩放 */
+    uView = u;
+    ctx.clearRect(0, 0, W, H);
+    var ct = Math.cos(theta), st = Math.sin(theta);
+    var cp = Math.cos(tilt), sp = Math.sin(tilt);
+    var draw = [];
+    for (var k = 0; k < N; k++) {
+      var p = pts[k];
+      var x1 = p.x * ct + p.z * st;
+      var z1 = -p.x * st + p.z * ct;
+      var y2 = p.y * cp - z1 * sp;
+      var z2 = p.y * sp + z1 * cp;
+      var s = 1 / (1 - z2 * 0.22); /* 轻透视：近大远小 */
+      draw.push([cx + x1 * R * s, cy + y2 * R * s, z2, p.t, s, p.accent]);
+    }
+    draw.sort(function (a, b) { return a[2] - b[2]; });
+    lastDraw = draw;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var k2 = 0; k2 < draw.length; k2++) {
+      var o = draw[k2], z = o[2];
+      var fs = (z > 0 ? 12 + 5 * z : 9.5 + 2 * (1 + z)) * o[4] * u;
+      if (fs < 10) fs = 10;
+      var a = z > 0 ? 0.34 + 0.56 * z : 0.04 + 0.07 * (1 + z);
+      ctx.font = fs.toFixed(1) + "px " + FONT;
+      ctx.fillStyle = (o[5] && z > 0.55)
+        ? "rgba(178,34,34," + (a * 0.9).toFixed(3) + ")"
+        : "rgba(58,54,44," + a.toFixed(3) + ")";
+      ctx.fillText(o[3], o[0], o[1]);
+    }
+  }
 
-  <div class="cols">
-    <section class="col-events" aria-label="事件流">
-      <h2 class="sec-title">事件流<span class="sec-sub">最近 40 条 · 新在上</span></h2>
-      <ol id="eventList" class="event-list"></ol>
-    </section>
-    <section class="col-hist" aria-label="历史趋势">
-      <h2 class="sec-title">历史趋势<span class="sec-sub">全史采样（较早样本自动抽稀）</span></h2>
-      <div id="histCharts" class="hist"></div>
-      <div id="stageStrip" class="stage-strip"></div>
-    </section>
-  </div>
+  var prev = 0;
+  function loop(ts) {
+    if (!prev) prev = ts;
+    var dt = Math.min((ts - prev) / 1000, 0.1); prev = ts;
+    theta += (BASE + vel) * dt; /* 约 79 秒一圈，缓转 */
+    vel *= Math.pow(0.05, dt);  /* 拖动惯性衰减 */
+    if (Math.abs(vel) < 0.001) vel = 0;
+    frame();
+    requestAnimationFrame(loop);
+  }
+
+  /* 拖动拨球：横向拖给角速度，松手惯性衰减回慢转 */
+  var dragging = false, lastX = 0;
+  canvas.addEventListener("pointerdown", function (e) {
+    dragging = true; lastX = e.clientX; vel = 0;
+    canvas.classList.add("is-drag");
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    e.preventDefault();
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX; lastX = e.clientX;
+    theta += dx * 0.0045;
+    vel = Math.max(-1.2, Math.min(1.2, dx * 0.09));
+  });
+  function endDrag() { dragging = false; canvas.classList.remove("is-drag"); }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  /* 点击书名弹书卡（位移 < 6px 才算点击） */
+  var downX = 0, downY = 0;
+  canvas.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; });
+  function hitTest(mx, my) {
+    if (!lastDraw) return null;
+    var rect = canvas.getBoundingClientRect();
+    var x = mx - rect.left, y = my - rect.top;
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < lastDraw.length; i++) {
+      var o = lastDraw[i];
+      if (o[2] < 0.15) continue; /* 只命中最前面的字 */
+      var dx = x - o[0], dy = y - o[1], d = dx * dx + dy * dy;
+      var rad = Math.max(14, o[3].length * 11 * o[4] * Math.max(1, uView));
+      if (d < rad * rad && d < bestD) { bestD = d; best = o; }
+    }
+    return best;
+  }
+  function openCard(title) {
+    var ov = document.createElement("div");
+    ov.className = "overlay on";
+    var sheet = document.createElement("div");
+    sheet.className = "sheet";
+    var h3 = document.createElement("h3");
+    h3.textContent = title;
+    var sm = document.createElement("div");
+    sm.className = "sm";
+    sm.textContent = "库藏古籍 · 在「书库」按朝代 / 类目浏览";
+    var a = document.createElement("a");
+    a.className = "sb";
+    a.href = "/tongjian/library.html?q=" + encodeURIComponent(title);
+    a.textContent = "在书库中查看 →";
+    var sc = document.createElement("button");
+    sc.className = "sc"; sc.setAttribute("aria-label", "关闭"); sc.textContent = "✕";
+    sheet.appendChild(sc); sheet.appendChild(h3); sheet.appendChild(sm); sheet.appendChild(a);
+    ov.appendChild(sheet);
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+    sc.addEventListener("click", function () { ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  canvas.addEventListener("pointerup", function (e) {
+    if (Math.abs(e.clientX - downX) > 6 || Math.abs(e.clientY - downY) > 6) return;
+    var hit = hitTest(e.clientX, e.clientY);
+    if (hit) openCard(hit[3]);
+  });
+
+  window.addEventListener("resize", function () { resize(); buildPoints(); });
+
+  resize(); buildPoints();
+  requestAnimationFrame(loop);
+})();
+</script>
+
 </main>
 
-<footer class="ftr">
-  <div class="wrap" id="ftrBody">数据源 实时通道（GitHub API 解析 live 分支 commit sha → raw JSON，推送每 10 分钟）· 静态兜底 Pages main 每 10 分钟发布</div>
-</footer>
+<div class="site-foot">
+  <div>舆地通鉴 · 以古籍为证，从地名出发</div>
+  <div class="sf-links">
+    <a href="/tongjian/articles.html">文章</a><span>·</span>
+    <a href="/tongjian/library.html">书库</a><span>·</span>
+    <a href="/tongjian/place.html">地名</a><span>·</span>
+    <a href="/tongjian/atlas.html">地图</a>
+  </div>
+  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
+  © 2026 舆地通鉴</div>
+</div>
 
-<script src="app.js"></script>
-</body>
+
+<!--yd:0eb547304658--></body>
 </html>
