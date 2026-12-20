@@ -1,7 +1,18 @@
 {
- "data/atlas_points.json": "38e856ed2671a22fdbae193e44ec218a58cd501f170e16748741851b98158dfe",
- "data/place_shards/place_0.js": "a0003a13a46551c6eae53af809675d049d4ee837b59b4d24586f2cdbf803b04f",
- "data/person_shards/person_0.js": "fb429505a4df7a85a6cfd537363a1d1a9b8789ca161e9944d28de754b60856b7",
- "data/person_shards/person_1.js": "8cf2ded0a4cf96a7ea06f5e0aaf683d65f86b2cdf8e0678ee9b6977ac4d23fa6",
- "data/person_shards/person_2.js": "350572221d2a078785fcf0026b0d5a165ba16aa9598fce287dbbdb878bfce75b"
+ "data/atlas_points.json": "f31f5dbc7e1b815c4712d22ce1fa2600ef6d08ced0021fa5193d77494b3302cc",
+ "data/place_shards/place_0.js": "6461755c4abcfd700b72d9ca4db35d1313bf8e0f1df8d1740f29eaf5bab7ed63",
+ "data/person_shards/person_0.js": "27547a593fc8bd1f24f04ea3edba918b6e30c4cd8b276de49cad516ca666b81a",
+ "data/person_shards/person_1.js": "c93efd8135ef0c2c22b335c0723d83fd11c133d49cf343c6931c9e40fed6010d",
+ "data/person_shards/person_2.js": "ac6bfe9a31bda380780618804242cb0237957a9dc8d30e5ee2138b9f41ea9c8d",
+ "data/place_detail/place_detail_0.js": "93b388a3b77bd767a8186b84dfa3e578cc2271fab9bf48744f48711746b61bdd",
+ "data/place_detail/place_detail_1.js": "dbba93a3d2358fb035ff3cc5e0de9edd5c13e9c51e40b6ac9eb4441ab90e25a1",
+ "data/place_detail/place_detail_2.js": "55ca5d1441681911a2fe17e8805116d2402e73a01a88e3e70f2917ed4a924d6a",
+ "data/place_detail/place_detail_3.js": "d7482ff32212108592b17dc9486b31e8005eb62e77cd5c917459705f86049353",
+ "data/person_detail/person_detail_0.js": "32d69546b486eede0ee02f92feca45be55653f9910be6ff46b6099a9dfc9634d",
+ "data/person_detail/person_detail_1.js": "162e0a7b8bd341cc2eab356733e359832a265bfc3d005024c8feb8bcd2a0e248",
+ "data/person_detail/person_detail_2.js": "3b7082a17573bde751f0a3443556dc4f58cbe6cc87064d18d3060f0d0e888021",
+ "data/person_detail/person_detail_3.js": "299b30b4a3f0c85d5954606958a73a24661cbede2435ed3d4fef65a1c70d0aac",
+ "data/person_detail/person_detail_4.js": "e72eca0f13439c7ce084f053888f06816bc4834dc2ab0b5608860e65171ad667",
+ "data/person_detail/person_detail_5.js": "3004acd806bb7bc8c9ea1bbce6fe95da5a4be0d761cd2a3d78918a1f18927e56",
+ "data/person_detail/person_detail_6.js": "ee8d1f4aa644d1299242b80878913d8468e1077a56d77db160410ec15276d340"
 }

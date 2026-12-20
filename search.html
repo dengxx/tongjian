@@ -118,6 +118,7 @@ function ensureLoad(key){
   if(input.value.trim())run();
  }
  if(window.__YD_UNLOCK__){
+  if(window.__YD_UNLOCK__.arm)window.__YD_UNLOCK__.arm();
   window.__YD_UNLOCK__.shards(key==='place'?'place_shards':'person_shards',[])
    .then(settle).catch(function(){st.count=0;st.phase='empty';renderStatus();});
   return;
@@ -158,10 +159,10 @@ function row(href,rt,rd,rm){
   '</span><span class="rd">'+esc(rd)+'</span>'+
   (rm?'<span class="rm">'+esc(rm)+'</span>':'')+'</a>';}
 function artRow(a){return row(a.u,a.t,trunc(a.s,60),a.d);}
-function placeRow(p){return row('/tongjian/place/'+encodeURIComponent(p.n)+'/',
+function placeRow(p){return row('/tongjian/place.html?name='+encodeURIComponent(p.n),
  p.n,p.t,fmtSpan(p.b,p.e));}
 function personRow(p){var d=(p.dyn&&p.home)?p.dyn+' · '+p.home:(p.dyn||p.home||'');
- return row('/tongjian/person/'+encodeURIComponent(p.n)+'/',p.n,d,fmtLife(p.birth,p.death));}
+ return row('/tongjian/person.html?name='+encodeURIComponent(p.n),p.n,d,fmtLife(p.birth,p.death));}
 var MATCHERS={art:matchArt,place:matchPlace,person:matchPerson};
 var ROWFN={art:artRow,place:placeRow,person:personRow};
 var LABEL={art:'文章',place:'地名',person:'人物'};

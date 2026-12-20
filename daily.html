@@ -94,7 +94,7 @@ letter-spacing:.06em}
     <div class="dy-opts" id="qz-opts"></div>
     <div class="dy-fb" id="qz-fb"></div>
     <div class="dy-actions dy-actions-c dy-entry-row">
-      <a class="dy-go" id="qz-entry" href="/tongjian/place/" hidden>词条全文 →</a>
+      <a class="dy-go" id="qz-entry" href="/tongjian/place.html" hidden>词条概要 →</a>
       <button type="button" class="dy-btn" id="qz-again" hidden>换一题</button>
     </div>
   </div>
@@ -177,7 +177,7 @@ function answer(y, btn){
   var btns=$("qz-opts").querySelectorAll(".dy-opt"), i;
   for(i=0;i<btns.length;i++) btns[i].disabled=true;
   var fb=$("qz-fb");
-  $("qz-entry").href = "/tongjian/place/" + encodeURIComponent(quiz.name) + "/";
+  $("qz-entry").href = "/tongjian/place.html?name=" + encodeURIComponent(quiz.name);
   if(y === quiz.beg){
     btn.className="dy-opt ok";
     var d = dynOf(quiz.beg);
@@ -240,6 +240,7 @@ function loadShards(){
   function fail(){ btn.hidden=true; }
   /* 加密通道优先：unlock.js armed 后解密分片；无 unlock 降级明文（本地开发） */
   if(window.__YD_UNLOCK__){
+    if(window.__YD_UNLOCK__.arm)window.__YD_UNLOCK__.arm();
     window.__YD_UNLOCK__.shards("place_shards",[]).then(function(shards){
       window.PLACE_SHARDS=shards;
       ready();

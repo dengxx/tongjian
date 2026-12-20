@@ -209,7 +209,7 @@ body{font-size:16px}}
       (d.t?'<span class="et">'+d.t+'</span> · ':'')+
       (d.b!=null?(d.b<0?(-d.b)+'前':d.b)+'—'+(d.e!=null?(d.e<0?(-d.e)+'前':d.e):''):'')+
       '</div>'+(d.p?'<div class="hc-p">今属 '+d.p+'</div>':'')+
-      '<a class="hc-a" href="/tongjian/place/'+encodeURIComponent(n)+'/">词条全文 →</a>';
+        '<a class="hc-a" href="/tongjian/place.html?name='+encodeURIComponent(n)+'">词条概要 →</a>';
     return card(h);}
   var cur=null,hide=null;
   function show(el,fn){var n=el.getAttribute('data-n')||el.textContent;if(!n)return;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-yd="c8ca6569eed9">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -79,6 +79,7 @@ if(waiters){waiters.push(cb);return;}
 waiters=[cb];
 function done(sh){var o={};(sh||[]).forEach(function(x){for(var k in x)o[k]=x[k];});DETAIL=o;var L=waiters;waiters=null;L.forEach(function(f){f();});}
 if(window.__YD_UNLOCK__){
+if(window.__YD_UNLOCK__.arm)window.__YD_UNLOCK__.arm();
 window.__YD_UNLOCK__.shards('place_detail',[]).then(done).catch(function(){done([]);});
 }else{done(window.PLACE_DETAIL||[]);}
 }
@@ -139,6 +140,7 @@ function ready(sh){fromShards(sh);
 var nm='';try{nm=new URLSearchParams(location.search).get('name')||'';}catch(e){}
 if(nm)openDetail(nm);}
 if(window.__YD_UNLOCK__){
+if(window.__YD_UNLOCK__.arm)window.__YD_UNLOCK__.arm();
 window.__YD_UNLOCK__.shards('place_shards',[]).then(ready)
 .catch(function(){stat.textContent='数据载入失败';stat.style.display='';});}
 else{ready(window.PLACE_SHARDS||[]);}
@@ -158,5 +160,5 @@ else{ready(window.PLACE_SHARDS||[]);}
 </div>
 
 
-</body>
+<!--yd:c8ca6569eed9--></body>
 </html>
