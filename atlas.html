@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史地图 · 舆地通鉴</title>
+<meta name="description" content="舆地通鉴历史地图：自绘无瓦片历史点位图，拖拽平移、滚轮缩放、朝代断代过滤、地名搜索定位。">
+<link rel="canonical" href="https://dengxx.github.io/tongjian/atlas.html">
+<meta property="og:site_name" content="舆地通鉴">
+<meta property="og:locale" content="zh-CN">
+<meta property="og:title" content="历史地图">
+<meta property="og:description" content="舆地通鉴历史地图：自绘无瓦片历史点位图，拖拽平移、滚轮缩放、朝代断代过滤、地名搜索定位。">
+<link rel="stylesheet" href="/tongjian/base.css">
+
+<style>
+/* ---- atlas 控制条 ---- */
+.atlas-bar{padding:14px 16px 12px}
+.ab-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ab-dyn{margin-bottom:10px}
+.dyn-chip{font-size:12px;letter-spacing:.08em;color:var(--dim);cursor:pointer;
+background:none;border:1px solid var(--hair);border-radius:999px;padding:2px 11px;
+transition:all .12s;white-space:nowrap}
+.dyn-chip:hover{color:var(--zhu);border-color:var(--zhu)}
+.dyn-chip.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
+.ab-year{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+.ab-year input[type=range]{flex:1;accent-color:var(--zhu);min-width:120px}
+#ylab{font-size:13px;color:var(--title);letter-spacing:.05em;white-space:nowrap;
+min-width:118px;text-align:right}
+.ab-badge{font-size:12px;color:var(--dim);letter-spacing:.05em;white-space:nowrap}
+.ab-badge.flash{color:var(--zhu)}
+.ab-btn{font-size:14px;line-height:1;color:var(--dim);background:var(--card);
+border:1px solid var(--hair);border-radius:3px;padding:5px 10px;cursor:pointer}
+.ab-btn:hover{color:var(--zhu);border-color:var(--zhu)}
+#q{width:150px;padding:6px 10px;font-size:13px;color:var(--ink);background:var(--card);
+border:1px solid var(--hair);border-radius:3px;outline:none;letter-spacing:.03em}
+#q:focus{border-color:var(--zhu)}
+/* ---- 地图区 ---- */
+.atlas-wrap{position:relative;border:1px solid var(--hair);border-radius:4px;
+overflow:hidden;background:#f6f1e4;height:60vh;min-height:420px;max-height:640px;
+margin:0 0 14px;touch-action:none}
+#map{display:block;width:100%;height:100%;cursor:grab}
+#map.dragging{cursor:grabbing}
+#map.pt{cursor:pointer}
+.atlas-tip{position:absolute;display:none;pointer-events:none;z-index:5;
+background:rgba(30,28,22,.92);color:#f4efe2;font-size:12px;line-height:1.6;
+padding:6px 10px;border-radius:4px;max-width:240px;white-space:nowrap}
+.atlas-tip b{font-size:13px;color:#fff}
+.atlas-tip .tt-dim{color:#b9b2a0}
+/* ---- 侧栏卡 ---- */
+.atlas-side{position:absolute;top:12px;right:12px;width:280px;z-index:6;display:none;
+background:var(--card);border:1px solid var(--hair);border-radius:4px;
+box-shadow:0 6px 24px rgba(0,0,0,.16);padding:16px 18px}
+.atlas-side.on{display:block}
+.as-x{position:absolute;top:4px;right:8px;border:none;background:none;cursor:pointer;
+font-size:16px;color:var(--dim);padding:4px}
+.as-x:hover{color:var(--zhu)}
+.as-name{font-size:19px;font-weight:700;color:var(--title);letter-spacing:.05em;
+margin:0 14px 8px 0;line-height:1.4}
+.as-type{display:inline-block;font-size:11px;color:var(--qing);vertical-align:2px;
+border:1px solid rgba(46,89,132,.4);border-radius:3px;padding:0 6px;
+letter-spacing:.15em;margin-left:6px}
+.as-row{font-size:13px;color:var(--dim);margin:3px 0;letter-spacing:.03em}
+.as-row b{color:var(--ink);font-weight:600}
+.as-link{display:inline-block;margin-top:10px;font-size:13px;color:var(--zhu);
+text-decoration:none;border:1px solid rgba(178,34,34,.45);border-radius:3px;
+padding:4px 14px;letter-spacing:.15em}
+.as-link:hover{background:rgba(178,34,34,.06)}
+.atlas-note{font-size:12.5px;color:var(--dim);line-height:2}
+.atlas-note b{color:var(--faint)}
+@media (max-width:560px){
+  .atlas-wrap{height:52vh;min-height:340px}
+  .atlas-side{left:8px;right:8px;top:auto;bottom:8px;width:auto}
+  #ylab{min-width:0}
+  #q{width:120px}
+}
+</style>
+
+<script>
+(function () {
+'use strict';
+var DATA_URL = '/tongjian/data/atlas_points.json';
+/* 朝代断代：与 tools/site_kit.py DYNASTIES 同表（构建时注入） */
+var DYN = [["夏", -2070, -1600], ["商", -1600, -1046], ["西周", -1046, -771], ["春秋", -770, -476], ["战国", -475, -221], ["秦", -221, -207], ["西汉", -202, 8], ["新莽", 9, 23], ["东汉", 25, 220], ["三国", 220, 280], ["西晋", 265, 316], ["东晋", 317, 420], ["南北朝", 420, 589], ["隋", 581, 618], ["唐", 618, 907], ["五代", 907, 960], ["北宋", 960, 1127], ["南宋", 1127, 1279], ["元", 1271, 1368], ["明", 1368, 1644], ["清", 1644, 1912], ["民国", 1912, 1949]];
+/* 分级样式 [半径px, 颜色]：rank0 最深最大 → rank7 最浅最小 */
+var STYLE = [
+  [10.0, '#4a1212'], [8.0, '#6d1a1a'], [6.8, '#8c2626'], [5.6, '#a03a2e'],
+  [4.6, '#ac4f38'], [3.8, '#b26a45'], [3.0, '#a87f52'], [2.3, '#9c9070']
+];
+var PAPER = '#f6f1e4', GRID = 'rgba(93,84,66,.12)', RING = '#b22222';
+
+var $ = function (id) { return document.getElementById(id); };
+var wrap = $('wrap'), cv = $('map'), tip = $('tip'), side = $('side');
+var cnt = $('cnt'), ylab = $('ylab'), slider = $('yr'), qin = $('q');
+var ctx = cv.getContext('2d');
+var scene = document.createElement('canvas');
+var sctx = scene.getContext('2d');
+
+var PTS = null, N = 0;
+var W = 0, H = 0, dpr = 1;
+var view = null, fit = null, minS = 1, maxS = 120;
+var yr = 1820, YMIN = -763, YMAX = 1949;
+var bbox = null;
+var dirty = true, visCount = 0;
+var hoverI = -1, selI = -1, pulseT0 = 0, rafId = 0;
+var nameIdx = null;   // Map name -> [i,...]
+var chips = {};       // dyn name -> element
+
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+/* ---------- 载入 ---------- */
+fetch(DATA_URL).then(function (r) {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}).then(init).catch(function (e) {
+  cnt.textContent = '点位数据载入失败';
+  cnt.className = 'ab-badge flash';
+});
+
+function init(data) {
+  PTS = data; N = PTS.length;
+  var i, d;
+  nameIdx = new Map();
+  var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, bmin = 1e9, bmax = -1e9;
+  for (i = 0; i < N; i++) {
+    d = PTS[i];
+    var arr = nameIdx.get(d[0]);
+    if (arr) arr.push(i); else nameIdx.set(d[0], [i]);
+    if (d[1] < x0) x0 = d[1]; if (d[1] > x1) x1 = d[1];
+    if (d[2] < y0) y0 = d[2]; if (d[2] > y1) y1 = d[2];
+    if (d[3] < bmin) bmin = d[3];
+    var bcap = d[3] > YMAX ? YMAX : d[3];
+    if (bcap > bmax) bmax = bcap;
+  }
+  bbox = { x0: x0, x1: x1, y0: y0, y1: y1 };
+  YMIN = bmin; YMAX = Math.max(bmax, 1820);
+  slider.min = YMIN; slider.max = YMAX;
+  yr = clamp(1820, YMIN, YMAX);
+  slider.value = yr;
+  buildDynBar();
+  resize();
+  window.addEventListener('resize', resize);
+  bindEvents();
+  setYear(yr, true);
+  var m = hashName();
+  if (m) { var k = findPoint(m); if (k >= 0) jumpTo(k); }
+}
+
+/* ---------- 朝代条 ---------- */
+function buildDynBar() {
+  var bar = $('dynbar'), i;
+  for (i = 0; i < DYN.length; i++) {
+    (function (d) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'dyn-chip'; b.textContent = d[0];
+      b.addEventListener('click', function () {
+        setYear(Math.round((d[1] + d[2]) / 2));
+      });
+      chips[d[0]] = b;
+      bar.appendChild(b);
+    })(DYN[i]);
+  }
+}
+function dynOf(y) {
+  for (var i = 0; i < DYN.length; i++)
+    if (DYN[i][1] <= y && y <= DYN[i][2]) return DYN[i][0];
+  return '';
+}
+function fmtYear(y) {
+  return y < 0 ? ('前' + (-y) + '年') : (y + '年');
+}
+function setYear(y, silent) {
+  yr = clamp(Math.round(y), YMIN, YMAX);
+  slider.value = yr;
+  hoverI = -1; tip.style.display = 'none';
+  var dn = dynOf(yr);
+  ylab.textContent = fmtYear(yr) + (dn ? ' · ' + dn : '');
+  for (var k in chips) chips[k].className = 'dyn-chip' + (k === dn ? ' on' : '');
+  dirty = true;
+  draw();
+  if (!silent) updCount();
+}
+function updCount() {
+  cnt.textContent = visCount.toLocaleString('zh-CN') + ' / ' + N.toLocaleString('zh-CN') + ' 点';
+}
+
+/* ---------- 视图 ---------- */
+function resize() {
+  W = wrap.clientWidth; H = wrap.clientHeight;
+  dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  scene.width = cv.width; scene.height = cv.height;
+  var sx = (bbox.x1 - bbox.x0) || 1, sy = (bbox.y1 - bbox.y0) || 1;
+  var s = Math.min(W / sx, H / sy) * 0.92;
+  fit = { cx: (bbox.x0 + bbox.x1) / 2, cy: (bbox.y0 + bbox.y1) / 2, s: s };
+  minS = s * 0.5; maxS = 120;
+  if (!view) view = { cx: fit.cx, cy: fit.cy, s: s };
+  clampView();
+  dirty = true;
+  draw();
+}
+function clampView() {
+  view.s = clamp(view.s, minS, maxS);
+  view.cx = clamp(view.cx, bbox.x0 - 3, bbox.x1 + 3);
+  view.cy = clamp(view.cy, bbox.y0 - 3, bbox.y1 + 3);
+}
+function proj(x, y) {
+  return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s];
+}
+function visibleAt(i) { return PTS[i][3] <= yr && yr <= PTS[i][4]; }
+
+/* ---------- 渲染 ---------- */
+function renderScene() {
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.fillStyle = PAPER;
+  sctx.fillRect(0, 0, W, H);
+  /* 经纬网格每 10° */
+  var gx0 = Math.ceil((view.cx - W / 2 / view.s) / 10) * 10;
+  var gx1 = Math.floor((view.cx + W / 2 / view.s) / 10) * 10;
+  var gy0 = Math.ceil((view.cy - H / 2 / view.s) / 10) * 10;
+  var gy1 = Math.floor((view.cy + H / 2 / view.s) / 10) * 10;
+  sctx.strokeStyle = GRID; sctx.lineWidth = 1;
+  sctx.beginPath();
+  var p, q;
+  for (var gx = gx0; gx <= gx1; gx += 10) {
+    p = proj(gx, 0); sctx.moveTo(p[0], 0); sctx.lineTo(p[0], H);
+  }
+  for (var gy = gy0; gy <= gy1; gy += 10) {
+    p = proj(0, gy); sctx.moveTo(0, p[1]); sctx.lineTo(W, p[1]);
+  }
+  sctx.stroke();
+  /* 点位：按 rank 分桶，一桶一填充 */
+  visCount = 0;
+  var paths = [], r;
+  for (r = 0; r < 8; r++) paths.push(new Path2D());
+  for (var i = 0; i < N; i++) {
+    var d = PTS[i];
+    if (d[3] > yr || yr > d[4]) continue;
+    var pp = proj(d[1], d[2]);
+    if (pp[0] < -12 || pp[0] > W + 12 || pp[1] < -12 || pp[1] > H + 12) continue;
+    visCount++;
+    var rk = d[5], rr = STYLE[rk][0];
+    if (rk <= 4) paths[rk].arc(pp[0], pp[1], rr, 0, 6.2832);
+    else paths[rk].rect(pp[0] - rr, pp[1] - rr, rr * 2, rr * 2);
+  }
+  for (r = 0; r < 8; r++) {
+    sctx.fillStyle = STYLE[r][1];
+    sctx.fill(paths[r]);
+  }
+}
+function draw() {
+  if (dirty) { renderScene(); dirty = false; updCount(); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(scene, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (hoverI >= 0 && hoverI !== selI) {
+    var p1 = proj(PTS[hoverI][1], PTS[hoverI][2]);
+    ctx.strokeStyle = RING; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(p1[0], p1[1], STYLE[PTS[hoverI][5]][0] + 3.5, 0, 6.2832);
+    ctx.stroke();
+  }
+  if (selI >= 0) {
+    var d = PTS[selI], p2 = proj(d[1], d[2]);
+    var t = (performance.now() - pulseT0) / 1100;
+    var base = STYLE[d[5]][0];
+    ctx.strokeStyle = RING; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p2[0], p2[1], base + 3, 0, 6.2832);
+    ctx.stroke();
+    if (t < 1) {
+      ctx.globalAlpha = 1 - t;
+      ctx.beginPath();
+      ctx.arc(p2[0], p2[1], base + 4 + t * 16, 0, 6.2832);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+function tick() {
+  if (selI < 0) { rafId = 0; return; }
+  draw();
+  rafId = requestAnimationFrame(tick);
+}
+
+/* ---------- hover / 点击 ---------- */
+function nearest(mx, my) {
+  var best = -1, bd = 64;   /* 半径 8px */
+  for (var i = 0; i < N; i++) {
+    var d = PTS[i];
+    if (d[3] > yr || yr > d[4]) continue;
+    var p = proj(d[1], d[2]);
+    var dx = p[0] - mx, dy = p[1] - my, dd = dx * dx + dy * dy;
+    if (dd < bd) { bd = dd; best = i; }
+  }
+  return best;
+}
+function fmtSpan(d) {
+  var a = d[3] < 0 ? ('前' + (-d[3])) : ('' + d[3]);
+  var b = d[4] >= 9999 ? '至今' : (d[4] < 0 ? ('前' + (-d[4])) : ('' + d[4]));
+  return a + ' — ' + b;
+}
+function showTip(i, mx, my) {
+  var d = PTS[i];
+  tip.textContent = '';
+  var b = document.createElement('b'); b.textContent = d[0]; tip.appendChild(b);
+  var s1 = document.createElement('div');
+  s1.textContent = fmtSpan(d) + (d[6] ? ' · ' + d[6] : '');
+  tip.appendChild(s1);
+  if (d[7]) {
+    var s2 = document.createElement('div');
+    s2.className = 'tt-dim'; s2.textContent = '今属 ' + d[7];
+    tip.appendChild(s2);
+  }
+  tip.style.display = 'block';
+  var tx = clamp(mx + 14, 4, W - tip.offsetWidth - 4);
+  var ty = clamp(my - tip.offsetHeight - 10, 4, H - tip.offsetHeight - 4);
+  tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
+}
+function openSide(i) {
+  var d = PTS[i];
+  side.textContent = '';
+  var x = document.createElement('button');
+  x.type = 'button'; x.className = 'as-x'; x.textContent = '✕';
+  x.addEventListener('click', closeSide);
+  side.appendChild(x);
+  var nm = document.createElement('div'); nm.className = 'as-name';
+  nm.textContent = d[0];
+  if (d[6]) {
+    var tp = document.createElement('span'); tp.className = 'as-type';
+    tp.textContent = d[6]; nm.appendChild(tp);
+  }
+  side.appendChild(nm);
+  addRow('年代', fmtSpan(d));
+  addRow('等级', String(d[5]));
+  addRow('今属', d[7] ? d[7] : '—');
+  var a = document.createElement('a');
+  a.className = 'as-link';
+  a.href = '/tongjian/place/' + encodeURIComponent(d[0]) + '/';
+  a.textContent = '词条全文→';
+  side.appendChild(a);
+  side.className = 'atlas-side on';
+}
+function addRow(k, v) {
+  var r = document.createElement('div'); r.className = 'as-row';
+  var kk = document.createElement('b'); kk.textContent = k + '：';
+  r.appendChild(kk); r.appendChild(document.createTextNode(v));
+  side.appendChild(r);
+}
+function select(i) {
+  selI = i; pulseT0 = performance.now();
+  openSide(i);
+  try { history.replaceState(null, '', '#name=' + encodeURIComponent(PTS[i][0])); } catch (e) {}
+  if (!rafId) rafId = requestAnimationFrame(tick);
+  else draw();
+}
+function closeSide() {
+  selI = -1; side.className = 'atlas-side';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  draw();
+}
+function flashCnt(msg) {
+  cnt.textContent = msg; cnt.className = 'ab-badge flash';
+  setTimeout(function () { cnt.className = 'ab-badge'; updCount(); }, 1600);
+}
+
+/* ---------- 定位 / 搜索 / 深链 ---------- */
+function findPoint(name) {
+  var arr = nameIdx.get(name);
+  if (arr) {
+    for (var j = 0; j < arr.length; j++) if (visibleAt(arr[j])) return arr[j];
+    return arr[0];
+  }
+  for (var i = 0; i < N; i++) if (PTS[i][0].indexOf(name) >= 0) return i;
+  return -1;
+}
+function jumpTo(i) {
+  if (!visibleAt(i)) setYear(PTS[i][3]);
+  view.cx = PTS[i][1]; view.cy = PTS[i][2];
+  view.s = Math.max(view.s, 30);
+  clampView();
+  dirty = true; draw();
+  select(i);
+}
+function doSearch() {
+  var q = qin.value.trim();
+  if (!q) return;
+  var i = findPoint(q);
+  if (i < 0) { flashCnt('未找到「' + q + '」'); return; }
+  jumpTo(i);
+}
+function hashName() {
+  var h = location.hash;
+  if (h.indexOf('#name=') !== 0) return null;
+  try { return decodeURIComponent(h.slice(6)); } catch (e) { return null; }
+}
+
+/* ---------- 交互绑定 ---------- */
+function bindEvents() {
+  var ptrs = new Map(), moved = 0, downAt = null, pinch = null;
+  cv.addEventListener('pointerdown', function (e) {
+    cv.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    moved = 0; downAt = [e.clientX, e.clientY];
+    if (ptrs.size === 2) {
+      var a = Array.from(ptrs.values());
+      pinch = { d: dist(a[0], a[1]), m: mid(a[0], a[1]) };
+    }
+    cv.className = 'dragging';
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!PTS) return;
+    var rect = cv.getBoundingClientRect();
+    var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (ptrs.has(e.pointerId)) {
+      var prev = ptrs.get(e.pointerId);
+      var dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+      ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (ptrs.size === 2 && pinch) {
+        var a = Array.from(ptrs.values());
+        var nd = dist(a[0], a[1]), nm = mid(a[0], a[1]);
+        zoomAt(nm[0], nm[1], nd / (pinch.d || 1));
+        view.cx -= (nm[0] - pinch.m[0]) / view.s;
+        view.cy += (nm[1] - pinch.m[1]) / view.s;
+        clampView(); pinch = { d: nd, m: nm };
+        dirty = true; draw();
+      } else if (ptrs.size === 1) {
+        view.cx -= dx / view.s;
+        view.cy += dy / view.s;
+        clampView();
+        dirty = true; draw();
+        hoverI = -1; tip.style.display = 'none';
+      }
+      return;
+    }
+    /* 悬停检测（半径 8px 最近点） */
+    var h = nearest(mx, my);
+    if (h !== hoverI) {
+      var had = hoverI >= 0;
+      hoverI = h;
+      cv.className = h >= 0 ? 'pt' : '';
+      if (h >= 0 || had) draw();   /* 悬停环增减都要重绘覆盖层 */
+    }
+    if (h >= 0) showTip(h, mx, my); else tip.style.display = 'none';
+  });
+  function release(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    cv.className = hoverI >= 0 ? 'pt' : '';
+    if (moved < 6 && downAt && PTS) {
+      var rect = cv.getBoundingClientRect();
+      var h = nearest(e.clientX - rect.left, e.clientY - rect.top);
+      if (h >= 0) select(h); else if (selI >= 0) closeSide();
+    }
+  }
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', release);
+  cv.addEventListener('pointerleave', function () {
+    hoverI = -1; tip.style.display = 'none';
+    if (!ptrs.size) { cv.className = ''; draw(); }
+  });
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (!PTS) return;
+    var rect = cv.getBoundingClientRect();
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top,
+           e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }, { passive: false });
+
+  slider.addEventListener('input', function () { setYear(+slider.value); });
+  $('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1.35); });
+  $('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1 / 1.35); });
+  $('rz').addEventListener('click', function () {
+    view = { cx: fit.cx, cy: fit.cy, s: fit.s };
+    dirty = true; draw();
+  });
+  $('qb').addEventListener('click', doSearch);
+  qin.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && selI >= 0) closeSide();
+  });
+}
+function dist(a, b) {
+  var dx = a[0] - b[0], dy = a[1] - b[1];
+  return Math.sqrt(dx * dx + dy * dy);
+}
+function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+function zoomAt(mx, my, f) {
+  var wx = view.cx + (mx - W / 2) / view.s;
+  var wy = view.cy - (my - H / 2) / view.s;
+  var ns = clamp(view.s * f, minS, maxS);
+  view.cx = wx - (mx - W / 2) / ns;
+  view.cy = wy + (my - H / 2) / ns;
+  clampView();
+  dirty = true; draw();
+}
+})();
+</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "description": "舆地通鉴历史地图：等距圆柱投影自绘点位图，支持拖拽平移、缩放与朝代断代过滤，覆盖历代政区与聚落考订点位。", "inLanguage": "zh-CN", "url": "https://dengxx.github.io/tongjian/atlas.html", "isPartOf": {"@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian"}}</script>
+</head>
+<body>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/articles.html">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html" class="on">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
+<main class="site-main">
+
+<div class="page-head">
+  <div class="pk">舆地通鉴</div>
+  <h1>历史地图</h1>
+  <div class="pd">点位取自历代政区与聚落考订数据 · 拖拽平移 · 滚轮缩放 · 朝代断代过滤</div>
+</div>
+<div class="atlas-bar card">
+  <div class="ab-row ab-dyn" id="dynbar"></div>
+  <div class="ab-row">
+    <div class="ab-year">
+      <input id="yr" type="range" min="-763" max="1949" step="1" value="1820"
+             aria-label="年份滑杆">
+      <span id="ylab">—</span>
+    </div>
+    <input id="q" type="search" placeholder="搜索地名定位…" aria-label="搜索地名">
+    <button id="qb" class="ab-btn" title="定位">定</button>
+    <span class="ab-badge" id="cnt">载入中…</span>
+    <button id="zout" class="ab-btn" title="缩小">−</button>
+    <button id="zin" class="ab-btn" title="放大">＋</button>
+    <button id="rz" class="ab-btn" title="复位视角">复位</button>
+  </div>
+</div>
+<div class="atlas-wrap" id="wrap">
+  <canvas id="map">您的浏览器不支持 canvas，无法显示地图。</canvas>
+  <div class="atlas-tip" id="tip"></div>
+  <aside class="atlas-side" id="side"></aside>
+</div>
+<div class="card atlas-note" id="note">
+  <b>读图说明</b>　底图为等距圆柱投影自绘经纬网格（每 10°，纸色底，不画现代境界与海岸线）。
+  点位按资料等级分七级着色：一级（深朱、大）为一级政区/都城，七级（浅褐、小）为村镇汛站；
+  等级以资料 lev_rank 为准。时间过滤取「起年 ≤ 选中年 ≤ 止年」，朝代印章跳转该朝中位年份。
+  数据源 knowledge.db place_space_line（TGAZ/CHGIS 系考订点位），已清洗 1911 年村级噪声快照
+  与坐标缺失记录。点击点位查看词条卡，「词条全文」进入地名词条页。
+</div>
+<noscript><div class="empty">地图需要启用 JavaScript。</div></noscript>
+
+</main>
+
+<div class="site-foot">
+  <div>舆地通鉴 · 以古籍为证，从地名出发</div>
+  <div class="sf-links">
+    <a href="/tongjian/articles.html">文章</a><span>·</span>
+    <a href="/tongjian/library.html">书库</a><span>·</span>
+    <a href="/tongjian/place.html">地名</a><span>·</span>
+    <a href="/tongjian/atlas.html">地图</a>
+  </div>
+</div>
+
+</body>
+</html>
