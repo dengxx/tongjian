@@ -2,6 +2,7 @@
 <html lang="zh-CN" data-yd="19122e14ce34">
 <head>
 <meta charset="utf-8">
+<script>window.__ATLAS_EARLY__=fetch("/tongjian/data/atlas_points.json.enc").then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text()})["catch"](function(){return null});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>历史地图 · 舆地通鉴</title>
 <meta name="description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；可叠现代地图，古籍提及、相关人物、地名猜猜。">
@@ -1147,8 +1148,13 @@ function boot() {
   var U = window.__YD_UNLOCK__, pr;
   if (U) {
     if (U.arm) { try { U.arm(); } catch (e) {} }
-    if (U.prefetch) U.prefetch('/tongjian/data/atlas_points.json.enc');
-    pr = U.loadJSON('/tongjian/data/atlas_points.json.enc');
+    if (window.__ATLAS_EARLY__ && U.fromText) {
+      /* 抢跑：<head> 里已开始拉密文，这里只做解密；若抢跑失败则回退到正常通道 */
+      pr = window.__ATLAS_EARLY__.then(function (t) { return t ? U.fromText(t) : U.loadJSON('/tongjian/data/atlas_points.json.enc'); });
+    } else {
+      if (U.prefetch) U.prefetch('/tongjian/data/atlas_points.json.enc');
+      pr = U.loadJSON('/tongjian/data/atlas_points.json.enc');
+    }
   } else {
     pr = fetch('/tongjian/data/atlas_points.json').then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
