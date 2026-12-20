@@ -37,6 +37,9 @@ font-family:inherit;letter-spacing:.04em;white-space:nowrap}
 .ab-btn:hover{color:var(--zhu);border-color:var(--zhu)}
 .ab-btn.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
 .ab-tools{margin-bottom:9px}
+.ab-bm{gap:6px;margin-bottom:9px}
+.bm-chip{padding:2px 10px;font-size:12px}
+.bm-hint{font-size:11.5px;color:var(--dim);margin-left:2px;letter-spacing:.03em}
 #q{width:170px;padding:5px 10px;font-size:13px;color:var(--ink);background:var(--card);
 border:1px solid var(--hair);border-radius:3px;outline:none;letter-spacing:.03em;font-family:inherit}
 #q:focus{border-color:var(--zhu)}
@@ -65,6 +68,9 @@ padding:6px 10px;border-radius:4px;max-width:260px;white-space:nowrap}
 color:var(--dim);background:rgba(250,248,242,.92);border:1px solid var(--hair);
 border-radius:999px;padding:1px 12px;letter-spacing:.04em;pointer-events:none}
 .atlas-badge.flash{color:var(--zhu)}
+.atlas-attrib{position:absolute;right:10px;bottom:10px;z-index:4;font-size:10.5px;
+color:var(--dim);background:rgba(250,248,242,.86);border-radius:2px;
+padding:1px 7px;display:none;pointer-events:none;letter-spacing:.02em}
 .atlas-toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;
 opacity:0;transition:opacity .25s;background:rgba(30,28,22,.88);color:#f4efe2;
 font-size:13px;letter-spacing:.06em;padding:6px 16px;border-radius:999px;
@@ -170,6 +176,13 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
     <button id="zin" class="ab-btn" title="放大">＋</button>
     <button id="rz" class="ab-btn" title="复位视图">复位</button>
   </div>
+  <div class="ab-row ab-bm" id="bmbar" aria-label="底图选择">
+    <span class="sl-lab">底图</span>
+    <button class="ab-btn bm-chip on" data-bm="paper">纸本经纬</button>
+    <button class="ab-btn bm-chip" data-bm="amap">高德 · 现代行政</button>
+    <button class="ab-btn bm-chip" data-bm="sat">高德 · 影像</button>
+    <span class="bm-hint" id="bmHint" style="display:none">底图 © 高德地图 AutoNavi · 历史点位已作 WGS84→GCJ-02 纠偏</span>
+  </div>
   <div class="ab-row ab-cats" id="catbar"></div>
 </section>
 <div class="atlas-wrap" id="wrap">
@@ -181,11 +194,12 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
   <div class="quiz-panel" id="quiz"></div>
   <div class="atlas-toast" id="toast"></div>
   <div class="atlas-badge" id="cnt">数据加载中…</div>
+  <div class="atlas-attrib" id="attrib">底图 © 高德地图 AutoNavi</div>
 </div>
 <div class="atlas-foot"><span id="footstat">数据加载中…</span> · 点任意点位看它的生平，用「🏮 猜地名」玩一局</div>
 <section class="card atlas-note">
   <h2>读图说明</h2>
-  <p>底图是等距圆柱投影自绘的经纬网格（纸色底，不画现代境界与海岸线）。点位取自历代政区与聚落考订数据（TGAZ / CHGIS 系），按资料等级分七级着色：一级（深朱、大）为一级政区 / 都城，七级（浅褐、小）为村镇汛站；颜色区分政权、府、州郡、县、聚落等十个类别。</p>
+  <p>底图默认为等距圆柱投影自绘的经纬网格（纸色底，不画现代境界与海岸线）。在「底图」里点<b>高德 · 现代行政</b>，可叠上高德现代行政地图——历史点位经 WGS84→GCJ-02 纠偏后落在今日的省、市、县位置上，一眼看出古地名今天在哪里；<b>高德 · 影像</b>为卫星影像底图（底图 © 高德地图 AutoNavi）。点位取自历代政区与聚落考订数据（TGAZ / CHGIS 系），按资料等级分七级着色：一级（深朱、大）为一级政区 / 都城，七级（浅褐、小）为村镇汛站；颜色区分政权、府、州郡、县、聚落等十个类别。</p>
   <p><b>玩法</b>：「起 / 止」两柄滑杆框出时间窗，凡存续年代与时间窗有交集的地名都会亮起；点「播放」可让年轮从上古自动走到民国，看地名一个个亮起又隐去。点任意一点可查阅存续年代、今属、古籍提及次数与相关人物；同一个名字的不同时期合并为「同名沿革」。点「猜地名」，据线索猜出它。</p>
   <p><b>数据</b>：提及为馆藏古籍中该地名出现的次数，人物为 CBDB 关联的历代人物。年号同名（如「元和」「太平」）单独计数，不作为地名证据。古地名多有同名异地，本图按「名 + 坐标 + 年代」逐条落点，不做合并推断。</p>
 </section>
@@ -217,7 +231,8 @@ var gl = null, glProg = null, glLoc = null, glVbo = null, glIbo = null, glVis = 
 var tip = $('tip'), side = $('side'), cnt = $('cnt'), toastEl = $('toast'), quizEl = $('quiz');
 var sa = $('sa'), sb = $('sb'), saLab = $('saLab'), sbLab = $('sbLab'), ylab = $('ylab');
 
-var PTS = [], STAT = {}, ENTRY = {}, CATS = [], catsOn = [], nameIdx = new Map();
+var PTS = [], PTSW = [], PTSG = [], STAT = {}, ENTRY = {}, CATS = [], catsOn = [], nameIdx = new Map();
+var BASEMAP = 'paper';   /* 'paper'=纸本经纬 | 'amap'=高德现代行政 | 'sat'=高德影像 */
 var N = 0, W = 0, H = 0, dpr = 1, fitS = 0;
 var YMIN = -763, YMAX = 1949, A = 1820, B = 1820;
 var view = { cx: 108, cy: 35, s: 30 };
@@ -234,9 +249,43 @@ function dynName(y) { for (var i = 0; i < DYN.length; i++) { if (y >= DYN[i][1] 
 function spanText(b, e) { return fmtY(b) + ' — ' + (e >= 9999 ? '止年不详' : fmtY(e)); }
 function toast(s) { toastEl.textContent = s; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400); }
 function toX(lon) { return (lon - view.cx) * view.s + W / 2; }
-function toY(lat) { return H / 2 - (lat - view.cy) * view.s; }
 function fromX(px) { return (px - W / 2) / view.s + view.cx; }
-function fromY(py) { return view.cy - (py - H / 2) / view.s; }
+/* 投影：纸本=等距圆柱（y 即纬度）；现代底图=Web Mercator（view.cy 存墨卡托 y，单位为度） */
+function isMerc() { return BASEMAP !== 'paper'; }
+function mercY(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; }
+function invMercY(y) { return (Math.atan(Math.exp(y * Math.PI / 180)) - Math.PI / 4) * 360 / Math.PI; }
+function projY(lat) { return isMerc() ? mercY(lat) : lat; }
+function toY(lat) { return H / 2 - (projY(lat) - view.cy) * view.s; }
+function fromY(py) { var y = view.cy - (py - H / 2) / view.s; return isMerc() ? invMercY(y) : y; }
+
+/* ---------- WGS84 ↔ GCJ-02（高德底图为 GCJ-02，历史坐标是 WGS84，纠偏后才叠得准） ---------- */
+var GCJ_A = 6378245.0, GCJ_EE = 0.00669342162296594323;
+function _gtLat(x, y) {
+  var r = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+  r += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
+  r += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320.0 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+  return r;
+}
+function _gtLon(x, y) {
+  var r = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+  r += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
+  r += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+  return r;
+}
+function wgs2gcj(lon, lat) {
+  if (lon < 72.004 || lon > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lon, lat];
+  var dlat = _gtLat(lon - 105.0, lat - 35.0), dlon = _gtLon(lon - 105.0, lat - 35.0);
+  var rad = lat / 180.0 * Math.PI, magic = 1.0 - GCJ_EE * Math.sin(rad) * Math.sin(rad), sq = Math.sqrt(magic);
+  dlat = (dlat * 180.0) / ((GCJ_A * (1.0 - GCJ_EE)) / (magic * sq) * Math.PI);
+  dlon = (dlon * 180.0) / (GCJ_A / sq * Math.cos(rad) * Math.PI);
+  return [lon + dlon, lat + dlat];
+}
+function gcj2wgs(lon, lat) {
+  var g = wgs2gcj(lon, lat);
+  return [lon * 2 - g[0], lat * 2 - g[1]];
+}
 
 /* ---------- 控制条 ---------- */
 function buildDyn() {
@@ -373,7 +422,7 @@ function initGL() {
   if (!gl) return false;
   glU32 = false;
   if (N > 65535) { if (!gl.getExtension('OES_element_index_uint')) { gl = null; return false; } glU32 = true; }
-  var vs = 'attribute vec2 a_p;attribute float a_r;attribute vec3 a_c;uniform vec2 u_view;uniform vec2 u_map;uniform float u_s;uniform float u_sk;uniform float u_dpr;uniform float u_maxpt;varying vec3 v_c;void main(){float x=(a_p.x-u_view.x)*u_s+u_map.x*0.5;float y=u_map.y*0.5-(a_p.y-u_view.y)*u_s;gl_Position=vec4(x/u_map.x*2.0-1.0,1.0-y/u_map.y*2.0,0.0,1.0);gl_PointSize=clamp(a_r*u_sk*u_dpr*2.0,1.0,u_maxpt);v_c=a_c;}';
+  var vs = 'attribute vec2 a_p;attribute float a_r;attribute vec3 a_c;uniform vec2 u_view;uniform vec2 u_map;uniform float u_s;uniform float u_sk;uniform float u_dpr;uniform float u_maxpt;uniform float u_merc;varying vec3 v_c;void main(){float py=a_p.y;if(u_merc>0.5){py=degrees(log(tan(0.7853981634+radians(a_p.y)*0.5)));}float x=(a_p.x-u_view.x)*u_s+u_map.x*0.5;float y=u_map.y*0.5-(py-u_view.y)*u_s;gl_Position=vec4(x/u_map.x*2.0-1.0,1.0-y/u_map.y*2.0,0.0,1.0);gl_PointSize=clamp(a_r*u_sk*u_dpr*2.0,1.0,u_maxpt);v_c=a_c;}';
   var fs = 'precision mediump float;varying vec3 v_c;uniform float u_alpha;void main(){vec2 d=gl_PointCoord-vec2(0.5);float r2=dot(d,d);if(r2>0.25)discard;float a=clamp((0.25-r2)*36.0,0.0,1.0);gl_FragColor=vec4(v_c,u_alpha*a);}';
   function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   try {
@@ -387,20 +436,24 @@ function initGL() {
   glLoc = {
     a_p: gl.getAttribLocation(glProg, 'a_p'), a_r: gl.getAttribLocation(glProg, 'a_r'), a_c: gl.getAttribLocation(glProg, 'a_c'),
     u_view: gl.getUniformLocation(glProg, 'u_view'), u_map: gl.getUniformLocation(glProg, 'u_map'), u_s: gl.getUniformLocation(glProg, 'u_s'),
-    u_sk: gl.getUniformLocation(glProg, 'u_sk'), u_dpr: gl.getUniformLocation(glProg, 'u_dpr'), u_maxpt: gl.getUniformLocation(glProg, 'u_maxpt'), u_alpha: gl.getUniformLocation(glProg, 'u_alpha')
+    u_sk: gl.getUniformLocation(glProg, 'u_sk'), u_dpr: gl.getUniformLocation(glProg, 'u_dpr'), u_maxpt: gl.getUniformLocation(glProg, 'u_maxpt'), u_alpha: gl.getUniformLocation(glProg, 'u_alpha'), u_merc: gl.getUniformLocation(glProg, 'u_merc')
   };
+  glVbo = gl.createBuffer(); glIbo = gl.createBuffer();
+  uploadGLPoints();
+  glVis = glU32 ? new Uint32Array(N) : new Uint16Array(N);
+  try { var rng = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); if (rng && rng[1]) glMaxPt = Math.min(128, rng[1]); } catch (e) {}
+  glReady = true; glCv.style.display = 'block';
+  return true;
+}
+/* 切换底图时点坐标从 WGS84 换成 GCJ-02，VBO 需要重灌 */
+function uploadGLPoints() {
   var arr = new Float32Array(N * 6);
   for (var i = 0; i < N; i++) {
     var p = PTS[i], c = rgbOf(CATS[p[8]][1]), o = i * 6;
     arr[o] = p[1]; arr[o + 1] = p[2]; arr[o + 2] = RADII[p[5]];
     arr[o + 3] = c[0]; arr[o + 4] = c[1]; arr[o + 5] = c[2];
   }
-  glVbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glVbo); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
-  glIbo = gl.createBuffer();
-  glVis = glU32 ? new Uint32Array(N) : new Uint16Array(N);
-  try { var rng = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); if (rng && rng[1]) glMaxPt = Math.min(128, rng[1]); } catch (e) {}
-  glReady = true; glCv.style.display = 'block';
-  return true;
+  gl.bindBuffer(gl.ARRAY_BUFFER, glVbo); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
 }
 function drawGL() {
   gl.viewport(0, 0, glCv.width, glCv.height);
@@ -413,6 +466,7 @@ function drawGL() {
   gl.uniform2f(glLoc.u_view, view.cx, view.cy);
   gl.uniform2f(glLoc.u_map, W, H);
   gl.uniform1f(glLoc.u_s, view.s);
+  gl.uniform1f(glLoc.u_merc, isMerc() ? 1.0 : 0.0);
   gl.uniform1f(glLoc.u_sk, sizeK);
   gl.uniform1f(glLoc.u_dpr, dpr);
   gl.uniform1f(glLoc.u_maxpt, glMaxPt);
@@ -443,50 +497,142 @@ function draw2D() {
   }
   ctx.globalAlpha = 1;
 }
+/* ---------- 现代底图瓦片（高德；自绘替代 Leaflet，零外部库） ---------- */
+var tileCache = {}, tileRaf = 0, tileDirty = false;
+function tileURL(bm, z, x, y) {
+  var s = 1 + ((Math.abs(x + y)) % 4);
+  return bm === 'sat'
+    ? 'https://webst0' + s + '.is.autonavi.com/appmaptile?style=6&x=' + x + '&y=' + y + '&z=' + z
+    : 'https://webrd0' + s + '.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x=' + x + '&y=' + y + '&z=' + z;
+}
+function drawTiles() {
+  var z = Math.round(Math.log(360 * view.s / 256) / Math.LN2);
+  z = clamp(z, 2, 18);
+  var n = Math.pow(2, z), nd = 360 / n;
+  var lonL = (view.cx - (W / 2) / view.s + 180) / 360 * n;
+  var lonR = (view.cx + (W / 2) / view.s + 180) / 360 * n;
+  var yNorth = view.cy + (H / 2) / view.s, ySouth = view.cy - (H / 2) / view.s;
+  var x0 = Math.floor(lonL), x1 = Math.floor(lonR);
+  var y0 = Math.floor((180 - yNorth) * n / 360), y1 = Math.floor((180 - ySouth) * n / 360);
+  var bm = BASEMAP, tpx = nd * view.s;
+  var keys = Object.keys(tileCache).length;
+  for (var ty = Math.max(0, y0); ty <= Math.min(n - 1, y1); ty++) {
+    var ty0 = 180 - ty * 360 / n, ty1 = 180 - (ty + 1) * 360 / n;
+    var sy = H / 2 - (ty0 - view.cy) * view.s, sh = (ty0 - ty1) * view.s;
+    for (var tx = x0; tx <= x1; tx++) {
+      var wx = ((tx % n) + n) % n;
+      var sx = toX(tx * nd - 180);
+      var key = bm + '/' + z + '/' + wx + '/' + ty;
+      var t = tileCache[key];
+      if (t && t.ok) { ctx.drawImage(t.el, sx, sy, tpx + 0.6, sh + 0.6); continue; }
+      if (t) continue;
+      if (keys > 420) { tileCache = {}; keys = 0; }
+      keys++;
+      tileCache[key] = { ok: false };
+      (function (k, u) {
+        var img = new Image();
+        img.onload = function () {
+          tileCache[k] = { ok: true, el: img };
+          tileDirty = true;
+          if (!tileRaf) tileRaf = requestAnimationFrame(function () {
+            tileRaf = 0;
+            if (!tileDirty) return; tileDirty = false;
+            lastBaseKey = ''; draw();
+          });
+        };
+        img.onerror = function () {};
+        img.src = u;
+      })(key, tileURL(bm, z, wx, ty));
+    }
+  }
+}
+function drawBase() {
+  if (isMerc()) drawTiles(); else drawGrid();
+}
 var lastBaseKey = '';
 function draw() {
   if (!N || !W || !H) return;
   if (!glReady) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, W, H);
-    drawGrid(); draw2D(); drawRing(sel);
+    drawBase(); draw2D(); drawRing(sel);
     return;
   }
-  /* 2D 层只画纸底+经纬网，视图没变就不重绘（播放/选中动画期间 2D 画布保持静止，不占合成器） */
-  var key = W + '|' + H + '|' + dpr + '|' + view.cx + '|' + view.cy + '|' + view.s;
+  /* 2D 层只画纸底+经纬网（或现代瓦片底图），视图没变就不重绘（播放/选中动画期间 2D 画布保持静止，不占合成器） */
+  var key = BASEMAP + '|' + W + '|' + H + '|' + dpr + '|' + view.cx + '|' + view.cy + '|' + view.s;
   if (key !== lastBaseKey) {
     lastBaseKey = key;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, W, H);
-    drawGrid();
+    drawBase();
   }
   drawGL();
   drawRing(sel);
 }
 
 /* ---------- 视图 ---------- */
-function computeFit() {
+function fitInfo() {
   var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (var i = 0; i < N; i++) {
-    var p = PTS[i];
+    var p = PTS[i], pl = projY(p[2]);
     if (p[1] < x0) x0 = p[1]; if (p[1] > x1) x1 = p[1];
-    if (p[2] < y0) y0 = p[2]; if (p[2] > y1) y1 = p[2];
+    if (pl < y0) y0 = pl; if (pl > y1) y1 = pl;
   }
   var px = (x1 - x0) * 0.04 + 0.5, py = (y1 - y0) * 0.04 + 0.5;
   x0 -= px; x1 += px; y0 -= py; y1 += py;
   fitS = Math.min(W / (x1 - x0), H / (y1 - y0));
-  view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2; view.s = fitS;
+  return [(x0 + x1) / 2, (y0 + y1) / 2];
+}
+function computeFit() {
+  var c = fitInfo();
+  view.cx = c[0]; view.cy = c[1]; view.s = fitS;
 }
 function zoomAt(px, py, k) {
-  var lon = fromX(px), lat = fromY(py);
-  view.s = clamp(view.s * k, fitS * 0.6, fitS * 80);
+  var lon = fromX(px), pyj = view.cy - (py - H / 2) / view.s;   /* 光标处的投影 y（纸本=纬度；墨卡托=墨卡托 y） */
+  view.s = clamp(view.s * k, fitS * 0.6, fitS * (isMerc() ? 300 : 80));
   view.cx = lon - (px - W / 2) / view.s;
-  view.cy = lat + (py - H / 2) / view.s;
+  view.cy = pyj + (py - H / 2) / view.s;
   draw();
 }
 $('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1.35); });
 $('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1 / 1.35); });
 $('rz').addEventListener('click', function () { if (N) { computeFit(); draw(); } });
+
+/* ---------- 底图切换：纸本经纬 / 高德现代行政 / 高德影像 ---------- */
+function setBasemap(bm) {
+  if (bm === BASEMAP || !N) return;
+  stopPlay();
+  var wasMerc = isMerc();
+  var cLon = view.cx, cLat = fromY(H / 2);        /* 当前视图中心的真实地理坐标（按当前模式的口径反算） */
+  var ratio = fitS ? view.s / fitS : 1;
+  BASEMAP = bm;
+  var nowMerc = isMerc();
+  if (nowMerc && !wasMerc) {
+    var g = wgs2gcj(cLon, cLat);
+    view.cx = clamp(g[0], -180, 180); view.cy = mercY(clamp(g[1], -85, 85));
+    PTS = PTSG;
+  } else if (!nowMerc && wasMerc) {
+    var w = gcj2wgs(cLon, cLat);
+    view.cx = clamp(w[0], -180, 180); view.cy = clamp(w[1], -85, 85);
+    PTS = PTSW;
+  } else { view.cy = mercY(clamp(cLat, -85, 85)); }
+  fitInfo();
+  view.s = clamp(fitS * ratio, fitS * 0.6, fitS * (nowMerc ? 300 : 80));
+  var chips = document.querySelectorAll('#bmbar .bm-chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', chips[i].getAttribute('data-bm') === BASEMAP);
+  var hint = $('bmHint'), at = $('attrib');
+  if (hint) hint.style.display = nowMerc ? '' : 'none';
+  if (at) at.style.display = nowMerc ? 'block' : 'none';
+  if (glReady) uploadGLPoints();
+  lastBaseKey = '';
+  draw();
+  if (nowMerc) toast(BASEMAP === 'sat' ? '已切换：高德影像底图' : '已切换：高德现代行政底图');
+  else toast('已切回纸本经纬底图');
+}
+$('bmbar').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('.bm-chip') : null;
+  if (b) setBasemap(b.getAttribute('data-bm'));
+});
 
 /* ---------- 命中 / 悬停 ---------- */
 function hitAt(px, py) {
@@ -620,7 +766,7 @@ side.addEventListener('click', function (e) {
 });
 function focusOn(i, zoom) {
   var p = PTS[i];
-  view.cx = p[1]; view.cy = p[2];
+  view.cx = p[1]; view.cy = projY(p[2]);
   view.s = Math.max(view.s, fitS * (zoom || 9));
   draw();
 }
@@ -748,7 +894,9 @@ function resize() {
   draw();
 }
 function init(data) {
-  PTS = data.pts || []; N = PTS.length;
+  PTSW = data.pts || []; N = PTSW.length;
+  PTSG = PTSW.map(function (p) { var g = wgs2gcj(p[1], p[2]); var q = p.slice(); q[1] = g[0]; q[2] = g[1]; return q; });
+  PTS = PTSW;
   STAT = data.stat || {}; CATS = data.cats || []; ENTRY = {};
   (data.entries || []).forEach(function (n) { ENTRY[n] = 1; });
   catsOn = CATS.map(function () { return true; });
