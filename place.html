@@ -38,7 +38,7 @@ color:var(--title);letter-spacing:.02em}
 (function(){
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){
 return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function yr(y){return y<0?'前'+(-y):String(y);}
+function yr(y){return y==null?'?':(y<0?'前'+(-y):String(y));}
 var idx=[],byName={};
 function fromShards(shards){
 shards.forEach(function(sh){
