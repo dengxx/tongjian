@@ -1,49 +1,197 @@
 <!doctype html>
-<html lang="zh-CN" data-yd="19122e14ce34">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>历史地图 · 舆地通鉴</title>
-<meta name="description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；古籍提及、相关人物、地名猜猜。">
+<meta name="description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；可叠现代地图，古籍提及、相关人物、地名猜猜。">
 <link rel="canonical" href="https://dengxx.github.io/tongjian/atlas.html">
 <meta property="og:site_name" content="舆地通鉴">
 <meta property="og:locale" content="zh-CN">
 <meta property="og:title" content="历史地图">
-<meta property="og:description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；古籍提及、相关人物、地名猜猜。">
-<link rel="stylesheet" href="/tongjian/base.css">
+<meta property="og:description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；可叠现代地图，古籍提及、相关人物、地名猜猜。">
 <style>
-/* ---- atlas 2.0 控制条 ---- */
-.atlas-bar{padding:14px 16px 12px;margin-bottom:14px}
+/* base.css —— 舆地通鉴 新页面共享样式（书库/地名/人物/地图/搜索）。
+   色板与文章详情页一致：纸色系 + 朱红强调。由 publish_site.build() 拷贝到站点根。 */
+:root{--ink:#3F3F3F;--title:#1e1e1e;--dim:#8a8578;--faint:#5a5648;
+--zhu:#b22222;--qing:#2e5984;--paper:#faf8f2;--page:#efece4;--hair:#d8d2c2;
+--card:#fffdf8}
+html,body{margin:0;padding:0;background:var(--page)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC',
+'Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei',Arial,sans-serif;
+color:var(--ink);font-size:16px;line-height:1.9;letter-spacing:.25px;
+-webkit-text-size-adjust:100%}
+.site-main{max-width:920px;margin:0 auto;padding:26px 16px 20px;box-sizing:border-box;
+min-height:60vh}
+a{color:var(--qing)}
+/* ---- 通用卡片 ---- */
+.card{background:var(--card);border:1px solid var(--hair);border-radius:4px;
+padding:18px 20px;margin:0 0 16px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--title);letter-spacing:.05em}
+.card h3{margin:16px 0 8px;font-size:15px;color:var(--faint)}
+/* ---- 页头 ---- */
+.page-head{max-width:920px;margin:0 auto 20px;padding:0 16px;text-align:center}
+.page-head .pk{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:var(--dim)}
+.page-head h1{margin:10px 0 0;font-size:24px;color:var(--title);letter-spacing:.1em;font-weight:700}
+.page-head .pd{margin-top:8px;font-size:13px;color:var(--dim)}
+/* ---- 搜索框 ---- */
+.searchbar{margin:0 auto 20px;max-width:640px}
+.searchbar input{width:100%;box-sizing:border-box;padding:10px 16px;font-size:15px;
+color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:4px;
+outline:none;letter-spacing:.05em}
+.searchbar input:focus{border-color:var(--zhu)}
+/* ---- 列表 / 表格 ---- */
+.rowlist{display:flex;flex-direction:column;gap:10px}
+.rowitem{background:var(--card);border:1px solid var(--hair);border-radius:4px;
+padding:12px 16px;display:flex;align-items:baseline;gap:12px;text-decoration:none;
+color:var(--ink);transition:border-color .15s}
+.rowitem:hover{border-color:var(--zhu)}
+.rowitem .rt{font-size:16px;color:var(--title);font-weight:600;white-space:nowrap}
+.rowitem .rd{font-size:13px;color:var(--dim);flex:1;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.rowitem .rm{font-size:12px;color:var(--dim);white-space:nowrap}
+/* ---- 词条页（place/person）---- */
+.entry-head{text-align:center;padding:8px 0 6px}
+.entry-head h1{margin:6px 0 0;font-size:26px;color:var(--title);letter-spacing:.08em}
+.entry-head .em{margin-top:8px;font-size:13px;color:var(--dim);letter-spacing:.12em}
+.entry-head .em .et{color:var(--qing)}
+.dyn-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.dyn-chips span{font-size:12px;color:var(--zhu);border:1px solid rgba(178,34,34,.35);
+border-radius:999px;padding:1px 10px;letter-spacing:.1em}
+/* 时间线 */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 22px;border-left:1px solid var(--hair);
+margin-left:6px}
+.tl li:last-child{padding-bottom:2px}
+.tl li::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;
+border-radius:50%;background:var(--zhu)}
+.tl .ty{font-size:12px;color:var(--zhu);letter-spacing:.08em}
+.tl .tt{font-size:14px;color:var(--ink)}
+.tl .tp{font-size:12px;color:var(--dim)}
+/* 引文块 */
+.quote{background:var(--paper);border-left:3px solid var(--hair);border-radius:0 3px 3px 0;
+padding:10px 14px;margin:10px 0}
+.quote .qt{font-size:14px;color:var(--faint);line-height:1.95}
+.quote .qs{font-size:12px;color:var(--dim);margin-top:6px;letter-spacing:.1em}
+.quote .qs a{color:var(--qing);text-decoration:none}
+/* 确定性徽标 */
+.cert{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;
+letter-spacing:.1em;vertical-align:1px}
+.cert-direct{color:#2e7d43;border:1px solid rgba(46,125,67,.4)}
+.cert-derived{color:var(--qing);border:1px solid rgba(46,89,132,.4)}
+.cert-inferred{color:#a4762a;border:1px solid rgba(164,118,42,.45)}
+.cert-disputed{color:var(--zhu);border:1px solid rgba(178,34,34,.45)}
+/* ---- 分页 / 空态 ---- */
+.empty{text-align:center;color:var(--dim);padding:40px 0;font-size:14px;letter-spacing:.2em}
+.pager{display:none;justify-content:center;align-items:center;gap:14px;margin:22px 0}
+.pager.on{display:flex}
+.pager button{font-size:13px;color:var(--dim);background:var(--card);
+border:1px solid var(--hair);border-radius:3px;padding:5px 14px;cursor:pointer;
+letter-spacing:.1em}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager button:not(:disabled):hover{color:var(--zhu);border-color:var(--zhu)}
+.pager .pg{font-size:12px;color:var(--dim);letter-spacing:.15em}
+/* ---- 浮层（书卡/悬停卡）---- */
+.overlay{position:fixed;inset:0;background:rgba(30,28,22,.45);display:none;
+align-items:center;justify-content:center;z-index:90;padding:20px}
+.overlay.on{display:flex}
+.sheet{background:var(--paper);border:1px solid var(--hair);border-radius:6px;
+max-width:420px;width:100%;padding:24px 26px;box-shadow:0 10px 40px rgba(0,0,0,.25);
+position:relative}
+.sheet h3{margin:0 0 8px;font-size:20px;color:var(--title);letter-spacing:.1em}
+.sheet .sm{font-size:13px;color:var(--dim);margin-bottom:14px}
+.sheet .sb{display:inline-block;font-size:13px;color:var(--zhu);text-decoration:none;
+border:1px solid rgba(178,34,34,.45);border-radius:3px;padding:4px 14px;
+letter-spacing:.15em}
+.sheet .sb:hover{background:rgba(178,34,34,.06)}
+.sheet .sc{position:absolute;top:8px;right:12px;border:none;background:none;
+font-size:18px;color:var(--dim);cursor:pointer;padding:4px}
+.sheet .sc:hover{color:var(--zhu)}
+@media (max-width:560px){
+.site-main{padding:18px 12px 14px}
+.page-head h1{font-size:20px}
+.card{padding:14px}
+}
+
+/* ---------- 全站导航 + 页脚（与 tools/site_kit.py 中 NAV_CSS / FOOT_CSS 同步） ---------- */
+
+.site-nav{background:var(--paper);border-bottom:1px solid var(--hair)}
+.nav-inner{max-width:920px;margin:0 auto;padding:0 16px;display:flex;
+align-items:center;gap:18px;height:46px}
+.nav-brand{font-weight:700;color:var(--title);text-decoration:none;
+letter-spacing:.2em;font-size:15px;white-space:nowrap}
+.nav-brand em{font-style:normal;color:var(--zhu)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;
+letter-spacing:.15em;padding:4px 10px;border-radius:3px;white-space:nowrap;
+transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--zhu)}
+.nav-links a.on{color:var(--zhu);background:rgba(178,34,34,.07)}
+@media (max-width:560px){.nav-inner{gap:6px;padding:0 8px}
+.nav-brand{font-size:13px;letter-spacing:.1em}
+.nav-links a{padding:4px 5px;font-size:12px;letter-spacing:.02em}}
+
+.site-foot{max-width:920px;margin:34px auto 0;padding:22px 16px 30px;
+border-top:1px solid var(--hair);text-align:center;font-size:12px;
+color:var(--dim);letter-spacing:.2em}
+.site-foot .sf-links{margin-top:8px}
+.site-foot .sf-links a{color:var(--dim);text-decoration:none}
+.site-foot .sf-links a:hover{color:var(--zhu)}
+.site-foot .sf-links span{margin:0 6px;color:var(--hair)}
+.site-foot .sf-legal{margin-top:10px;font-size:11px;color:var(--faint);
+letter-spacing:.08em}
+
+</style>
+<style>
+/* ---- atlas 3.0：一层主控（搜索 / 底图 / 年轮）+ 折叠更多 ---- */
+.atlas-bar{padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
 .ab-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ab-dyn{gap:5px;margin-bottom:10px}
+.ab-find{display:flex;align-items:center;gap:6px;flex:1;min-width:180px}
+#q{flex:1;min-width:0;padding:6px 10px;font-size:14px;color:var(--ink);background:var(--paper);
+border:1px solid var(--hair);border-radius:4px;outline:none;letter-spacing:.03em;font-family:inherit}
+#q:focus{border-color:var(--zhu)}
+.ab-btn{font-size:13px;line-height:1.5;color:var(--faint);background:var(--card);
+border:1px solid var(--hair);border-radius:4px;padding:5px 10px;cursor:pointer;
+font-family:inherit;letter-spacing:.04em;white-space:nowrap}
+.ab-btn:hover{color:var(--zhu);border-color:var(--zhu)}
+.ab-btn.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
+.ab-seg{display:inline-flex;border:1px solid var(--hair);border-radius:4px;overflow:hidden;
+background:var(--paper);flex:none}
+.ab-seg button{border:0;background:transparent;padding:5px 11px;font:inherit;font-size:13px;
+line-height:1.5;color:var(--faint);cursor:pointer;letter-spacing:.04em;white-space:nowrap;font-family:inherit}
+.ab-seg button + button{border-left:1px solid var(--hair)}
+.ab-seg button.on{background:var(--zhu);color:#fff}
+.ab-seg button:hover:not(.on){color:var(--zhu)}
+.ab-play{width:34px;height:34px;padding:0;font-size:14px;flex:none;display:inline-flex;
+align-items:center;justify-content:center}
+#yr{flex:1;min-width:110px;accent-color:var(--zhu);height:26px;cursor:pointer;margin:0}
+.ab-yr{font-size:15px;color:var(--title);letter-spacing:.05em;white-space:nowrap;font-weight:600;
+min-width:150px;text-align:right;font-variant-numeric:tabular-nums}
+/* ---- 更多玩法（折叠） ---- */
+.at-more{background:var(--card);border:1px solid var(--hair);border-radius:4px;margin:0 0 10px}
+.at-more summary{padding:7px 14px;cursor:pointer;font-size:13px;color:var(--faint);
+letter-spacing:.06em;list-style:none;user-select:none}
+.at-more summary::-webkit-details-marker{display:none}
+.at-more summary::before{content:'▸ ';color:var(--zhu);letter-spacing:0}
+.at-more[open] summary::before{content:'▾ '}
+.at-more summary:hover{color:var(--zhu)}
+.at-more-in{padding:10px 14px 12px;display:flex;flex-direction:column;gap:9px;border-top:1px dashed var(--hair)}
+.am-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.am-lab{font-size:12px;color:var(--dim);letter-spacing:.12em;width:34px;flex:none}
+.am-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.am-window{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1}
+.am-window input[type=range]{width:120px;accent-color:var(--zhu);height:22px;margin:0}
+.am-dash{color:var(--dim)}
+.sl-lab{font-size:12px;color:var(--dim);letter-spacing:.12em;white-space:nowrap}
+.sl-val{font-size:12px;color:var(--faint);min-width:42px;text-align:right;
+font-variant-numeric:tabular-nums;white-space:nowrap}
 .dyn-chip{font-size:12px;letter-spacing:.06em;color:var(--dim);cursor:pointer;
 background:none;border:1px solid var(--hair);border-radius:999px;padding:1px 10px;
 transition:all .12s;white-space:nowrap;font-family:inherit}
 .dyn-chip:hover{color:var(--zhu);border-color:var(--zhu)}
 .dyn-chip.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
 .dyn-chip.off{opacity:.35;cursor:not-allowed}
-.ab-time{gap:12px;margin-bottom:10px;align-items:center}
-.ab-sliders{flex:1;min-width:210px;display:flex;flex-direction:column;gap:1px}
-.ab-srow{display:flex;align-items:center;gap:8px}
-.sl-lab{font-size:12px;color:var(--dim);letter-spacing:.2em;white-space:nowrap}
-.ab-srow input[type=range]{flex:1;accent-color:var(--zhu);min-width:100px;height:18px;margin:0}
-.sl-val{font-size:12px;color:var(--faint);min-width:62px;text-align:right;
-font-variant-numeric:tabular-nums;white-space:nowrap}
-.ab-yr{font-size:15px;color:var(--title);letter-spacing:.06em;white-space:nowrap;
-font-weight:600;min-width:120px;text-align:right;font-variant-numeric:tabular-nums}
-.ab-btn{font-size:13px;line-height:1.5;color:var(--faint);background:var(--card);
-border:1px solid var(--hair);border-radius:3px;padding:4px 10px;cursor:pointer;
-font-family:inherit;letter-spacing:.04em;white-space:nowrap}
-.ab-btn:hover{color:var(--zhu);border-color:var(--zhu)}
-.ab-btn.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
-.ab-tools{margin-bottom:9px}
-.ab-bm{gap:6px;margin-bottom:9px}
-.bm-chip{padding:2px 10px;font-size:12px}
-.bm-hint{font-size:11.5px;color:var(--dim);margin-left:2px;letter-spacing:.03em}
-#q{width:170px;padding:5px 10px;font-size:13px;color:var(--ink);background:var(--card);
-border:1px solid var(--hair);border-radius:3px;outline:none;letter-spacing:.03em;font-family:inherit}
-#q:focus{border-color:var(--zhu)}
-.ab-cats{gap:6px}
 .cat-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--faint);
 background:var(--card);border:1px solid var(--hair);border-radius:999px;
 padding:1px 9px 1px 6px;cursor:pointer;user-select:none;transition:opacity .12s;font-family:inherit}
@@ -52,13 +200,15 @@ padding:1px 9px 1px 6px;cursor:pointer;user-select:none;transition:opacity .12s;
 .cat-chip.off{opacity:.35;text-decoration:line-through}
 /* ---- 地图 ---- */
 .atlas-wrap{position:relative;border:1px solid var(--hair);border-radius:4px;
-overflow:hidden;background:#f6f1e4;height:62vh;min-height:440px;max-height:680px;
+overflow:hidden;background:#f6f1e4;height:64vh;min-height:460px;max-height:680px;
 margin:0 0 10px;touch-action:none}
 #map{display:block;width:100%;height:100%;cursor:grab}
 #map.dragging{cursor:grabbing}
 #map.pt{cursor:pointer}
 #gl{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none}
 .atlas-ring{position:absolute;display:none;pointer-events:none;z-index:2;border:1.6px solid #b22222;border-radius:50%;transform:translate(-50%,-50%)}
+.atlas-zoom{position:absolute;right:10px;top:10px;z-index:5;display:flex;flex-direction:column;gap:5px}
+.atlas-zoom .ab-btn{width:34px;height:34px;padding:0;text-align:center;font-size:15px;line-height:1;background:rgba(255,253,248,.94)}
 .atlas-tip{position:absolute;display:none;pointer-events:none;z-index:5;
 background:rgba(30,28,22,.92);color:#f4efe2;font-size:12px;line-height:1.6;
 padding:6px 10px;border-radius:4px;max-width:260px;white-space:nowrap}
@@ -76,7 +226,7 @@ opacity:0;transition:opacity .25s;background:rgba(30,28,22,.88);color:#f4efe2;
 font-size:13px;letter-spacing:.06em;padding:6px 16px;border-radius:999px;
 pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 .atlas-toast.on{opacity:1}
-.atlas-foot{font-size:12px;color:var(--dim);letter-spacing:.04em;margin:0 2px 14px}
+.atlas-foot{font-size:12px;color:var(--dim);letter-spacing:.04em;margin:0 2px 12px}
 /* ---- 侧栏卡 ---- */
 .atlas-side{position:absolute;top:12px;right:12px;width:292px;z-index:6;display:none;
 background:var(--card);border:1px solid var(--hair);border-radius:4px;
@@ -139,55 +289,68 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
 .atlas-note p{margin:0 0 6px}
 .atlas-note b{color:var(--faint)}
 @media (max-width:560px){
-  .atlas-wrap{height:54vh;min-height:360px}
+  .atlas-wrap{height:58vh;min-height:380px}
   .atlas-side{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:64%}
-  .ab-yr{min-width:0;text-align:left;font-size:14px}
-  .ab-sliders{flex-basis:100%;order:3}
-  #q{width:126px}
-  .bm-hint{display:none}
-  .bm-chip{padding:2px 8px;font-size:11.5px}
+  .ab-find{flex-basis:100%}
+  .ab-seg{flex:1}
+  .ab-seg button{flex:1;padding:6px 4px}
+  .ab-yr{min-width:0;text-align:right;font-size:13px;margin-left:auto;flex:none}
+  .atlas-zoom{right:8px;top:8px}
+  .atlas-zoom .ab-btn{width:32px;height:32px}
+  .am-window input[type=range]{width:96px}
+  .am-lab{width:30px}
+  .at-more summary{padding:8px 12px}
 }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "url": "https://dengxx.github.io/tongjian/atlas.html", "description": "两万余个历代政区与聚落的历史地图：双滑杆时间窗、年轮播放、朝代断代、古籍提及与相关人物。", "inLanguage": "zh-CN"}</script>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="e0fa1150-956b-4498-8068-fd3ede328bac"></script>
+<link rel="preload" as="script" href="/tongjian/assets/unlock.js">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "url": "https://dengxx.github.io/tongjian/atlas.html", "description": "两万余个历代政区与聚落的历史地图：拨动年份看地名在时光里亮起隐去，可叠高德现代地图；古籍提及、相关人物、猜地名。", "inLanguage": "zh-CN"}</script>
+<script>(function(){addEventListener("load",function(){setTimeout(function(){var s=document.createElement("script");s.src="https://cloud.umami.is/script.js";s.setAttribute("data-website-id","e0fa1150-956b-4498-8068-fd3ede328bac");s.async=true;document.head.appendChild(s)},600)},{once:true})})();</script>
 </head>
 <body>
 <nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html" class="on">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
 <main class="site-main">
-
 <div class="page-head">
   <div class="pk">舆地通鉴 · 历史地图</div>
   <h1>历史地图</h1>
   <div class="pd">两万余个历代政区与聚落 · 拨动年轮，看地名在时光里亮起、隐去</div>
 </div>
 <section class="card atlas-bar" aria-label="地图控制">
-  <div class="ab-row ab-dyn" id="dynbar" aria-label="朝代"></div>
-  <div class="ab-row ab-time">
-    <button id="btnPlay" class="ab-btn" title="自动播放年轮">▶ 播放</button>
-    <div class="ab-sliders">
-      <div class="ab-srow"><span class="sl-lab">起</span><input id="sa" type="range" aria-label="起始年"><span id="saLab" class="sl-val"></span></div>
-      <div class="ab-srow"><span class="sl-lab">止</span><input id="sb" type="range" aria-label="终止年"><span id="sbLab" class="sl-val"></span></div>
+  <div class="ab-row ab-search">
+    <div class="ab-find">
+      <input id="q" type="search" placeholder="搜地名，如 长安…" aria-label="搜索地名">
+      <button id="qb" class="ab-btn">定位</button>
     </div>
+    <div class="ab-seg" id="bmbar" role="group" aria-label="底图">
+      <button class="bm-chip on" data-bm="paper">纸本</button>
+      <button class="bm-chip" data-bm="amap">现代地图</button>
+      <button class="bm-chip" data-bm="sat">卫星</button>
+    </div>
+  </div>
+  <div class="ab-row ab-time">
+    <button id="btnPlay" class="ab-btn ab-play" title="播放年轮" aria-label="播放年轮">▶</button>
+    <input id="yr" type="range" aria-label="年份" min="-770" max="1949" value="1820">
     <div class="ab-yr" id="ylab">—</div>
   </div>
-  <div class="ab-row ab-tools">
-    <input id="q" type="search" placeholder="搜地名，如 长安…" aria-label="搜索地名">
-    <button id="qb" class="ab-btn">定位</button>
-    <button id="rnd" class="ab-btn" title="随机跳到一个年份">🎲 随机穿越</button>
-    <button id="quizBtn" class="ab-btn">🏮 猜地名</button>
-    <button id="zout" class="ab-btn" title="缩小">－</button>
-    <button id="zin" class="ab-btn" title="放大">＋</button>
-    <button id="rz" class="ab-btn" title="复位视图">复位</button>
-  </div>
-  <div class="ab-row ab-bm" id="bmbar" aria-label="底图选择">
-    <span class="sl-lab">底图</span>
-    <button class="ab-btn bm-chip on" data-bm="paper">纸本经纬</button>
-    <button class="ab-btn bm-chip" data-bm="amap">高德 · 现代行政</button>
-    <button class="ab-btn bm-chip" data-bm="sat">高德 · 影像</button>
-    <span class="bm-hint" id="bmHint" style="display:none">底图 © 高德地图 AutoNavi · 历史点位已作 WGS84→GCJ-02 纠偏</span>
-  </div>
-  <div class="ab-row ab-cats" id="catbar"></div>
 </section>
+<details class="at-more" id="more">
+  <summary>更多玩法与筛选 · 朝代 / 时间窗 / 类别 / 猜地名</summary>
+  <div class="at-more-in">
+    <div class="am-row"><span class="am-lab">朝代</span><div class="am-chips" id="dynbar" aria-label="朝代"></div></div>
+    <div class="am-row"><span class="am-lab">时段</span>
+      <div class="am-window">
+        <span class="sl-lab">起</span><input id="sa" type="range" aria-label="起始年"><span id="saLab" class="sl-val"></span>
+        <span class="am-dash">—</span>
+        <span class="sl-lab">止</span><input id="sb" type="range" aria-label="终止年"><span id="sbLab" class="sl-val"></span>
+        <button id="allTime" class="ab-btn" title="起止拉到全时段">全时段</button>
+      </div>
+    </div>
+    <div class="am-row"><span class="am-lab">类别</span><div class="am-chips" id="catbar"></div></div>
+    <div class="am-row"><span class="am-lab">玩法</span>
+      <button id="rnd" class="ab-btn" title="随机跳到一个年份">🎲 随机穿越</button>
+      <button id="quizBtn" class="ab-btn">🏮 猜地名</button>
+    </div>
+  </div>
+</details>
 <div class="atlas-wrap" id="wrap">
   <canvas id="map" role="img" aria-label="历史地名点位地图"></canvas>
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -196,17 +359,21 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
   <div class="atlas-side" id="side"></div>
   <div class="quiz-panel" id="quiz"></div>
   <div class="atlas-toast" id="toast"></div>
+  <div class="atlas-zoom" role="group" aria-label="缩放">
+    <button id="zin" class="ab-btn" title="放大" aria-label="放大">＋</button>
+    <button id="zout" class="ab-btn" title="缩小" aria-label="缩小">－</button>
+    <button id="rz" class="ab-btn" title="复位视图" aria-label="复位视图">⟲</button>
+  </div>
   <div class="atlas-badge" id="cnt">数据加载中…</div>
   <div class="atlas-attrib" id="attrib">底图 © 高德地图 AutoNavi</div>
 </div>
-<div class="atlas-foot"><span id="footstat">数据加载中…</span> · 点任意点位看它的生平，用「🏮 猜地名」玩一局</div>
+<div class="atlas-foot"><span id="footstat">数据加载中…</span><span> · 点任意点位看它的生平，用「🏮 猜地名」玩一局</span></div>
 <section class="card atlas-note">
   <h2>读图说明</h2>
-  <p>底图默认为等距圆柱投影自绘的经纬网格（纸色底，不画现代境界与海岸线）。在「底图」里点<b>高德 · 现代行政</b>，可叠上高德现代行政地图——历史点位经 WGS84→GCJ-02 纠偏后落在今日的省、市、县位置上，一眼看出古地名今天在哪里；<b>高德 · 影像</b>为卫星影像底图（底图 © 高德地图 AutoNavi）。点位取自历代政区与聚落考订数据（TGAZ / CHGIS 系），按资料等级分七级着色：一级（深朱、大）为一级政区 / 都城，七级（浅褐、小）为村镇汛站；颜色区分政权、府、州郡、县、聚落等十个类别。</p>
-  <p><b>玩法</b>：「起 / 止」两柄滑杆框出时间窗，凡存续年代与时间窗有交集的地名都会亮起；点「播放」可让年轮从上古自动走到民国，看地名一个个亮起又隐去。点任意一点可查阅存续年代、今属、古籍提及次数与相关人物；同一个名字的不同时期合并为「同名沿革」。点「猜地名」，据线索猜出它。</p>
-  <p><b>数据</b>：提及为馆藏古籍中该地名出现的次数，人物为 CBDB 关联的历代人物。年号同名（如「元和」「太平」）单独计数，不作为地名证据。古地名多有同名异地，本图按「名 + 坐标 + 年代」逐条落点，不做合并推断。</p>
+  <p><b>年轮</b>：拖年份看那一年存续的地名，按 ▶ 自动从上古走到民国。「更多玩法与筛选」里可按朝代整段、用双滑块框出时间窗、开关十个类别，还有「随机穿越」「猜地名」。</p>
+  <p><b>底图</b>：默认是纸本经纬网（自绘，不画现代境界）。点<b>现代地图</b>／<b>卫星</b>叠上高德底图（底图 © 高德地图 AutoNavi）：历史点位经 WGS84→GCJ-02 纠偏，落在今日省、市、县的位置上，一眼看出古地名今天在哪里。</p>
+  <p><b>点位</b>：取自历代政区与聚落考订数据（TGAZ / CHGIS 系），十类着色、八级资料等级（大而深＝等级高，小且浅＝村镇汛站）。点一个圆点可看存续年代、古籍提及次数、相关人物、同名沿革与词条全文。提及为馆藏古籍中该地名出现的次数，人物为 CBDB 关联的历代人物；年号同名（如「元和」「太平」）单独计数，不作为地名证据。古地名多有同名异地，本图按「名 + 坐标 + 年代」逐条落点，不做合并推断。</p>
 </section>
-
 </main>
 
 <div class="site-foot">
@@ -220,7 +387,6 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
   © 2026 舆地通鉴</div>
 </div>
 
-
 <script src="/tongjian/assets/unlock.js"></script>
 <script>
 (function () {
@@ -232,7 +398,7 @@ var wrap = $('wrap'), cv = $('map'), ctx = cv.getContext('2d');
 var glCv = $('gl'), ringEl = $('ring');
 var gl = null, glProg = null, glLoc = null, glVbo = null, glIbo = null, glVis = null, glReady = false, glMaxPt = 64, glU32 = false;
 var tip = $('tip'), side = $('side'), cnt = $('cnt'), toastEl = $('toast'), quizEl = $('quiz');
-var sa = $('sa'), sb = $('sb'), saLab = $('saLab'), sbLab = $('sbLab'), ylab = $('ylab');
+var sa = $('sa'), sb = $('sb'), saLab = $('saLab'), sbLab = $('sbLab'), ylab = $('ylab'), yr = $('yr');
 
 var PTS = [], PTSW = [], PTSG = [], STAT = {}, ENTRY = {}, CATS = [], catsOn = [], nameIdx = new Map();
 var BASEMAP = 'paper';   /* 'paper'=纸本经纬 | 'amap'=高德现代行政 | 'sat'=高德影像 */
@@ -290,19 +456,20 @@ function gcj2wgs(lon, lat) {
   return [lon * 2 - g[0], lat * 2 - g[1]];
 }
 
-/* ---------- 控制条 ---------- */
+/* ---------- 控件：朝代 / 类别 / 年份 ---------- */
+var dynChips = null, lastDynIdx = -2, lastYLab = '', lastYrVal = null, lastCntText = '';
 function buildDyn() {
-  var bar = $('dynbar'), h = '<button class="dyn-chip" data-all="1">全时段</button>';
+  var bar = $('dynbar'), h = '';
   for (var i = 0; i < DYN.length; i++) {
     var on = DYN[i][2] >= YMIN && DYN[i][1] <= YMAX;
     h += '<button class="dyn-chip' + (on ? '' : ' off') + '" data-i="' + i + '"' + (on ? '' : ' disabled') + '>' + esc(DYN[i][0]) + '</button>';
   }
   bar.innerHTML = h;
+  dynChips = null; lastDynIdx = -2;
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     stopPlay();
-    if (b.getAttribute('data-all')) { applyWindow(YMIN, YMAX); }
-    else { var d = DYN[+b.getAttribute('data-i')]; applyWindow(d[1], d[2]); }
+    var d = DYN[+b.getAttribute('data-i')]; applyWindow(d[1], d[2]);
   });
 }
 function buildCats() {
@@ -318,22 +485,20 @@ function buildCats() {
     recalc(); draw(); kick();
   });
 }
-var dynChips = null, lastDynIdx = -2;
 function syncControls() {
-  sa.min = sb.min = YMIN; sa.max = sb.max = YMAX;
-  sa.value = A; sb.value = B; saLab.textContent = shortY(A); sbLab.textContent = shortY(B);
-  ylab.textContent = A === B ? fmtY(A) + (dynName(A) ? ' · ' + dynName(A) : '') : fmtY(A) + ' — ' + fmtY(B);
-  /* 播放时每帧都调 syncControls：朝代按钮只有切换朝代时才写 class，其余帧不碰 DOM */
-  var idx = (A <= YMIN && B >= YMAX) ? -1 : -2;
-  if (idx === -2) { for (var k = 0; k < DYN.length; k++) { if (A === DYN[k][1] && B === DYN[k][2]) { idx = k; break; } } }
+  var yv = A === B ? A : B;
+  if (lastYrVal !== yv) { lastYrVal = yv; yr.value = yv; }
+  if (+sa.value !== A) { sa.value = A; saLab.textContent = shortY(A); }
+  if (+sb.value !== B) { sb.value = B; sbLab.textContent = shortY(B); }
+  var yl = A === B ? fmtY(A) + (dynName(A) ? ' · ' + dynName(A) : '') : fmtY(A) + ' — ' + fmtY(B);
+  if (yl !== lastYLab) { lastYLab = yl; ylab.textContent = yl; }
+  /* 播放时每帧都调 syncControls：只有年份 / 朝代变化时才碰 DOM */
+  var idx = -2;
+  for (var k = 0; k < DYN.length; k++) { if (A === DYN[k][1] && B === DYN[k][2]) { idx = k; break; } }
   if (idx === lastDynIdx) return;
   lastDynIdx = idx;
   if (!dynChips) dynChips = $('dynbar').querySelectorAll('.dyn-chip');
-  for (var i = 0; i < dynChips.length; i++) {
-    var b = dynChips[i]; b.classList.remove('on');
-    if (b.getAttribute('data-all')) { if (idx === -1) b.classList.add('on'); }
-    else { if (+b.getAttribute('data-i') === idx) b.classList.add('on'); }
-  }
+  for (var i = 0; i < dynChips.length; i++) dynChips[i].classList.toggle('on', +dynChips[i].getAttribute('data-i') === idx);
 }
 function afterWindow() { syncControls(); recalc(); draw(); kick(); }
 function applyWindow(a, b) {
@@ -353,13 +518,18 @@ function recalc() {
   var ct = '显示 ' + vis.length.toLocaleString('en-US') + ' / ' + N.toLocaleString('en-US') + ' 点';
   if (ct !== lastCntText) { lastCntText = ct; cnt.textContent = ct; }
 }
-var lastCntText = '';
+yr.addEventListener('input', function () { stopPlay(); applyWindow(+yr.value, +yr.value); });
 sa.addEventListener('input', function () { stopPlay(); A = +sa.value; if (A > B) B = A; afterWindow(); });
 sb.addEventListener('input', function () { stopPlay(); B = +sb.value; if (B < A) A = B; afterWindow(); });
+$('allTime').addEventListener('click', function () { stopPlay(); applyWindow(YMIN, YMAX); });
 
 /* ---------- 播放年轮 ---------- */
 function setPlayBtn() {
-  var b = $('btnPlay'); b.textContent = playing ? '⏸ 暂停' : '▶ 播放'; b.classList.toggle('on', playing);
+  var b = $('btnPlay');
+  b.textContent = playing ? '⏸' : '▶';
+  b.title = playing ? '暂停年轮' : '播放年轮';
+  b.setAttribute('aria-label', b.title);
+  b.classList.toggle('on', playing);
 }
 function startPlay() {
   if (playing) return;
@@ -373,9 +543,9 @@ function tick(ts) {
   rafId = 0;
   if (playing) {
     if (!playStart) { playStart = ts; }
-    var yr = playFrom + Math.floor((ts - playStart) / 1000 * 60);
-    if (yr >= YMAX) { yr = YMAX; playing = false; setPlayBtn(); }
-    A = B = yr; syncControls(); recalc();
+    var y = playFrom + Math.floor((ts - playStart) / 1000 * 60);
+    if (y >= YMAX) { y = YMAX; playing = false; setPlayBtn(); }
+    A = B = y; syncControls(); recalc();
   }
   draw();
   if (playing || sel >= 0) rafId = requestAnimationFrame(tick);
@@ -623,13 +793,12 @@ function setBasemap(bm) {
   view.s = clamp(fitS * ratio, fitS * 0.6, fitS * (nowMerc ? 300 : 80));
   var chips = document.querySelectorAll('#bmbar .bm-chip');
   for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('on', chips[i].getAttribute('data-bm') === BASEMAP);
-  var hint = $('bmHint'), at = $('attrib');
-  if (hint) hint.style.display = nowMerc ? '' : 'none';
+  var at = $('attrib');
   if (at) at.style.display = nowMerc ? 'block' : 'none';
   if (glReady) uploadGLPoints();
   lastBaseKey = '';
   draw();
-  if (nowMerc) toast(BASEMAP === 'sat' ? '已切换：高德影像底图' : '已切换：高德现代行政底图');
+  if (nowMerc) toast(BASEMAP === 'sat' ? '已切换：卫星底图' : '已切换：现代地图底图');
   else toast('已切回纸本经纬底图');
 }
 $('bmbar').addEventListener('click', function (e) {
@@ -869,7 +1038,7 @@ function bindQuiz() {
   if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submitQuiz(); } };
 }
 function pickQuiz() {
-  if (!vis.length) { toast('当前时间窗内没有可猜的地名'); return; }
+  if (!vis.length) { toast('当前年份没有可猜的地名'); return; }
   var pool = [];
   for (var k = 0; k < vis.length; k++) { var i = vis[k]; if (PTS[i][5] <= 2) pool.push(i); }
   if (pool.length < 3) pool = vis.slice();
@@ -887,6 +1056,33 @@ $('quizBtn').addEventListener('click', function () {
   pickQuiz();
 });
 
+/* ---------- 数据解码（v2 紧凑二进制：UTF-16 名字词典 + Int16 量化坐标/年代 + Uint8 属性） ---------- */
+function b64bytes(s) {
+  var bin = atob(s), n = bin.length, u = new Uint8Array(n), i;
+  for (i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function gunzip(u8) {
+  if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('DecompressionStream unsupported'));
+  var ds = new DecompressionStream('gzip');
+  return new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+}
+function unpack(buf) {
+  var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var n = dv.getUint32(0, true), nc = dv.getUint32(8, true);
+  var off = 16;
+  var names = new TextDecoder('utf-16le').decode(buf.subarray(off, off + nc * 2)).split('\u0000'); off += nc * 2;
+  var lon = new Int16Array(buf.buffer, buf.byteOffset + off, n); off += n * 2;
+  var lat = new Int16Array(buf.buffer, buf.byteOffset + off, n); off += n * 2;
+  var beg = new Int16Array(buf.buffer, buf.byteOffset + off, n); off += n * 2;
+  var end = new Int16Array(buf.buffer, buf.byteOffset + off, n); off += n * 2;
+  var nid = new Uint16Array(buf.buffer, buf.byteOffset + off, n); off += n * 2;
+  var rank = buf.subarray(off, off + n); off += n;
+  var cat = buf.subarray(off, off + n); off += n;
+  var typ = buf.subarray(off, off + n);
+  return { n: n, names: names, lon: lon, lat: lat, beg: beg, end: end, nid: nid, rank: rank, cat: cat, typ: typ };
+}
+
 /* ---------- 载入与初始化 ---------- */
 function resize() {
   W = wrap.clientWidth; H = wrap.clientHeight;
@@ -896,17 +1092,28 @@ function resize() {
   if (!N || !fitS) return;
   draw();
 }
-function init(data) {
-  PTSW = data.pts || []; N = PTSW.length;
-  PTSG = PTSW.map(function (p) { var g = wgs2gcj(p[1], p[2]); var q = p.slice(); q[1] = g[0]; q[2] = g[1]; return q; });
+function init(data, raw) {
+  var pk = unpack(raw);
+  N = pk.n;
+  var types = data.types || [];
+  PTSW = new Array(N);
+  for (var i = 0; i < N; i++) {
+    PTSW[i] = [pk.names[pk.nid[i]], pk.lon[i] / 200, pk.lat[i] / 200, pk.beg[i], pk.end[i], pk.rank[i], types[pk.typ[i]] || '', '', pk.cat[i]];
+  }
+  PTSG = new Array(N);
+  for (i = 0; i < N; i++) {
+    var p = PTSW[i], g = wgs2gcj(p[1], p[2]);
+    PTSG[i] = [p[0], g[0], g[1], p[3], p[4], p[5], p[6], p[7], p[8]];
+  }
   PTS = PTSW;
   STAT = data.stat || {}; CATS = data.cats || []; ENTRY = {};
   (data.entries || []).forEach(function (n) { ENTRY[n] = 1; });
   catsOn = CATS.map(function () { return true; });
   YMIN = data.ymin; YMAX = data.ymax;
   A = B = clamp(1820, YMIN, YMAX);
+  yr.min = YMIN; yr.max = YMAX; sa.min = sb.min = YMIN; sa.max = sb.max = YMAX;
   nameIdx = new Map();
-  for (var i = 0; i < N; i++) {
+  for (i = 0; i < N; i++) {
     var nm = PTS[i][0];
     if (!nameIdx.has(nm)) nameIdx.set(nm, []);
     nameIdx.get(nm).push(i);
@@ -926,22 +1133,32 @@ function init(data) {
     if (m) locate(decodeURIComponent(m[1]), true);
   } catch (e) {}
 }
-function fail() { cnt.textContent = '点位数据载入失败，请刷新重试'; cnt.classList.add('flash'); }
+function fail(e) {
+  var m = '点位数据载入失败，请刷新重试';
+  if (e && /DecompressionStream|unsupported|gzip/i.test(String(e.message || e))) m = '浏览器版本过旧，请升级浏览器后查看地图';
+  cnt.textContent = m; cnt.classList.add('flash');
+}
 function boot() {
-  if (window.__YD_UNLOCK__) {
-    if (window.__YD_UNLOCK__.prefetch) window.__YD_UNLOCK__.prefetch('/tongjian/data/atlas_points.json.enc');
-    window.__YD_UNLOCK__.loadJSON('/tongjian/data/atlas_points.json.enc').then(init).catch(fail);
+  var U = window.__YD_UNLOCK__, pr;
+  if (U) {
+    if (U.arm) { try { U.arm(); } catch (e) {} }
+    if (U.prefetch) U.prefetch('/tongjian/data/atlas_points.json.enc');
+    pr = U.loadJSON('/tongjian/data/atlas_points.json.enc');
   } else {
-    fetch('/tongjian/data/atlas_points.json').then(function (r) {
+    pr = fetch('/tongjian/data/atlas_points.json').then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    }).then(init).catch(fail);
+    });
   }
+  pr.then(function (data) {
+    if (!data || data.v !== 2) throw new Error('unsupported payload');
+    return gunzip(b64bytes(data.blob)).then(function (raw) { init(data, raw); });
+  }).catch(fail);
 }
 window.addEventListener('resize', function () { resize(); });
 boot();
 })();
 </script>
 
-<!--yd:19122e14ce34--></body>
+</body>
 </html>
