@@ -4,117 +4,187 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>历史地图 · 舆地通鉴</title>
-<meta name="description" content="舆地通鉴历史地图：自绘无瓦片历史点位图，拖拽平移、滚轮缩放、朝代断代过滤、地名搜索定位。">
+<meta name="description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；古籍提及、相关人物、地名猜猜。">
 <link rel="canonical" href="https://dengxx.github.io/tongjian/atlas.html">
 <meta property="og:site_name" content="舆地通鉴">
 <meta property="og:locale" content="zh-CN">
 <meta property="og:title" content="历史地图">
-<meta property="og:description" content="舆地通鉴历史地图：自绘无瓦片历史点位图，拖拽平移、滚轮缩放、朝代断代过滤、地名搜索定位。">
+<meta property="og:description" content="舆地通鉴历史地图：两万余个历代政区与聚落的点位，拨动年轮看它们在时光里亮起隐去；古籍提及、相关人物、地名猜猜。">
 <link rel="stylesheet" href="/tongjian/base.css">
-
 <style>
-/* ---- atlas 控制条 ---- */
-.atlas-bar{padding:14px 16px 12px}
-.ab-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ab-dyn{margin-bottom:10px}
-.dyn-chip{font-size:12px;letter-spacing:.08em;color:var(--dim);cursor:pointer;
-background:none;border:1px solid var(--hair);border-radius:999px;padding:2px 11px;
-transition:all .12s;white-space:nowrap}
+/* ---- atlas 2.0 控制条 ---- */
+.atlas-bar{padding:14px 16px 12px;margin-bottom:14px}
+.ab-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ab-dyn{gap:5px;margin-bottom:10px}
+.dyn-chip{font-size:12px;letter-spacing:.06em;color:var(--dim);cursor:pointer;
+background:none;border:1px solid var(--hair);border-radius:999px;padding:1px 10px;
+transition:all .12s;white-space:nowrap;font-family:inherit}
 .dyn-chip:hover{color:var(--zhu);border-color:var(--zhu)}
 .dyn-chip.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
-.ab-year{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
-.ab-year input[type=range]{flex:1;accent-color:var(--zhu);min-width:120px}
-#ylab{font-size:13px;color:var(--title);letter-spacing:.05em;white-space:nowrap;
-min-width:118px;text-align:right}
-.ab-badge{font-size:12px;color:var(--dim);letter-spacing:.05em;white-space:nowrap}
-.ab-badge.flash{color:var(--zhu)}
-.ab-btn{font-size:14px;line-height:1;color:var(--dim);background:var(--card);
-border:1px solid var(--hair);border-radius:3px;padding:5px 10px;cursor:pointer}
+.dyn-chip.off{opacity:.35;cursor:not-allowed}
+.ab-time{gap:12px;margin-bottom:10px;align-items:center}
+.ab-sliders{flex:1;min-width:210px;display:flex;flex-direction:column;gap:1px}
+.ab-srow{display:flex;align-items:center;gap:8px}
+.sl-lab{font-size:12px;color:var(--dim);letter-spacing:.2em;white-space:nowrap}
+.ab-srow input[type=range]{flex:1;accent-color:var(--zhu);min-width:100px;height:18px;margin:0}
+.sl-val{font-size:12px;color:var(--faint);min-width:62px;text-align:right;
+font-variant-numeric:tabular-nums;white-space:nowrap}
+.ab-yr{font-size:15px;color:var(--title);letter-spacing:.06em;white-space:nowrap;
+font-weight:600;min-width:120px;text-align:right;font-variant-numeric:tabular-nums}
+.ab-btn{font-size:13px;line-height:1.5;color:var(--faint);background:var(--card);
+border:1px solid var(--hair);border-radius:3px;padding:4px 10px;cursor:pointer;
+font-family:inherit;letter-spacing:.04em;white-space:nowrap}
 .ab-btn:hover{color:var(--zhu);border-color:var(--zhu)}
-#q{width:150px;padding:6px 10px;font-size:13px;color:var(--ink);background:var(--card);
-border:1px solid var(--hair);border-radius:3px;outline:none;letter-spacing:.03em}
+.ab-btn.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
+.ab-tools{margin-bottom:9px}
+#q{width:170px;padding:5px 10px;font-size:13px;color:var(--ink);background:var(--card);
+border:1px solid var(--hair);border-radius:3px;outline:none;letter-spacing:.03em;font-family:inherit}
 #q:focus{border-color:var(--zhu)}
-/* ---- 地图区 ---- */
+.ab-cats{gap:6px}
+.cat-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--faint);
+background:var(--card);border:1px solid var(--hair);border-radius:999px;
+padding:1px 9px 1px 6px;cursor:pointer;user-select:none;transition:opacity .12s;font-family:inherit}
+.cat-chip i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cat-chip em{font-style:normal;color:var(--dim);font-size:11px}
+.cat-chip.off{opacity:.35;text-decoration:line-through}
+/* ---- 地图 ---- */
 .atlas-wrap{position:relative;border:1px solid var(--hair);border-radius:4px;
-overflow:hidden;background:#f6f1e4;height:60vh;min-height:420px;max-height:640px;
-margin:0 0 14px;touch-action:none}
+overflow:hidden;background:#f6f1e4;height:62vh;min-height:440px;max-height:680px;
+margin:0 0 10px;touch-action:none}
 #map{display:block;width:100%;height:100%;cursor:grab}
 #map.dragging{cursor:grabbing}
 #map.pt{cursor:pointer}
 .atlas-tip{position:absolute;display:none;pointer-events:none;z-index:5;
 background:rgba(30,28,22,.92);color:#f4efe2;font-size:12px;line-height:1.6;
-padding:6px 10px;border-radius:4px;max-width:240px;white-space:nowrap}
+padding:6px 10px;border-radius:4px;max-width:260px;white-space:nowrap}
 .atlas-tip b{font-size:13px;color:#fff}
-.atlas-tip .tt-dim{color:#b9b2a0}
+.atlas-tip .tt-dim{color:#c4bca8}
+.atlas-badge{position:absolute;left:10px;bottom:10px;z-index:4;font-size:12px;
+color:var(--dim);background:rgba(250,248,242,.92);border:1px solid var(--hair);
+border-radius:999px;padding:1px 12px;letter-spacing:.04em;pointer-events:none}
+.atlas-badge.flash{color:var(--zhu)}
+.atlas-toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;
+opacity:0;transition:opacity .25s;background:rgba(30,28,22,.88);color:#f4efe2;
+font-size:13px;letter-spacing:.06em;padding:6px 16px;border-radius:999px;
+pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.atlas-toast.on{opacity:1}
+.atlas-foot{font-size:12px;color:var(--dim);letter-spacing:.04em;margin:0 2px 14px}
 /* ---- 侧栏卡 ---- */
-.atlas-side{position:absolute;top:12px;right:12px;width:280px;z-index:6;display:none;
+.atlas-side{position:absolute;top:12px;right:12px;width:292px;z-index:6;display:none;
 background:var(--card);border:1px solid var(--hair);border-radius:4px;
-box-shadow:0 6px 24px rgba(0,0,0,.16);padding:16px 18px}
+box-shadow:0 6px 24px rgba(0,0,0,.16);padding:14px 16px;max-height:calc(100% - 24px);
+overflow-y:auto;line-height:1.7}
 .atlas-side.on{display:block}
 .as-x{position:absolute;top:4px;right:8px;border:none;background:none;cursor:pointer;
-font-size:16px;color:var(--dim);padding:4px}
+font-size:15px;color:var(--dim);padding:4px;line-height:1}
 .as-x:hover{color:var(--zhu)}
 .as-name{font-size:19px;font-weight:700;color:var(--title);letter-spacing:.05em;
-margin:0 14px 8px 0;line-height:1.4}
+margin:0 16px 4px 0;line-height:1.45}
 .as-type{display:inline-block;font-size:11px;color:var(--qing);vertical-align:2px;
 border:1px solid rgba(46,89,132,.4);border-radius:3px;padding:0 6px;
-letter-spacing:.15em;margin-left:6px}
-.as-row{font-size:13px;color:var(--dim);margin:3px 0;letter-spacing:.03em}
-.as-row b{color:var(--ink);font-weight:600}
-.as-link{display:inline-block;margin-top:10px;font-size:13px;color:var(--zhu);
+letter-spacing:.12em;margin-left:5px;font-weight:400}
+.as-catch{font-size:12px;color:var(--dim);letter-spacing:.05em;margin-bottom:6px}
+.as-catch i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.as-row{font-size:13px;color:var(--dim);margin:2px 0;letter-spacing:.02em}
+.as-row b{color:var(--ink);font-weight:600;margin-right:8px;font-size:12px;
+letter-spacing:.15em}
+.as-stats{margin:9px 0 2px;font-size:13px;color:var(--faint)}
+.as-stats b{color:var(--zhu);font-size:15px;font-variant-numeric:tabular-nums}
+.as-stats.dim{color:var(--dim);font-size:12px}
+.as-era{font-size:11px;color:var(--dim);margin-top:1px}
+.as-h{margin:12px 0 5px;font-size:12px;color:var(--dim);letter-spacing:.12em}
+.as-h span{color:var(--faint);margin-left:4px;letter-spacing:.02em}
+.as-persons{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px}
+.as-persons li{display:flex;gap:4px;align-items:baseline}
+.as-persons a{color:var(--qing);text-decoration:none;border-bottom:1px dotted var(--hair)}
+.as-persons span{color:var(--dim);font-size:11px}
+.as-along{display:flex;flex-wrap:wrap;gap:5px}
+.as-along button{font-size:11.5px;color:var(--dim);background:var(--paper);
+border:1px solid var(--hair);border-radius:3px;padding:0 7px;cursor:pointer;
+font-family:inherit;line-height:1.9;font-variant-numeric:tabular-nums}
+.as-along button.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
+.as-link{display:inline-block;margin-top:12px;font-size:13px;color:var(--zhu);
 text-decoration:none;border:1px solid rgba(178,34,34,.45);border-radius:3px;
-padding:4px 14px;letter-spacing:.15em}
+padding:3px 14px;letter-spacing:.15em}
 .as-link:hover{background:rgba(178,34,34,.06)}
+/* ---- 猜地名 ---- */
+.quiz-panel{position:absolute;left:10px;top:10px;z-index:7;width:310px;
+max-width:calc(100% - 20px);background:var(--card);border:1px solid var(--hair);
+border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.16);padding:12px 14px;
+display:none;font-size:13px;line-height:1.7}
+.quiz-panel.on{display:block}
+.qz-head{display:flex;align-items:center;gap:8px}
+.qz-title{font-weight:700;color:var(--title);letter-spacing:.12em}
+.qz-score{font-size:11px;color:var(--dim);flex:1;text-align:right}
+.qz-x{border:none;background:none;cursor:pointer;font-size:14px;color:var(--dim);padding:0 3px;line-height:1}
+.qz-clues{margin:8px 0 10px;padding-left:20px;color:var(--faint);font-size:12.5px}
+.qz-clues li{margin:2px 0}
+.qz-form{display:flex;gap:6px}
+.qz-form input{flex:1;min-width:0;padding:4px 8px;font-size:13px;border:1px solid var(--hair);
+border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color:var(--ink)}
+.qz-form input:focus{border-color:var(--zhu)}
+.qz-actions{display:flex;gap:8px;margin-top:8px;align-items:center}
+.qz-ok{color:var(--zhu);font-weight:600;margin-bottom:4px;letter-spacing:.04em}
+.qz-msg{color:var(--zhu);font-size:12px;margin-top:6px}
+/* ---- 读图说明 ---- */
 .atlas-note{font-size:12.5px;color:var(--dim);line-height:2}
+.atlas-note p{margin:0 0 6px}
 .atlas-note b{color:var(--faint)}
 @media (max-width:560px){
-  .atlas-wrap{height:52vh;min-height:340px}
-  .atlas-side{left:8px;right:8px;top:auto;bottom:8px;width:auto}
-  #ylab{min-width:0}
-  #q{width:120px}
+  .atlas-wrap{height:54vh;min-height:360px}
+  .atlas-side{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:64%}
+  .ab-yr{min-width:0;text-align:left;font-size:14px}
+  .ab-sliders{flex-basis:100%;order:3}
+  #q{width:126px}
 }
 </style>
-
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "description": "舆地通鉴历史地图：等距圆柱投影自绘点位图，支持拖拽平移、缩放与朝代断代过滤，覆盖历代政区与聚落考订点位。", "inLanguage": "zh-CN", "url": "https://dengxx.github.io/tongjian/atlas.html", "isPartOf": {"@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 历史地图", "url": "https://dengxx.github.io/tongjian/atlas.html", "description": "两万余个历代政区与聚落的历史地图：双滑杆时间窗、年轮播放、朝代断代、古籍提及与相关人物。", "inLanguage": "zh-CN"}</script>
 </head>
 <body>
-<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html" class="on">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html" class="on">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
 <main class="site-main">
 
 <div class="page-head">
-  <div class="pk">舆地通鉴</div>
+  <div class="pk">舆地通鉴 · 历史地图</div>
   <h1>历史地图</h1>
-  <div class="pd">点位取自历代政区与聚落考订数据 · 拖拽平移 · 滚轮缩放 · 朝代断代过滤</div>
+  <div class="pd">两万余个历代政区与聚落 · 拨动年轮，看地名在时光里亮起、隐去</div>
 </div>
-<div class="atlas-bar card">
-  <div class="ab-row ab-dyn" id="dynbar"></div>
-  <div class="ab-row">
-    <div class="ab-year">
-      <input id="yr" type="range" min="-763" max="1949" step="1" value="1820"
-             aria-label="年份滑杆">
-      <span id="ylab">—</span>
+<section class="card atlas-bar" aria-label="地图控制">
+  <div class="ab-row ab-dyn" id="dynbar" aria-label="朝代"></div>
+  <div class="ab-row ab-time">
+    <button id="btnPlay" class="ab-btn" title="自动播放年轮">▶ 播放</button>
+    <div class="ab-sliders">
+      <div class="ab-srow"><span class="sl-lab">起</span><input id="sa" type="range" aria-label="起始年"><span id="saLab" class="sl-val"></span></div>
+      <div class="ab-srow"><span class="sl-lab">止</span><input id="sb" type="range" aria-label="终止年"><span id="sbLab" class="sl-val"></span></div>
     </div>
-    <input id="q" type="search" placeholder="搜索地名定位…" aria-label="搜索地名">
-    <button id="qb" class="ab-btn" title="定位">定</button>
-    <span class="ab-badge" id="cnt">载入中…</span>
-    <button id="zout" class="ab-btn" title="缩小">−</button>
-    <button id="zin" class="ab-btn" title="放大">＋</button>
-    <button id="rz" class="ab-btn" title="复位视角">复位</button>
+    <div class="ab-yr" id="ylab">—</div>
   </div>
-</div>
+  <div class="ab-row ab-tools">
+    <input id="q" type="search" placeholder="搜地名，如 长安…" aria-label="搜索地名">
+    <button id="qb" class="ab-btn">定位</button>
+    <button id="rnd" class="ab-btn" title="随机跳到一个年份">🎲 随机穿越</button>
+    <button id="quizBtn" class="ab-btn">🏮 猜地名</button>
+    <button id="zout" class="ab-btn" title="缩小">－</button>
+    <button id="zin" class="ab-btn" title="放大">＋</button>
+    <button id="rz" class="ab-btn" title="复位视图">复位</button>
+  </div>
+  <div class="ab-row ab-cats" id="catbar"></div>
+</section>
 <div class="atlas-wrap" id="wrap">
-  <canvas id="map">您的浏览器不支持 canvas，无法显示地图。</canvas>
+  <canvas id="map" role="img" aria-label="历史地名点位地图"></canvas>
   <div class="atlas-tip" id="tip"></div>
-  <aside class="atlas-side" id="side"></aside>
+  <div class="atlas-side" id="side"></div>
+  <div class="quiz-panel" id="quiz"></div>
+  <div class="atlas-toast" id="toast"></div>
+  <div class="atlas-badge" id="cnt">数据加载中…</div>
 </div>
-<div class="card atlas-note" id="note">
-  <b>读图说明</b>　底图为等距圆柱投影自绘经纬网格（每 10°，纸色底，不画现代境界与海岸线）。
-  点位按资料等级分七级着色：一级（深朱、大）为一级政区/都城，七级（浅褐、小）为村镇汛站；
-  等级以资料 lev_rank 为准。时间过滤取「起年 ≤ 选中年 ≤ 止年」，朝代印章跳转该朝中位年份。
-  数据源 knowledge.db place_space_line（TGAZ/CHGIS 系考订点位），已清洗 1911 年村级噪声快照
-  与坐标缺失记录。点击点位查看词条卡，「词条全文」进入地名词条页。
-</div>
-<noscript><div class="empty">地图需要启用 JavaScript。</div></noscript>
+<div class="atlas-foot"><span id="footstat">数据加载中…</span> · 点任意点位看它的生平，用「🏮 猜地名」玩一局</div>
+<section class="card atlas-note">
+  <h2>读图说明</h2>
+  <p>底图是等距圆柱投影自绘的经纬网格（纸色底，不画现代境界与海岸线）。点位取自历代政区与聚落考订数据（TGAZ / CHGIS 系），按资料等级分七级着色：一级（深朱、大）为一级政区 / 都城，七级（浅褐、小）为村镇汛站；颜色区分政权、府、州郡、县、聚落等十个类别。</p>
+  <p><b>玩法</b>：「起 / 止」两柄滑杆框出时间窗，凡存续年代与时间窗有交集的地名都会亮起；点「播放」可让年轮从上古自动走到民国，看地名一个个亮起又隐去。点任意一点可查阅存续年代、今属、古籍提及次数与相关人物；同一个名字的不同时期合并为「同名沿革」。点「猜地名」，据线索猜出它。</p>
+  <p><b>数据</b>：提及为馆藏古籍中该地名出现的次数，人物为 CBDB 关联的历代人物。年号同名（如「元和」「太平」）单独计数，不作为地名证据。古地名多有同名异地，本图按「名 + 坐标 + 年代」逐条落点，不做合并推断。</p>
+</section>
 
 </main>
 
@@ -122,7 +192,6 @@ padding:4px 14px;letter-spacing:.15em}
   <div>舆地通鉴 · 以古籍为证，从地名出发</div>
   <div class="sf-links">
     <a href="/tongjian/articles.html">文章</a><span>·</span>
-    <a href="/tongjian/library.html">书库</a><span>·</span>
     <a href="/tongjian/place.html">地名</a><span>·</span>
     <a href="/tongjian/atlas.html">地图</a>
   </div>
@@ -135,436 +204,490 @@ padding:4px 14px;letter-spacing:.15em}
 <script>
 (function () {
 'use strict';
-/* 数据走加密通道：unlock.js（交互 armed）→ fetch .enc → AES-GCM 解密；
-   无 unlock 时降级明文 json（本地未跑 protect_data.py 的开发场景） */
-/* 朝代断代：与 tools/site_kit.py DYNASTIES 同表（构建时注入） */
 var DYN = [["夏", -2070, -1600], ["商", -1600, -1046], ["西周", -1046, -771], ["春秋", -770, -476], ["战国", -475, -221], ["秦", -221, -207], ["西汉", -202, 8], ["新莽", 9, 23], ["东汉", 25, 220], ["三国", 220, 280], ["西晋", 265, 316], ["东晋", 317, 420], ["南北朝", 420, 589], ["隋", 581, 618], ["唐", 618, 907], ["五代", 907, 960], ["北宋", 960, 1127], ["南宋", 1127, 1279], ["元", 1271, 1368], ["明", 1368, 1644], ["清", 1644, 1912], ["民国", 1912, 1949]];
-/* 分级样式 [半径px, 颜色]：rank0 最深最大 → rank7 最浅最小 */
-var STYLE = [
-  [10.0, '#4a1212'], [8.0, '#6d1a1a'], [6.8, '#8c2626'], [5.6, '#a03a2e'],
-  [4.6, '#ac4f38'], [3.8, '#b26a45'], [3.0, '#a87f52'], [2.3, '#9c9070']
-];
-var PAPER = '#f6f1e4', GRID = 'rgba(93,84,66,.12)', RING = '#b22222';
-
+var RADII = [7.5, 6.4, 5.4, 4.5, 3.6, 2.8, 2.1, 1.5];
 var $ = function (id) { return document.getElementById(id); };
-var wrap = $('wrap'), cv = $('map'), tip = $('tip'), side = $('side');
-var cnt = $('cnt'), ylab = $('ylab'), slider = $('yr'), qin = $('q');
-var ctx = cv.getContext('2d');
-var scene = document.createElement('canvas');
-var sctx = scene.getContext('2d');
+var wrap = $('wrap'), cv = $('map'), ctx = cv.getContext('2d');
+var tip = $('tip'), side = $('side'), cnt = $('cnt'), toastEl = $('toast'), quizEl = $('quiz');
+var sa = $('sa'), sb = $('sb'), saLab = $('saLab'), sbLab = $('sbLab'), ylab = $('ylab');
 
-var PTS = null, N = 0;
-var W = 0, H = 0, dpr = 1;
-var view = null, fit = null, minS = 1, maxS = 120;
-var yr = 1820, YMIN = -763, YMAX = 1949;
-var bbox = null;
-var dirty = true, visCount = 0;
-var hoverI = -1, selI = -1, pulseT0 = 0, rafId = 0;
-var nameIdx = null;   // Map name -> [i,...]
-var chips = {};       // dyn name -> element
+var PTS = [], STAT = {}, ENTRY = {}, CATS = [], catsOn = [], nameIdx = new Map();
+var N = 0, W = 0, H = 0, dpr = 1, fitS = 0;
+var YMIN = -763, YMAX = 1949, A = 1820, B = 1820;
+var view = { cx: 108, cy: 35, s: 30 };
+var vis = [], sel = -1;
+var playing = false, playStart = 0, playFrom = 0, rafId = 0;
+var quiz = null, qScore = { right: 0, asked: 0, streak: 0 };
+var toastTimer = null;
 
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function fmtY(y) { y = Math.round(y); return y < 0 ? '前 ' + (-y) + ' 年' : '公元 ' + y + ' 年'; }
+function shortY(y) { y = Math.round(y); return y < 0 ? '前' + (-y) : String(y); }
+function dynName(y) { for (var i = 0; i < DYN.length; i++) { if (y >= DYN[i][1] && y <= DYN[i][2]) return DYN[i][0]; } return y < -2070 ? '上古' : ''; }
+function spanText(b, e) { return fmtY(b) + ' — ' + (e >= 9999 ? '止年不详' : fmtY(e)); }
+function toast(s) { toastEl.textContent = s; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2400); }
+function toX(lon) { return (lon - view.cx) * view.s + W / 2; }
+function toY(lat) { return H / 2 - (lat - view.cy) * view.s; }
+function fromX(px) { return (px - W / 2) / view.s + view.cx; }
+function fromY(py) { return view.cy - (py - H / 2) / view.s; }
 
-/* ---------- 载入 ---------- */
+/* ---------- 控制条 ---------- */
+function buildDyn() {
+  var bar = $('dynbar'), h = '<button class="dyn-chip" data-all="1">全时段</button>';
+  for (var i = 0; i < DYN.length; i++) {
+    var on = DYN[i][2] >= YMIN && DYN[i][1] <= YMAX;
+    h += '<button class="dyn-chip' + (on ? '' : ' off') + '" data-i="' + i + '"' + (on ? '' : ' disabled') + '>' + esc(DYN[i][0]) + '</button>';
+  }
+  bar.innerHTML = h;
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    stopPlay();
+    if (b.getAttribute('data-all')) { applyWindow(YMIN, YMAX); }
+    else { var d = DYN[+b.getAttribute('data-i')]; applyWindow(d[1], d[2]); }
+  });
+}
+function buildCats() {
+  var bar = $('catbar'), h = '';
+  for (var c = 0; c < CATS.length; c++) {
+    h += '<button class="cat-chip" data-c="' + c + '" title="点击开关此类"><i style="background:' + CATS[c][1] + '"></i>' + esc(CATS[c][0]) + ' <em>' + CATS[c][2].toLocaleString('en-US') + '</em></button>';
+  }
+  bar.innerHTML = h;
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var c = +b.getAttribute('data-c'); catsOn[c] = !catsOn[c];
+    b.classList.toggle('off', !catsOn[c]);
+    recalc(); draw(); kick();
+  });
+}
+function syncControls() {
+  sa.min = sb.min = YMIN; sa.max = sb.max = YMAX;
+  sa.value = A; sb.value = B; saLab.textContent = shortY(A); sbLab.textContent = shortY(B);
+  ylab.textContent = A === B ? fmtY(A) + (dynName(A) ? ' · ' + dynName(A) : '') : fmtY(A) + ' — ' + fmtY(B);
+  var ch = $('dynbar').querySelectorAll('.dyn-chip');
+  for (var i = 0; i < ch.length; i++) {
+    var b = ch[i]; b.classList.remove('on');
+    if (b.getAttribute('data-all')) { if (A <= YMIN && B >= YMAX) b.classList.add('on'); }
+    else { var d = DYN[+b.getAttribute('data-i')]; if (A === d[1] && B === d[2]) b.classList.add('on'); }
+  }
+}
+function afterWindow() { syncControls(); recalc(); draw(); kick(); }
+function applyWindow(a, b) {
+  A = clamp(Math.round(a), YMIN, YMAX); B = clamp(Math.round(b), YMIN, YMAX);
+  if (A > B) B = A;
+  afterWindow();
+}
+function recalc() {
+  vis = [];
+  for (var i = 0; i < N; i++) {
+    var p = PTS[i];
+    if (!catsOn[p[8]]) continue;
+    if (p[3] <= B && p[4] >= A) vis.push(i);
+  }
+  if (sel >= 0 && vis.indexOf(sel) < 0) { sel = -1; side.classList.remove('on'); }
+  cnt.textContent = '显示 ' + vis.length.toLocaleString('en-US') + ' / ' + N.toLocaleString('en-US') + ' 点';
+}
+sa.addEventListener('input', function () { stopPlay(); A = +sa.value; if (A > B) B = A; afterWindow(); });
+sb.addEventListener('input', function () { stopPlay(); B = +sb.value; if (B < A) A = B; afterWindow(); });
+
+/* ---------- 播放年轮 ---------- */
+function setPlayBtn() {
+  var b = $('btnPlay'); b.textContent = playing ? '⏸ 暂停' : '▶ 播放'; b.classList.toggle('on', playing);
+}
+function startPlay() {
+  if (playing) return;
+  playing = true; playStart = 0;
+  playFrom = A >= YMAX - 2 ? YMIN : A;
+  setPlayBtn(); kick();
+}
+function stopPlay() { if (!playing) return; playing = false; setPlayBtn(); draw(); }
+$('btnPlay').addEventListener('click', function () { if (playing) stopPlay(); else startPlay(); });
+function tick(ts) {
+  rafId = 0;
+  if (playing) {
+    if (!playStart) { playStart = ts; }
+    var yr = playFrom + Math.floor((ts - playStart) / 1000 * 60);
+    if (yr >= YMAX) { yr = YMAX; playing = false; setPlayBtn(); }
+    A = B = yr; syncControls(); recalc();
+  }
+  draw();
+  if (playing || sel >= 0) rafId = requestAnimationFrame(tick);
+}
+function kick() { if (!rafId && (playing || sel >= 0)) rafId = requestAnimationFrame(tick); }
+
+/* ---------- 绘制 ---------- */
+function drawGrid() {
+  var step = 10, px = view.s * step;
+  while (px < 64) { step *= 2; px = view.s * step; }
+  while (px > 160 && step > 0.5) { step /= 2; px = view.s * step; }
+  var lon0 = fromX(0), lon1 = fromX(W), lat0 = fromY(H), lat1 = fromY(0);
+  ctx.strokeStyle = 'rgba(93,84,66,.14)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  var lon, lat, x, y;
+  for (lon = Math.ceil(lon0 / step) * step; lon <= lon1; lon += step) { x = toX(lon) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (lat = Math.ceil(lat0 / step) * step; lat <= lat1; lat += step) { y = toY(lat) + 0.5; ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(93,84,66,.42)'; ctx.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  for (lon = Math.ceil(lon0 / step) * step; lon <= lon1; lon += step) { x = toX(lon); if (x > 2 && x < W - 46) ctx.fillText(Math.abs(lon) + (lon >= 0 ? '°E' : '°W'), x + 3, H - 6); }
+  ctx.textAlign = 'right';
+  for (lat = Math.ceil(lat0 / step) * step; lat <= lat1; lat += step) { y = toY(lat); if (y > 16 && y < H - 16) ctx.fillText(Math.abs(lat) + (lat >= 0 ? '°N' : '°S'), W - 5, y - 2); }
+  ctx.textAlign = 'left';
+}
+function drawRing(i) {
+  var p = PTS[i]; var X = toX(p[1]), Y = toY(p[2]);
+  var sizeK = clamp(Math.pow(view.s / fitS, 0.32), 0.75, 2.4);
+  var t = performance.now() / 560;
+  var r = RADII[p[5]] * sizeK + 3.5 + 1.8 * Math.sin(t);
+  ctx.strokeStyle = '#b22222'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.92;
+  ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+function draw() {
+  if (!N || !W || !H) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, W, H);
+  drawGrid();
+  var sizeK = clamp(Math.pow(view.s / fitS, 0.32), 0.75, 2.4);
+  for (var c = 0; c < CATS.length; c++) {
+    if (!catsOn[c]) continue;
+    ctx.fillStyle = CATS[c][1]; ctx.globalAlpha = 0.78;
+    ctx.beginPath();
+    for (var k = 0; k < vis.length; k++) {
+      var i = vis[k], p = PTS[i]; if (p[8] !== c) continue;
+      var X = toX(p[1]), Y = toY(p[2]);
+      if (X < -12 || X > W + 12 || Y < -12 || Y > H + 12) continue;
+      var r = RADII[p[5]] * sizeK;
+      if (r < 1.3) ctx.rect(X - r, Y - r, r * 2, r * 2);
+      else { ctx.moveTo(X + r, Y); ctx.arc(X, Y, r, 0, Math.PI * 2); }
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (sel >= 0) drawRing(sel);
+}
+
+/* ---------- 视图 ---------- */
+function computeFit() {
+  var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (var i = 0; i < N; i++) {
+    var p = PTS[i];
+    if (p[1] < x0) x0 = p[1]; if (p[1] > x1) x1 = p[1];
+    if (p[2] < y0) y0 = p[2]; if (p[2] > y1) y1 = p[2];
+  }
+  var px = (x1 - x0) * 0.04 + 0.5, py = (y1 - y0) * 0.04 + 0.5;
+  x0 -= px; x1 += px; y0 -= py; y1 += py;
+  fitS = Math.min(W / (x1 - x0), H / (y1 - y0));
+  view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2; view.s = fitS;
+}
+function zoomAt(px, py, k) {
+  var lon = fromX(px), lat = fromY(py);
+  view.s = clamp(view.s * k, fitS * 0.6, fitS * 80);
+  view.cx = lon - (px - W / 2) / view.s;
+  view.cy = lat + (py - H / 2) / view.s;
+  draw();
+}
+$('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1.35); });
+$('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1 / 1.35); });
+$('rz').addEventListener('click', function () { if (N) { computeFit(); draw(); } });
+
+/* ---------- 命中 / 悬停 ---------- */
+function hitAt(px, py) {
+  var best = -1, bd = 1e9;
+  for (var k = 0; k < vis.length; k++) {
+    var i = vis[k], p = PTS[i];
+    var dx = toX(p[1]) - px, dy = toY(p[2]) - py;
+    var d = dx * dx + dy * dy;
+    var r = Math.max(10, RADII[p[5]] * 2);
+    if (d <= r * r && d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function showTip(i, px, py) {
+  var p = PTS[i], st = STAT[p[0]] || null;
+  var h = '<b>' + esc(p[0]) + '</b> ' + esc(p[6] || CATS[p[8]][0]);
+  h += '<br><span class="tt-dim">' + esc(spanText(p[3], p[4])) + ' · ' + esc(CATS[p[8]][0]) + (st && st[0] ? ' · 提及 ' + st[0].toLocaleString('en-US') : '') + '</span>';
+  tip.innerHTML = h; tip.style.display = 'block';
+  var tw = tip.offsetWidth, th = tip.offsetHeight;
+  var left = px + 14, top = py + 14;
+  if (left + tw > W - 6) left = px - tw - 14;
+  if (top + th > H - 6) top = py - th - 14;
+  if (left < 4) left = 4; if (top < 4) top = 4;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+function hoverAt(e) {
+  var r = cv.getBoundingClientRect();
+  var h = hitAt(e.clientX - r.left, e.clientY - r.top);
+  if (h >= 0) { cv.classList.add('pt'); showTip(h, e.clientX - r.left, e.clientY - r.top); }
+  else { cv.classList.remove('pt'); tip.style.display = 'none'; }
+}
+cv.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  var r = cv.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2);
+}, { passive: false });
+
+/* ---------- 拖拽 / 捏合 / 点选 ---------- */
+var pointers = {}, drag = null, pinch = null;
+cv.addEventListener('pointerdown', function (e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var ids = Object.keys(pointers);
+  if (ids.length === 1) {
+    drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, moved: false };
+    cv.classList.add('dragging'); tip.style.display = 'none';
+  } else if (ids.length === 2) {
+    drag = null;
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s };
+  }
+});
+cv.addEventListener('pointermove', function (e) {
+  if (pointers[e.pointerId]) { pointers[e.pointerId].x = e.clientX; pointers[e.pointerId].y = e.clientY; }
+  var ids = Object.keys(pointers);
+  if (ids.length === 2 && pinch) {
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    var d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch.d > 0) {
+      var nr = cv.getBoundingClientRect();
+      zoomAt((a.x + b.x) / 2 - nr.left, (a.y + b.y) / 2 - nr.top, (pinch.s * d / pinch.d) / view.s);
+    }
+    return;
+  }
+  if (drag) {
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    view.cx = drag.cx - dx / view.s; view.cy = drag.cy + dy / view.s;
+    draw(); return;
+  }
+  hoverAt(e);
+});
+function endPointer(e) {
+  var had = !!pointers[e.pointerId]; delete pointers[e.pointerId];
+  cv.classList.remove('dragging');
+  if (drag && !drag.moved && had && e.type === 'pointerup') {
+    var r = cv.getBoundingClientRect();
+    var h = hitAt(e.clientX - r.left, e.clientY - r.top);
+    if (h >= 0) selectPoint(h); else closeSide();
+  }
+  if (Object.keys(pointers).length < 2) pinch = null;
+  if (Object.keys(pointers).length === 0) drag = null;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', function () { tip.style.display = 'none'; });
+
+/* ---------- 侧栏卡 ---------- */
+function selectPoint(i) {
+  sel = i; renderSide(i); side.classList.add('on'); draw(); kick();
+}
+function closeSide() { sel = -1; side.classList.remove('on'); draw(); }
+function renderSide(i) {
+  var p = PTS[i], st = STAT[p[0]] || null, cat = CATS[p[8]];
+  var h = '<button class="as-x" aria-label="关闭">✕</button>';
+  h += '<h3 class="as-name">' + esc(p[0]) + ' <span class="as-type">' + esc(p[6] || cat[0]) + '</span></h3>';
+  h += '<div class="as-catch"><i style="background:' + cat[1] + '"></i>' + esc(cat[0]) + ' · 资料等级 ' + (p[5] + 1) + ' 级</div>';
+  h += '<div class="as-row"><b>存续</b>' + esc(spanText(p[3], p[4])) + '</div>';
+  if (p[7]) h += '<div class="as-row"><b>今属</b>' + esc(p[7]) + '</div>';
+  if (st && (st[0] || st[1])) {
+    h += '<div class="as-stats"><b>' + st[0].toLocaleString('en-US') + '</b> 次提及 <span>·</span> 见于 <b>' + st[1].toLocaleString('en-US') + '</b> 部古籍';
+    if (st[2] > 0) h += '<div class="as-era">另有 ' + st[2].toLocaleString('en-US') + ' 次年号同名疑似提及（不计入）</div>';
+    h += '</div>';
+  } else { h += '<div class="as-stats dim">馆藏古籍提及：暂无记录</div>'; }
+  if (st && st[4] && st[4].length) {
+    h += '<div class="as-h">相关人物 <span>共 ' + st[5].toLocaleString('en-US') + ' 位</span></div><ul class="as-persons">';
+    for (var k = 0; k < st[4].length; k++) {
+      var q = st[4][k];
+      h += '<li><a href="/tongjian/search.html?q=' + encodeURIComponent(q[0]) + '">' + esc(q[0]) + '</a>' + (q[1] != null ? '<span>' + q[1] + ' 年</span>' : '') + '</li>';
+    }
+    h += '</ul>';
+  }
+  var others = nameIdx.get(p[0]) || [];
+  if (others.length > 1) {
+    h += '<div class="as-h">同名沿革 <span>' + others.length + ' 段</span></div><div class="as-along">';
+    for (var j = 0; j < others.length; j++) {
+      var o = others[j], op = PTS[o];
+      h += '<button data-j="' + o + '" class="' + (o === i ? 'on' : '') + '">' + esc(shortY(op[3])) + ' – ' + (op[4] >= 9999 ? '?' : esc(shortY(op[4]))) + '</button>';
+    }
+    h += '</div>';
+  }
+  if (ENTRY[p[0]]) h += '<a class="as-link" href="/tongjian/place/' + encodeURIComponent(p[0]) + '/">词条全文 →</a>';
+  side.innerHTML = h;
+}
+side.addEventListener('click', function (e) {
+  var t = e.target;
+  var jb = t.closest ? t.closest('.as-along button') : null;
+  if (jb) { selectPoint(+jb.getAttribute('data-j')); return; }
+  if (t.classList.contains('as-x')) closeSide();
+});
+function focusOn(i, zoom) {
+  var p = PTS[i];
+  view.cx = p[1]; view.cy = p[2];
+  view.s = Math.max(view.s, fitS * (zoom || 9));
+  draw();
+}
+
+/* ---------- 定位 ---------- */
+function locate(q, quiet) {
+  q = (q || '').trim(); if (!q) return false;
+  var best = -1;
+  for (var i = 0; i < N; i++) {
+    var p = PTS[i];
+    if (p[0] === q) { if (best < 0 || p[5] < PTS[best][5] || (p[5] === PTS[best][5] && p[3] < PTS[best][3])) best = i; }
+  }
+  if (best < 0) { for (var j = 0; j < N; j++) { if (PTS[j][0].indexOf(q) >= 0) { best = j; break; } } }
+  if (best < 0) { if (!quiet) toast('未找到「' + q + '」'); return false; }
+  var p2 = PTS[best];
+  if (!catsOn[p2[8]]) {
+    catsOn[p2[8]] = true;
+    var chip = $('catbar').querySelector('[data-c="' + p2[8] + '"]');
+    if (chip) chip.classList.remove('off');
+  }
+  if (!(p2[3] <= B && p2[4] >= A)) {
+    stopPlay();
+    if (p2[3] > B) B = clamp(p2[3], YMIN, YMAX);
+    if (p2[4] < A) A = clamp(p2[4], YMIN, YMAX);
+    if (A > B) A = B;
+    syncControls(); recalc();
+  }
+  selectPoint(best);
+  focusOn(best, 9);
+  return true;
+}
+$('qb').addEventListener('click', function () { locate($('q').value); });
+$('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); locate($('q').value); } });
+
+/* ---------- 随机穿越 ---------- */
+$('rnd').addEventListener('click', function () {
+  stopPlay();
+  var y = Math.floor(Math.random() * (YMAX - YMIN + 1)) + YMIN;
+  applyWindow(y, y);
+  toast('已穿越到 ' + fmtY(y) + (dynName(y) ? ' · ' + dynName(y) : ''));
+});
+
+/* ---------- 猜地名 ---------- */
+function quizClues() {
+  var p = PTS[quiz.i], st = STAT[p[0]] || null, out = [];
+  var d0 = dynName(p[3]);
+  out.push('它是' + (d0 ? '「' + d0 + '」时' : '古时') + '的「' + (p[6] || CATS[p[8]][0]) + '」。');
+  out.push('存续年代：' + spanText(p[3], p[4]) + '。');
+  if (p[7]) out.push('它今天属于「' + p[7] + '」。');
+  if (st && st[0] > 0) out.push('馆藏古籍里被提到 ' + st[0].toLocaleString('en-US') + ' 次。');
+  if (st && st[4] && st[4].length) out.push('史上有名的人物如 ' + st[4].slice(0, 3).map(function (q) { return q[0]; }).join('、') + ' 与它有关。');
+  out.push('它的名字以「' + p[0][0] + '」开头。');
+  return out;
+}
+function renderQuiz() {
+  if (!quiz) { quizEl.classList.remove('on'); quizEl.innerHTML = ''; return; }
+  var clues = quizClues();
+  var h = '<div class="qz-head"><span class="qz-title">🏮 猜地名</span><span class="qz-score">答对 ' + qScore.right + ' / ' + qScore.asked + ' · 连对 ' + qScore.streak + '</span><button class="qz-x" id="qzClose" aria-label="关闭">✕</button></div>';
+  h += '<ol class="qz-clues">';
+  var shown = Math.min(quiz.hints, clues.length);
+  for (var i = 0; i < shown; i++) h += '<li>' + esc(clues[i]) + '</li>';
+  h += '</ol>';
+  if (quiz.done) {
+    h += '<div class="qz-ok">✓ 就是「' + esc(quiz.ans) + '」</div>';
+    h += '<div class="qz-actions"><button id="qzNext" class="ab-btn">下一题 →</button><button id="qzLook" class="ab-btn">在地图上看看</button></div>';
+  } else {
+    h += '<div class="qz-form"><input id="qzIn" type="text" placeholder="输入地名…" autocomplete="off" aria-label="你的答案"><button id="qzGo" class="ab-btn">提交</button></div>';
+    h += '<div class="qz-actions"><button id="qzHint" class="ab-btn">求提示</button><button id="qzSkip" class="ab-btn">不会，看答案</button></div>';
+  }
+  if (quiz.msg) h += '<div class="qz-msg">' + esc(quiz.msg) + '</div>';
+  quizEl.innerHTML = h; quizEl.classList.add('on');
+  bindQuiz();
+}
+function submitQuiz() {
+  if (!quiz || quiz.done) return;
+  var inp = $('qzIn'); var v = (inp.value || '').trim(); if (!v) return;
+  var a = quiz.ans;
+  var ok = v === a || (v.length >= 2 && (a.indexOf(v) >= 0 || v.indexOf(a) >= 0));
+  if (ok) {
+    quiz.done = true; quiz.msg = ''; qScore.right++; qScore.streak++;
+    renderQuiz(); selectPoint(quiz.i); focusOn(quiz.i, 7);
+  } else {
+    quiz.hints = Math.min(quizClues().length, quiz.hints + 1);
+    quiz.msg = '不对哦，再想想——下面多给了一条线索。';
+    renderQuiz();
+    var e2 = $('qzIn'); if (e2) { try { e2.focus(); } catch (err) {} }
+  }
+}
+function bindQuiz() {
+  var qc = $('qzClose'); if (qc) qc.onclick = function () { quiz = null; renderQuiz(); };
+  var n = $('qzNext'); if (n) n.onclick = function () { pickQuiz(); };
+  var l = $('qzLook'); if (l) l.onclick = function () { var i = quiz.i; locate(PTS[i][0], true); };
+  var h = $('qzHint'); if (h) h.onclick = function () { if (!quiz) return; quiz.hints = Math.min(quizClues().length, quiz.hints + 1); renderQuiz(); };
+  var s = $('qzSkip'); if (s) s.onclick = function () { if (!quiz) return; quiz.done = true; quiz.msg = ''; qScore.streak = 0; renderQuiz(); selectPoint(quiz.i); focusOn(quiz.i, 7); };
+  var g = $('qzGo'); if (g) g.onclick = submitQuiz;
+  var inp = $('qzIn');
+  if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submitQuiz(); } };
+}
+function pickQuiz() {
+  if (!vis.length) { toast('当前时间窗内没有可猜的地名'); return; }
+  var pool = [];
+  for (var k = 0; k < vis.length; k++) { var i = vis[k]; if (PTS[i][5] <= 2) pool.push(i); }
+  if (pool.length < 3) pool = vis.slice();
+  var known = pool.filter(function (i) { var s = STAT[PTS[i][0]]; return s && s[0] >= 12; });
+  var src = (known.length >= 4 && Math.random() < 0.8) ? known : pool;
+  var idx = src[Math.floor(Math.random() * src.length)];
+  qScore.asked++;
+  quiz = { i: idx, ans: PTS[idx][0], hints: 1, done: false, msg: '' };
+  renderQuiz();
+  var e = $('qzIn'); if (e) { try { e.focus(); } catch (err) {} }
+}
+$('quizBtn').addEventListener('click', function () {
+  stopPlay();
+  if (quiz && !quiz.done) { renderQuiz(); return; }
+  pickQuiz();
+});
+
+/* ---------- 载入与初始化 ---------- */
+function resize() {
+  W = wrap.clientWidth; H = wrap.clientHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (!N || !fitS) return;
+  draw();
+}
+function init(data) {
+  PTS = data.pts || []; N = PTS.length;
+  STAT = data.stat || {}; CATS = data.cats || []; ENTRY = {};
+  (data.entries || []).forEach(function (n) { ENTRY[n] = 1; });
+  catsOn = CATS.map(function () { return true; });
+  YMIN = data.ymin; YMAX = data.ymax;
+  A = B = clamp(1820, YMIN, YMAX);
+  nameIdx = new Map();
+  for (var i = 0; i < N; i++) {
+    var nm = PTS[i][0];
+    if (!nameIdx.has(nm)) nameIdx.set(nm, []);
+    nameIdx.get(nm).push(i);
+  }
+  var cc = data.counts || {};
+  $('footstat').textContent = '共 ' + N.toLocaleString('en-US') + ' 个点位 · 古籍提及 ' + (cc.mentions || 0).toLocaleString('en-US') + ' 次 · 出自 ' + (cc.books || 0).toLocaleString('en-US') + ' 部书';
+  buildDyn(); buildCats();
+  W = wrap.clientWidth; H = wrap.clientHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  computeFit();
+  syncControls(); recalc(); draw();
+  try {
+    var m = /[#&]name=([^&]+)/.exec(location.hash);
+    if (m) locate(decodeURIComponent(m[1]), true);
+  } catch (e) {}
+}
+function fail() { cnt.textContent = '点位数据载入失败，请刷新重试'; cnt.classList.add('flash'); }
 function boot() {
   if (window.__YD_UNLOCK__) {
-    window.__YD_UNLOCK__.loadJSON('/tongjian/data/atlas_points.json.enc')
-      .then(init).catch(function () {
-        cnt.textContent = '点位数据载入失败';
-        cnt.className = 'ab-badge flash';
-      });
+    window.__YD_UNLOCK__.loadJSON('/tongjian/data/atlas_points.json.enc').then(init).catch(fail);
   } else {
     fetch('/tongjian/data/atlas_points.json').then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    }).then(init).catch(function () {
-      cnt.textContent = '点位数据载入失败';
-      cnt.className = 'ab-badge flash';
-    });
+    }).then(init).catch(fail);
   }
 }
+window.addEventListener('resize', function () { resize(); });
 boot();
-
-function init(data) {
-  PTS = data; N = PTS.length;
-  var i, d;
-  nameIdx = new Map();
-  var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, bmin = 1e9, bmax = -1e9;
-  for (i = 0; i < N; i++) {
-    d = PTS[i];
-    var arr = nameIdx.get(d[0]);
-    if (arr) arr.push(i); else nameIdx.set(d[0], [i]);
-    if (d[1] < x0) x0 = d[1]; if (d[1] > x1) x1 = d[1];
-    if (d[2] < y0) y0 = d[2]; if (d[2] > y1) y1 = d[2];
-    if (d[3] < bmin) bmin = d[3];
-    var bcap = d[3] > YMAX ? YMAX : d[3];
-    if (bcap > bmax) bmax = bcap;
-  }
-  bbox = { x0: x0, x1: x1, y0: y0, y1: y1 };
-  YMIN = bmin; YMAX = Math.max(bmax, 1820);
-  slider.min = YMIN; slider.max = YMAX;
-  yr = clamp(1820, YMIN, YMAX);
-  slider.value = yr;
-  buildDynBar();
-  resize();
-  window.addEventListener('resize', resize);
-  bindEvents();
-  setYear(yr, true);
-  var m = hashName();
-  if (m) { var k = findPoint(m); if (k >= 0) jumpTo(k); }
-}
-
-/* ---------- 朝代条 ---------- */
-function buildDynBar() {
-  var bar = $('dynbar'), i;
-  for (i = 0; i < DYN.length; i++) {
-    (function (d) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'dyn-chip'; b.textContent = d[0];
-      b.addEventListener('click', function () {
-        setYear(Math.round((d[1] + d[2]) / 2));
-      });
-      chips[d[0]] = b;
-      bar.appendChild(b);
-    })(DYN[i]);
-  }
-}
-function dynOf(y) {
-  for (var i = 0; i < DYN.length; i++)
-    if (DYN[i][1] <= y && y <= DYN[i][2]) return DYN[i][0];
-  return '';
-}
-function fmtYear(y) {
-  return y < 0 ? ('前' + (-y) + '年') : (y + '年');
-}
-function setYear(y, silent) {
-  yr = clamp(Math.round(y), YMIN, YMAX);
-  slider.value = yr;
-  hoverI = -1; tip.style.display = 'none';
-  var dn = dynOf(yr);
-  ylab.textContent = fmtYear(yr) + (dn ? ' · ' + dn : '');
-  for (var k in chips) chips[k].className = 'dyn-chip' + (k === dn ? ' on' : '');
-  dirty = true;
-  draw();
-  if (!silent) updCount();
-}
-function updCount() {
-  cnt.textContent = visCount.toLocaleString('zh-CN') + ' / ' + N.toLocaleString('zh-CN') + ' 点';
-}
-
-/* ---------- 视图 ---------- */
-function resize() {
-  W = wrap.clientWidth; H = wrap.clientHeight;
-  dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  scene.width = cv.width; scene.height = cv.height;
-  var sx = (bbox.x1 - bbox.x0) || 1, sy = (bbox.y1 - bbox.y0) || 1;
-  var s = Math.min(W / sx, H / sy) * 0.92;
-  fit = { cx: (bbox.x0 + bbox.x1) / 2, cy: (bbox.y0 + bbox.y1) / 2, s: s };
-  minS = s * 0.5; maxS = 120;
-  if (!view) view = { cx: fit.cx, cy: fit.cy, s: s };
-  clampView();
-  dirty = true;
-  draw();
-}
-function clampView() {
-  view.s = clamp(view.s, minS, maxS);
-  view.cx = clamp(view.cx, bbox.x0 - 3, bbox.x1 + 3);
-  view.cy = clamp(view.cy, bbox.y0 - 3, bbox.y1 + 3);
-}
-function proj(x, y) {
-  return [(x - view.cx) * view.s + W / 2, H / 2 - (y - view.cy) * view.s];
-}
-function visibleAt(i) { return PTS[i][3] <= yr && yr <= PTS[i][4]; }
-
-/* ---------- 渲染 ---------- */
-function renderScene() {
-  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  sctx.fillStyle = PAPER;
-  sctx.fillRect(0, 0, W, H);
-  /* 经纬网格每 10° */
-  var gx0 = Math.ceil((view.cx - W / 2 / view.s) / 10) * 10;
-  var gx1 = Math.floor((view.cx + W / 2 / view.s) / 10) * 10;
-  var gy0 = Math.ceil((view.cy - H / 2 / view.s) / 10) * 10;
-  var gy1 = Math.floor((view.cy + H / 2 / view.s) / 10) * 10;
-  sctx.strokeStyle = GRID; sctx.lineWidth = 1;
-  sctx.beginPath();
-  var p, q;
-  for (var gx = gx0; gx <= gx1; gx += 10) {
-    p = proj(gx, 0); sctx.moveTo(p[0], 0); sctx.lineTo(p[0], H);
-  }
-  for (var gy = gy0; gy <= gy1; gy += 10) {
-    p = proj(0, gy); sctx.moveTo(0, p[1]); sctx.lineTo(W, p[1]);
-  }
-  sctx.stroke();
-  /* 点位：按 rank 分桶，一桶一填充 */
-  visCount = 0;
-  var paths = [], r;
-  for (r = 0; r < 8; r++) paths.push(new Path2D());
-  for (var i = 0; i < N; i++) {
-    var d = PTS[i];
-    if (d[3] > yr || yr > d[4]) continue;
-    var pp = proj(d[1], d[2]);
-    if (pp[0] < -12 || pp[0] > W + 12 || pp[1] < -12 || pp[1] > H + 12) continue;
-    visCount++;
-    var rk = d[5], rr = STYLE[rk][0];
-    if (rk <= 4) paths[rk].arc(pp[0], pp[1], rr, 0, 6.2832);
-    else paths[rk].rect(pp[0] - rr, pp[1] - rr, rr * 2, rr * 2);
-  }
-  for (r = 0; r < 8; r++) {
-    sctx.fillStyle = STYLE[r][1];
-    sctx.fill(paths[r]);
-  }
-}
-function draw() {
-  if (dirty) { renderScene(); dirty = false; updCount(); }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  ctx.drawImage(scene, 0, 0);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (hoverI >= 0 && hoverI !== selI) {
-    var p1 = proj(PTS[hoverI][1], PTS[hoverI][2]);
-    ctx.strokeStyle = RING; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(p1[0], p1[1], STYLE[PTS[hoverI][5]][0] + 3.5, 0, 6.2832);
-    ctx.stroke();
-  }
-  if (selI >= 0) {
-    var d = PTS[selI], p2 = proj(d[1], d[2]);
-    var t = (performance.now() - pulseT0) / 1100;
-    var base = STYLE[d[5]][0];
-    ctx.strokeStyle = RING; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(p2[0], p2[1], base + 3, 0, 6.2832);
-    ctx.stroke();
-    if (t < 1) {
-      ctx.globalAlpha = 1 - t;
-      ctx.beginPath();
-      ctx.arc(p2[0], p2[1], base + 4 + t * 16, 0, 6.2832);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-  }
-}
-function tick() {
-  if (selI < 0) { rafId = 0; return; }
-  draw();
-  rafId = requestAnimationFrame(tick);
-}
-
-/* ---------- hover / 点击 ---------- */
-function nearest(mx, my) {
-  var best = -1, bd = 64;   /* 半径 8px */
-  for (var i = 0; i < N; i++) {
-    var d = PTS[i];
-    if (d[3] > yr || yr > d[4]) continue;
-    var p = proj(d[1], d[2]);
-    var dx = p[0] - mx, dy = p[1] - my, dd = dx * dx + dy * dy;
-    if (dd < bd) { bd = dd; best = i; }
-  }
-  return best;
-}
-function fmtSpan(d) {
-  var a = d[3] < 0 ? ('前' + (-d[3])) : ('' + d[3]);
-  var b = d[4] >= 9999 ? '至今' : (d[4] < 0 ? ('前' + (-d[4])) : ('' + d[4]));
-  return a + ' — ' + b;
-}
-function showTip(i, mx, my) {
-  var d = PTS[i];
-  tip.textContent = '';
-  var b = document.createElement('b'); b.textContent = d[0]; tip.appendChild(b);
-  var s1 = document.createElement('div');
-  s1.textContent = fmtSpan(d) + (d[6] ? ' · ' + d[6] : '');
-  tip.appendChild(s1);
-  if (d[7]) {
-    var s2 = document.createElement('div');
-    s2.className = 'tt-dim'; s2.textContent = '今属 ' + d[7];
-    tip.appendChild(s2);
-  }
-  tip.style.display = 'block';
-  var tx = clamp(mx + 14, 4, W - tip.offsetWidth - 4);
-  var ty = clamp(my - tip.offsetHeight - 10, 4, H - tip.offsetHeight - 4);
-  tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
-}
-function openSide(i) {
-  var d = PTS[i];
-  side.textContent = '';
-  var x = document.createElement('button');
-  x.type = 'button'; x.className = 'as-x'; x.textContent = '✕';
-  x.addEventListener('click', closeSide);
-  side.appendChild(x);
-  var nm = document.createElement('div'); nm.className = 'as-name';
-  nm.textContent = d[0];
-  if (d[6]) {
-    var tp = document.createElement('span'); tp.className = 'as-type';
-    tp.textContent = d[6]; nm.appendChild(tp);
-  }
-  side.appendChild(nm);
-  addRow('年代', fmtSpan(d));
-  addRow('等级', String(d[5]));
-  addRow('今属', d[7] ? d[7] : '—');
-  var a = document.createElement('a');
-  a.className = 'as-link';
-  a.href = '/tongjian/place/' + encodeURIComponent(d[0]) + '/';
-  a.textContent = '词条全文→';
-  side.appendChild(a);
-  side.className = 'atlas-side on';
-}
-function addRow(k, v) {
-  var r = document.createElement('div'); r.className = 'as-row';
-  var kk = document.createElement('b'); kk.textContent = k + '：';
-  r.appendChild(kk); r.appendChild(document.createTextNode(v));
-  side.appendChild(r);
-}
-function select(i) {
-  selI = i; pulseT0 = performance.now();
-  openSide(i);
-  try { history.replaceState(null, '', '#name=' + encodeURIComponent(PTS[i][0])); } catch (e) {}
-  if (!rafId) rafId = requestAnimationFrame(tick);
-  else draw();
-}
-function closeSide() {
-  selI = -1; side.className = 'atlas-side';
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  draw();
-}
-function flashCnt(msg) {
-  cnt.textContent = msg; cnt.className = 'ab-badge flash';
-  setTimeout(function () { cnt.className = 'ab-badge'; updCount(); }, 1600);
-}
-
-/* ---------- 定位 / 搜索 / 深链 ---------- */
-function findPoint(name) {
-  var arr = nameIdx.get(name);
-  if (arr) {
-    for (var j = 0; j < arr.length; j++) if (visibleAt(arr[j])) return arr[j];
-    return arr[0];
-  }
-  for (var i = 0; i < N; i++) if (PTS[i][0].indexOf(name) >= 0) return i;
-  return -1;
-}
-function jumpTo(i) {
-  if (!visibleAt(i)) setYear(PTS[i][3]);
-  view.cx = PTS[i][1]; view.cy = PTS[i][2];
-  view.s = Math.max(view.s, 30);
-  clampView();
-  dirty = true; draw();
-  select(i);
-}
-function doSearch() {
-  var q = qin.value.trim();
-  if (!q) return;
-  var i = findPoint(q);
-  if (i < 0) { flashCnt('未找到「' + q + '」'); return; }
-  jumpTo(i);
-}
-function hashName() {
-  var h = location.hash;
-  if (h.indexOf('#name=') !== 0) return null;
-  try { return decodeURIComponent(h.slice(6)); } catch (e) { return null; }
-}
-
-/* ---------- 交互绑定 ---------- */
-function bindEvents() {
-  var ptrs = new Map(), moved = 0, downAt = null, pinch = null;
-  cv.addEventListener('pointerdown', function (e) {
-    cv.setPointerCapture(e.pointerId);
-    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    moved = 0; downAt = [e.clientX, e.clientY];
-    if (ptrs.size === 2) {
-      var a = Array.from(ptrs.values());
-      pinch = { d: dist(a[0], a[1]), m: mid(a[0], a[1]) };
-    }
-    cv.className = 'dragging';
-  });
-  cv.addEventListener('pointermove', function (e) {
-    if (!PTS) return;
-    var rect = cv.getBoundingClientRect();
-    var mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    if (ptrs.has(e.pointerId)) {
-      var prev = ptrs.get(e.pointerId);
-      var dx = e.clientX - prev[0], dy = e.clientY - prev[1];
-      ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-      moved += Math.abs(dx) + Math.abs(dy);
-      if (ptrs.size === 2 && pinch) {
-        var a = Array.from(ptrs.values());
-        var nd = dist(a[0], a[1]), nm = mid(a[0], a[1]);
-        zoomAt(nm[0], nm[1], nd / (pinch.d || 1));
-        view.cx -= (nm[0] - pinch.m[0]) / view.s;
-        view.cy += (nm[1] - pinch.m[1]) / view.s;
-        clampView(); pinch = { d: nd, m: nm };
-        dirty = true; draw();
-      } else if (ptrs.size === 1) {
-        view.cx -= dx / view.s;
-        view.cy += dy / view.s;
-        clampView();
-        dirty = true; draw();
-        hoverI = -1; tip.style.display = 'none';
-      }
-      return;
-    }
-    /* 悬停检测（半径 8px 最近点） */
-    var h = nearest(mx, my);
-    if (h !== hoverI) {
-      var had = hoverI >= 0;
-      hoverI = h;
-      cv.className = h >= 0 ? 'pt' : '';
-      if (h >= 0 || had) draw();   /* 悬停环增减都要重绘覆盖层 */
-    }
-    if (h >= 0) showTip(h, mx, my); else tip.style.display = 'none';
-  });
-  function release(e) {
-    if (!ptrs.has(e.pointerId)) return;
-    ptrs.delete(e.pointerId);
-    if (ptrs.size < 2) pinch = null;
-    cv.className = hoverI >= 0 ? 'pt' : '';
-    if (moved < 6 && downAt && PTS) {
-      var rect = cv.getBoundingClientRect();
-      var h = nearest(e.clientX - rect.left, e.clientY - rect.top);
-      if (h >= 0) select(h); else if (selI >= 0) closeSide();
-    }
-  }
-  cv.addEventListener('pointerup', release);
-  cv.addEventListener('pointercancel', release);
-  cv.addEventListener('pointerleave', function () {
-    hoverI = -1; tip.style.display = 'none';
-    if (!ptrs.size) { cv.className = ''; draw(); }
-  });
-  cv.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    if (!PTS) return;
-    var rect = cv.getBoundingClientRect();
-    zoomAt(e.clientX - rect.left, e.clientY - rect.top,
-           e.deltaY < 0 ? 1.15 : 1 / 1.15);
-  }, { passive: false });
-
-  slider.addEventListener('input', function () { setYear(+slider.value); });
-  $('zin').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1.35); });
-  $('zout').addEventListener('click', function () { zoomAt(W / 2, H / 2, 1 / 1.35); });
-  $('rz').addEventListener('click', function () {
-    view = { cx: fit.cx, cy: fit.cy, s: fit.s };
-    dirty = true; draw();
-  });
-  $('qb').addEventListener('click', doSearch);
-  qin.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && selI >= 0) closeSide();
-  });
-}
-function dist(a, b) {
-  var dx = a[0] - b[0], dy = a[1] - b[1];
-  return Math.sqrt(dx * dx + dy * dy);
-}
-function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
-function zoomAt(mx, my, f) {
-  var wx = view.cx + (mx - W / 2) / view.s;
-  var wy = view.cy - (my - H / 2) / view.s;
-  var ns = clamp(view.s * f, minS, maxS);
-  view.cx = wx - (mx - W / 2) / ns;
-  view.cy = wy + (my - H / 2) / ns;
-  clampView();
-  dirty = true; draw();
-}
 })();
 </script>
 
