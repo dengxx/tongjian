@@ -54,6 +54,8 @@ margin:0 0 10px;touch-action:none}
 #map{display:block;width:100%;height:100%;cursor:grab}
 #map.dragging{cursor:grabbing}
 #map.pt{cursor:pointer}
+#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none}
+.atlas-ring{position:absolute;display:none;pointer-events:none;z-index:2;border:1.6px solid #b22222;border-radius:50%;transform:translate(-50%,-50%)}
 .atlas-tip{position:absolute;display:none;pointer-events:none;z-index:5;
 background:rgba(30,28,22,.92);color:#f4efe2;font-size:12px;line-height:1.6;
 padding:6px 10px;border-radius:4px;max-width:260px;white-space:nowrap}
@@ -172,6 +174,8 @@ border-radius:3px;outline:none;font-family:inherit;background:var(--paper);color
 </section>
 <div class="atlas-wrap" id="wrap">
   <canvas id="map" role="img" aria-label="历史地名点位地图"></canvas>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="ring" class="atlas-ring" aria-hidden="true"></div>
   <div class="atlas-tip" id="tip"></div>
   <div class="atlas-side" id="side"></div>
   <div class="quiz-panel" id="quiz"></div>
@@ -208,6 +212,8 @@ var DYN = [["夏", -2070, -1600], ["商", -1600, -1046], ["西周", -1046, -771]
 var RADII = [7.5, 6.4, 5.4, 4.5, 3.6, 2.8, 2.1, 1.5];
 var $ = function (id) { return document.getElementById(id); };
 var wrap = $('wrap'), cv = $('map'), ctx = cv.getContext('2d');
+var glCv = $('gl'), ringEl = $('ring');
+var gl = null, glProg = null, glLoc = null, glVbo = null, glIbo = null, glVis = null, glReady = false, glMaxPt = 64, glU32 = false;
 var tip = $('tip'), side = $('side'), cnt = $('cnt'), toastEl = $('toast'), quizEl = $('quiz');
 var sa = $('sa'), sb = $('sb'), saLab = $('saLab'), sbLab = $('sbLab'), ylab = $('ylab');
 
@@ -260,15 +266,21 @@ function buildCats() {
     recalc(); draw(); kick();
   });
 }
+var dynChips = null, lastDynIdx = -2;
 function syncControls() {
   sa.min = sb.min = YMIN; sa.max = sb.max = YMAX;
   sa.value = A; sb.value = B; saLab.textContent = shortY(A); sbLab.textContent = shortY(B);
   ylab.textContent = A === B ? fmtY(A) + (dynName(A) ? ' · ' + dynName(A) : '') : fmtY(A) + ' — ' + fmtY(B);
-  var ch = $('dynbar').querySelectorAll('.dyn-chip');
-  for (var i = 0; i < ch.length; i++) {
-    var b = ch[i]; b.classList.remove('on');
-    if (b.getAttribute('data-all')) { if (A <= YMIN && B >= YMAX) b.classList.add('on'); }
-    else { var d = DYN[+b.getAttribute('data-i')]; if (A === d[1] && B === d[2]) b.classList.add('on'); }
+  /* 播放时每帧都调 syncControls：朝代按钮只有切换朝代时才写 class，其余帧不碰 DOM */
+  var idx = (A <= YMIN && B >= YMAX) ? -1 : -2;
+  if (idx === -2) { for (var k = 0; k < DYN.length; k++) { if (A === DYN[k][1] && B === DYN[k][2]) { idx = k; break; } } }
+  if (idx === lastDynIdx) return;
+  lastDynIdx = idx;
+  if (!dynChips) dynChips = $('dynbar').querySelectorAll('.dyn-chip');
+  for (var i = 0; i < dynChips.length; i++) {
+    var b = dynChips[i]; b.classList.remove('on');
+    if (b.getAttribute('data-all')) { if (idx === -1) b.classList.add('on'); }
+    else { if (+b.getAttribute('data-i') === idx) b.classList.add('on'); }
   }
 }
 function afterWindow() { syncControls(); recalc(); draw(); kick(); }
@@ -285,8 +297,11 @@ function recalc() {
     if (p[3] <= B && p[4] >= A) vis.push(i);
   }
   if (sel >= 0 && vis.indexOf(sel) < 0) { sel = -1; side.classList.remove('on'); }
-  cnt.textContent = '显示 ' + vis.length.toLocaleString('en-US') + ' / ' + N.toLocaleString('en-US') + ' 点';
+  if (glVis) glVis.set(vis);
+  var ct = '显示 ' + vis.length.toLocaleString('en-US') + ' / ' + N.toLocaleString('en-US') + ' 点';
+  if (ct !== lastCntText) { lastCntText = ct; cnt.textContent = ct; }
 }
+var lastCntText = '';
 sa.addEventListener('input', function () { stopPlay(); A = +sa.value; if (A > B) B = A; afterWindow(); });
 sb.addEventListener('input', function () { stopPlay(); B = +sb.value; if (B < A) A = B; afterWindow(); });
 
@@ -335,19 +350,82 @@ function drawGrid() {
   ctx.textAlign = 'left';
 }
 function drawRing(i) {
+  if (!ringEl) return;
+  if (i < 0 || !N || !W || !fitS) { ringEl.style.display = 'none'; return; }
   var p = PTS[i]; var X = toX(p[1]), Y = toY(p[2]);
   var sizeK = clamp(Math.pow(view.s / fitS, 0.32), 0.75, 2.4);
   var t = performance.now() / 560;
   var r = RADII[p[5]] * sizeK + 3.5 + 1.8 * Math.sin(t);
-  ctx.strokeStyle = '#b22222'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.92;
-  ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.globalAlpha = 1;
+  ringEl.style.display = 'block';
+  ringEl.style.left = X + 'px'; ringEl.style.top = Y + 'px';
+  ringEl.style.width = ringEl.style.height = (r * 2) + 'px';
 }
-function draw() {
-  if (!N || !W || !H) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, W, H);
-  drawGrid();
+/* ---- WebGL 点渲染：两万点位在 GPU 上画，交互 / 播放不再逐帧描两万个圆 ---- */
+function rgbOf(hex) {
+  hex = hex.replace('#', '');
+  return [parseInt(hex.substr(0, 2), 16) / 255, parseInt(hex.substr(2, 2), 16) / 255, parseInt(hex.substr(4, 2), 16) / 255];
+}
+function initGL() {
+  if (!glCv) return false;
+  try {
+    gl = glCv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false });
+  } catch (e) { gl = null; }
+  if (!gl) return false;
+  glU32 = false;
+  if (N > 65535) { if (!gl.getExtension('OES_element_index_uint')) { gl = null; return false; } glU32 = true; }
+  var vs = 'attribute vec2 a_p;attribute float a_r;attribute vec3 a_c;uniform vec2 u_view;uniform vec2 u_map;uniform float u_s;uniform float u_sk;uniform float u_dpr;uniform float u_maxpt;varying vec3 v_c;void main(){float x=(a_p.x-u_view.x)*u_s+u_map.x*0.5;float y=u_map.y*0.5-(a_p.y-u_view.y)*u_s;gl_Position=vec4(x/u_map.x*2.0-1.0,1.0-y/u_map.y*2.0,0.0,1.0);gl_PointSize=clamp(a_r*u_sk*u_dpr*2.0,1.0,u_maxpt);v_c=a_c;}';
+  var fs = 'precision mediump float;varying vec3 v_c;uniform float u_alpha;void main(){vec2 d=gl_PointCoord-vec2(0.5);float r2=dot(d,d);if(r2>0.25)discard;float a=clamp((0.25-r2)*36.0,0.0,1.0);gl_FragColor=vec4(v_c,u_alpha*a);}';
+  function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  try {
+    var prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    glProg = prog;
+  } catch (e) { gl = null; return false; }
+  glLoc = {
+    a_p: gl.getAttribLocation(glProg, 'a_p'), a_r: gl.getAttribLocation(glProg, 'a_r'), a_c: gl.getAttribLocation(glProg, 'a_c'),
+    u_view: gl.getUniformLocation(glProg, 'u_view'), u_map: gl.getUniformLocation(glProg, 'u_map'), u_s: gl.getUniformLocation(glProg, 'u_s'),
+    u_sk: gl.getUniformLocation(glProg, 'u_sk'), u_dpr: gl.getUniformLocation(glProg, 'u_dpr'), u_maxpt: gl.getUniformLocation(glProg, 'u_maxpt'), u_alpha: gl.getUniformLocation(glProg, 'u_alpha')
+  };
+  var arr = new Float32Array(N * 6);
+  for (var i = 0; i < N; i++) {
+    var p = PTS[i], c = rgbOf(CATS[p[8]][1]), o = i * 6;
+    arr[o] = p[1]; arr[o + 1] = p[2]; arr[o + 2] = RADII[p[5]];
+    arr[o + 3] = c[0]; arr[o + 4] = c[1]; arr[o + 5] = c[2];
+  }
+  glVbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glVbo); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+  glIbo = gl.createBuffer();
+  glVis = glU32 ? new Uint32Array(N) : new Uint16Array(N);
+  try { var rng = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); if (rng && rng[1]) glMaxPt = Math.min(128, rng[1]); } catch (e) {}
+  glReady = true; glCv.style.display = 'block';
+  return true;
+}
+function drawGL() {
+  gl.viewport(0, 0, glCv.width, glCv.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!vis.length) return;
+  gl.useProgram(glProg);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  var sizeK = clamp(Math.pow(view.s / fitS, 0.32), 0.75, 2.4);
+  gl.uniform2f(glLoc.u_view, view.cx, view.cy);
+  gl.uniform2f(glLoc.u_map, W, H);
+  gl.uniform1f(glLoc.u_s, view.s);
+  gl.uniform1f(glLoc.u_sk, sizeK);
+  gl.uniform1f(glLoc.u_dpr, dpr);
+  gl.uniform1f(glLoc.u_maxpt, glMaxPt);
+  gl.uniform1f(glLoc.u_alpha, 0.78);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glVbo);
+  gl.enableVertexAttribArray(glLoc.a_p); gl.vertexAttribPointer(glLoc.a_p, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(glLoc.a_r); gl.vertexAttribPointer(glLoc.a_r, 1, gl.FLOAT, false, 24, 8);
+  gl.enableVertexAttribArray(glLoc.a_c); gl.vertexAttribPointer(glLoc.a_c, 3, gl.FLOAT, false, 24, 12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glIbo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, glVis.subarray(0, vis.length), gl.DYNAMIC_DRAW);
+  gl.drawElements(gl.POINTS, vis.length, glU32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+}
+function draw2D() {
   var sizeK = clamp(Math.pow(view.s / fitS, 0.32), 0.75, 2.4);
   for (var c = 0; c < CATS.length; c++) {
     if (!catsOn[c]) continue;
@@ -364,7 +442,26 @@ function draw() {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-  if (sel >= 0) drawRing(sel);
+}
+var lastBaseKey = '';
+function draw() {
+  if (!N || !W || !H) return;
+  if (!glReady) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, W, H);
+    drawGrid(); draw2D(); drawRing(sel);
+    return;
+  }
+  /* 2D 层只画纸底+经纬网，视图没变就不重绘（播放/选中动画期间 2D 画布保持静止，不占合成器） */
+  var key = W + '|' + H + '|' + dpr + '|' + view.cx + '|' + view.cy + '|' + view.s;
+  if (key !== lastBaseKey) {
+    lastBaseKey = key;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#f6f1e4'; ctx.fillRect(0, 0, W, H);
+    drawGrid();
+  }
+  drawGL();
+  drawRing(sel);
 }
 
 /* ---------- 视图 ---------- */
@@ -646,6 +743,7 @@ function resize() {
   W = wrap.clientWidth; H = wrap.clientHeight;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (glCv) { glCv.width = cv.width; glCv.height = cv.height; }
   if (!N || !fitS) return;
   draw();
 }
@@ -668,6 +766,8 @@ function init(data) {
   W = wrap.clientWidth; H = wrap.clientHeight;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (glCv) { glCv.width = cv.width; glCv.height = cv.height; }
+  if (!glReady) initGL();
   computeFit();
   syncControls(); recalc(); draw();
   try {
@@ -678,6 +778,7 @@ function init(data) {
 function fail() { cnt.textContent = '点位数据载入失败，请刷新重试'; cnt.classList.add('flash'); }
 function boot() {
   if (window.__YD_UNLOCK__) {
+    if (window.__YD_UNLOCK__.prefetch) window.__YD_UNLOCK__.prefetch('/tongjian/data/atlas_points.json.enc');
     window.__YD_UNLOCK__.loadJSON('/tongjian/data/atlas_points.json.enc').then(init).catch(fail);
   } else {
     fetch('/tongjian/data/atlas_points.json').then(function (r) {
