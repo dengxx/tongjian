@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN" data-yd="1dc403433c57">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日 · 舆地通鉴</title>
+<meta name="description" content="舆地通鉴每日页：今日一书与今日地名猜猜，每天一件古籍、一道地名年代题。">
+<link rel="canonical" href="https://dengxx.github.io/tongjian/daily.html">
+<meta property="og:site_name" content="舆地通鉴">
+<meta property="og:locale" content="zh-CN">
+<meta property="og:title" content="每日">
+<meta property="og:description" content="舆地通鉴每日页：今日一书与今日地名猜猜，每天一件古籍、一道地名年代题。">
+<link rel="stylesheet" href="/tongjian/base.css">
+<style>
+.dy-date{color:var(--zhu);letter-spacing:.1em}
+.dy-title{font-size:30px;font-weight:700;color:var(--title);letter-spacing:.06em;
+margin:2px 0 10px;line-height:1.4}
+.dy-meta{display:flex;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--dim);
+margin-bottom:8px}
+.dy-dot{margin:0 8px;color:var(--hair)}
+.dy-badge{display:inline-block;font-size:11px;color:var(--zhu);
+border:1px solid rgba(178,34,34,.35);border-radius:3px;padding:0 6px;
+letter-spacing:.1em;white-space:nowrap}
+.dy-ch{color:var(--faint)}
+.dy-line{font-size:14px;color:var(--faint);margin:0 0 16px}
+.dy-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:4px}
+.dy-actions-c{justify-content:center}
+.dy-go{display:inline-block;font-size:13px;color:var(--zhu);text-decoration:none;
+border:1px solid rgba(178,34,34,.45);border-radius:3px;padding:4px 14px;
+letter-spacing:.15em}
+.dy-go:hover{background:rgba(178,34,34,.06)}
+.dy-btn{font-size:13px;font-family:inherit;color:var(--dim);background:transparent;
+border:1px solid var(--hair);border-radius:3px;padding:4px 14px;cursor:pointer;
+letter-spacing:.15em}
+.dy-btn:hover{color:var(--zhu);border-color:var(--zhu)}
+.dy-fbtxt{font-size:12px;color:var(--zhu)}
+.dy-qname{font-size:36px;font-weight:700;color:var(--title);text-align:center;
+letter-spacing:.12em;margin:8px 0 0;line-height:1.3}
+.dy-qtype{display:inline-block;font-size:11px;color:var(--qing);
+border:1px solid rgba(46,89,132,.4);border-radius:3px;padding:0 6px;
+letter-spacing:.1em;vertical-align:10px;margin-left:8px}
+.dy-p{text-align:center;font-size:12px;color:var(--dim);margin:2px 0 0}
+.dy-qq{text-align:center;font-size:14px;color:var(--dim);margin:10px 0 14px;
+letter-spacing:.1em}
+.dy-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.dy-opt{font-size:15px;font-family:inherit;min-width:104px;padding:9px 16px;
+color:var(--ink);background:var(--paper);border:1px solid var(--hair);
+border-radius:4px;cursor:pointer;letter-spacing:.06em;
+transition:border-color .15s,color .15s,background .15s}
+.dy-opt:not(:disabled):hover{border-color:var(--zhu);color:var(--zhu)}
+.dy-opt:disabled{cursor:default;opacity:.6}
+.dy-opt.ok,.dy-opt.bad{opacity:1}
+.dy-opt.ok{border-color:#2e7d43;color:#2e7d43;background:rgba(46,125,67,.08)}
+.dy-opt.bad{border-color:var(--zhu);color:var(--zhu);background:rgba(178,34,34,.08)}
+.dy-fb{min-height:26px;text-align:center;font-size:14px;margin-top:14px;
+letter-spacing:.06em}
+.dy-fb.good{color:#2e7d43}
+.dy-fb.err{color:var(--zhu)}
+.dy-entry-row{margin-top:12px}
+@media (max-width:560px){
+.dy-title{font-size:24px}.dy-qname{font-size:28px}.dy-opt{min-width:88px}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 每日", "description": "舆地通鉴每日页：今日一书与今日地名猜猜，每天一件古籍、一道地名年代题。", "url": "https://dengxx.github.io/tongjian/daily.html", "inLanguage": "zh-CN"}</script>
+</head>
+<body>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/articles.html">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
+<main class="site-main">
+<div class="page-head">
+  <div class="pk">YUDI TONGJIAN</div>
+  <h1>每日</h1>
+  <div class="pd">今日一书 · 今日地名猜猜<span class="dy-date" id="daily-date"></span></div>
+</div>
+<section class="card" id="card-book">
+  <h2>今日一书</h2>
+  <div class="empty" id="book-empty" hidden>今日书目尚未生成</div>
+  <div id="book-body">
+    <div class="dy-title" id="bk-title"></div>
+    <div class="dy-meta" id="bk-meta"></div>
+    <div class="dy-line" id="bk-line"></div>
+    <div class="dy-actions">
+      <a class="dy-go" id="bk-link" href="/tongjian/library.html">去书库 →</a>
+      <button type="button" class="dy-btn" id="bk-share" hidden>分享卡片</button>
+      <span class="dy-fbtxt" id="bk-share-fb"></span>
+    </div>
+  </div>
+</section>
+<section class="card" id="card-quiz">
+  <h2>今日地名猜猜</h2>
+  <div class="empty" id="quiz-empty" hidden>今日题目尚未生成</div>
+  <div id="quiz-body">
+    <div class="dy-qname" id="qz-name"></div>
+    <div class="dy-p" id="qz-p"></div>
+    <div class="dy-qq">它设立于哪一年？</div>
+    <div class="dy-opts" id="qz-opts"></div>
+    <div class="dy-fb" id="qz-fb"></div>
+    <div class="dy-actions dy-actions-c dy-entry-row">
+      <a class="dy-go" id="qz-entry" href="/tongjian/place/" hidden>词条全文 →</a>
+      <button type="button" class="dy-btn" id="qz-again" hidden>换一题</button>
+    </div>
+  </div>
+</section>
+<script src="/tongjian/data/daily.js"></script>
+<script>(function(){
+"use strict";
+var D = window.DAILY || null;
+var DYN = [["夏", -2070, -1600], ["商", -1600, -1046], ["西周", -1046, -771], ["春秋", -770, -476], ["战国", -475, -221], ["秦", -221, -207], ["西汉", -202, 8], ["新莽", 9, 23], ["东汉", 25, 220], ["三国", 220, 280], ["西晋", 265, 316], ["东晋", 317, 420], ["南北朝", 420, 589], ["隋", 581, 618], ["唐", 618, 907], ["五代", 907, 960], ["北宋", 960, 1127], ["南宋", 1127, 1279], ["元", 1271, 1368], ["明", 1368, 1644], ["清", 1644, 1912], ["民国", 1912, 1949]];  /* 22 朝代断代表（与 tools/site_kit.py DYNASTIES 同源，(名,起,止)，负年=公元前） */
+var ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return ESC[c]; }); }
+function $(id){ return document.getElementById(id); }
+function dynOf(y){
+  for(var i=0;i<DYN.length;i++){ if(y>=DYN[i][1] && y<=DYN[i][2]) return DYN[i][0]; }
+  return y < DYN[0][1] ? "上古" : "";
+}
+function yrLabel(y){ y=+y; return y<0 ? "前"+(-y) : String(y); }
+function fmtChars(n){
+  n=+n||0;
+  if(!n) return "";
+  if(n>=1e8) return (n/1e8).toFixed(1).replace(/\.0$/,"")+"亿字";
+  if(n>=1e4) return (n/1e4).toFixed(1).replace(/\.0$/,"")+"万字";
+  return n+"字";
+}
+
+/* ---------- 今日一书 ---------- */
+function renderBook(b){
+  if(!b || !b[0]){ $("book-body").hidden=true; $("book-empty").hidden=false; return; }
+  $("bk-title").textContent = b[0];
+  var segs=[];
+  if(b[1]) segs.push('<span class="dy-badge">'+esc(b[1])+'</span>');
+  if(b[2]>0) segs.push('<span>'+b[2]+'年</span>');
+  var ch=fmtChars(b[3]);
+  if(ch) segs.push('<span class="dy-ch">'+ch+'</span>');
+  $("bk-meta").innerHTML = segs.join('<span class="dy-dot"> · </span>');
+  $("bk-line").textContent = b[4] || "";
+  $("bk-link").href = "/tongjian/library.html?q=" + encodeURIComponent(b[0]);
+  $("bk-share").hidden = false;
+}
+
+/* ---------- 分享卡片（/tongjian/assets/cardgen.js → window.YD.makeCard） ---------- */
+function shareCard(){
+  if(!D || !D.book || !D.book[0]) return;
+  var b=D.book, lines=[];
+  if(b[4]) lines.push(b[4]);
+  if(quiz) lines.push("地名猜猜：" + quiz.name + " · 设立于 " + yrLabel(quiz.beg) + "年");
+  if(!lines.length) lines.push("舆地通鉴 · 每日一书");
+  var opts={ title:b[0], sub:(b[1]?b[1]+" · ":"")+(D.date||""), lines:lines, footer:"舆地通鉴 · 每日" };
+  if(window.YD && window.YD.makeCard){ window.YD.makeCard(opts); return; }
+  var s=document.createElement("script");
+  s.src="/tongjian/assets/cardgen.js";
+  s.onload=function(){ if(window.YD && window.YD.makeCard) window.YD.makeCard(opts); };
+  s.onerror=function(){ $("bk-share-fb").textContent="卡片组件加载失败"; };
+  document.head.appendChild(s);
+}
+
+/* ---------- 今日地名猜猜 ---------- */
+var quiz=null, answered=false, shardPool=null;
+
+function renderQuiz(q){
+  quiz=q; answered=false;
+  var badge = q.type ? '<span class="dy-qtype">'+esc(q.type)+'</span>' : "";
+  $("qz-name").innerHTML = esc(q.name)+badge;
+  $("qz-p").textContent = q.p ? "今地约在：" + q.p : "";
+  var box=$("qz-opts"); box.innerHTML="";
+  (q.options||[]).forEach(function(y){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="dy-opt"; btn.textContent=yrLabel(y)+"年";
+    btn.setAttribute("data-y", String(y));
+    btn.addEventListener("click", function(){ answer(y, btn); });
+    box.appendChild(btn);
+  });
+  var fb=$("qz-fb"); fb.textContent=""; fb.className="dy-fb";
+  $("qz-entry").hidden=true;
+}
+
+function answer(y, btn){
+  if(answered || !quiz) return;
+  answered=true;
+  var btns=$("qz-opts").querySelectorAll(".dy-opt"), i;
+  for(i=0;i<btns.length;i++) btns[i].disabled=true;
+  var fb=$("qz-fb");
+  $("qz-entry").href = "/tongjian/place/" + encodeURIComponent(quiz.name) + "/";
+  if(y === quiz.beg){
+    btn.className="dy-opt ok";
+    var d = dynOf(quiz.beg);
+    fb.textContent = d ? "答对了！这是" + d + "的事" : "答对了！";
+    fb.className="dy-fb good";
+    $("qz-entry").hidden=false;
+  }else{
+    btn.className="dy-opt bad";
+    for(i=0;i<btns.length;i++){
+      if(+btns[i].getAttribute("data-y") === quiz.beg) btns[i].className="dy-opt ok";
+    }
+    fb.textContent = "不对，正确答案是 " + yrLabel(quiz.beg) + "年";
+    fb.className="dy-fb err";
+  }
+}
+
+/* ---------- 换一题（place_shards/place_0.js → window.PLACE_SHARDS） ---------- */
+function collectShards(){
+  var out=[];
+  (window.PLACE_SHARDS||[]).forEach(function(sh){
+    if(!sh) return;
+    for(var k in sh){
+      if(!Object.prototype.hasOwnProperty.call(sh,k)) continue;
+      var v=sh[k];
+      if(!v || !(v instanceof Array) || v.length<3) continue;
+      if(typeof v[1]!=="number" || typeof v[2]!=="number") continue;
+      out.push({name:k, beg:v[1], end:v[2], type:v[0]||"", p:v[3]||""});
+    }
+  });
+  return out.filter(function(e){
+    return e.beg!==0 && e.end>=e.beg && e.name.length>=2 && e.name.length<=4;
+  });
+}
+function mkOpts(beg){
+  var set=[beg], w=300, spins=0, i, j, t;
+  while(set.length<4){
+    if(++spins>500){ w*=2; spins=0; }
+    var y=beg+Math.round((Math.random()*2-1)*w);
+    if(y!==beg && y!==0 && set.indexOf(y)<0) set.push(y);
+  }
+  for(i=set.length-1;i>0;i--){ j=(Math.random()*(i+1))|0; t=set[i]; set[i]=set[j]; set[j]=t; }
+  return set;
+}
+function pickFromShards(){
+  if(!shardPool || !shardPool.length) return;
+  for(var t=0;t<80;t++){
+    var e=shardPool[(Math.random()*shardPool.length)|0];
+    if(!e) continue;
+    renderQuiz({name:e.name, beg:e.beg, end:e.end, type:e.type, p:e.p, options:mkOpts(e.beg)});
+    return;
+  }
+}
+function loadShards(){
+  var btn=$("qz-again");
+  if(!window.fetch){ btn.hidden=true; return; }
+  fetch("/tongjian/data/place_shards/place_0.js").then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.text();
+  }).then(function(t){
+    try{ (new Function(t))(); }catch(e){ throw e; }  /* 内容即 window.PLACE_SHARDS=…push(…) */
+    shardPool=collectShards();
+    btn.hidden=!(shardPool && shardPool.length);
+  }).catch(function(){
+    btn.hidden=true;  /* 404 / 断网 / 内容异常：隐藏换一题，只玩今日题 */
+  });
+}
+
+/* ---------- 启动 ---------- */
+function boot(){
+  $("daily-date").textContent = (D && D.date) ? " · " + D.date : "";
+  renderBook(D && D.book);
+  if(D && D.quiz && D.quiz.name && D.quiz.options && D.quiz.options.length===4){
+    renderQuiz(D.quiz);
+  }else{
+    $("quiz-body").hidden=true;
+    $("quiz-empty").hidden=false;
+  }
+  $("bk-share").addEventListener("click", shareCard);
+  $("qz-again").addEventListener("click", pickFromShards);
+  loadShards();
+}
+boot();
+})();
+</script>
+</main>
+
+<div class="site-foot">
+  <div>舆地通鉴 · 以古籍为证，从地名出发</div>
+  <div class="sf-links">
+    <a href="/tongjian/articles.html">文章</a><span>·</span>
+    <a href="/tongjian/library.html">书库</a><span>·</span>
+    <a href="/tongjian/place.html">地名</a><span>·</span>
+    <a href="/tongjian/atlas.html">地图</a>
+  </div>
+</div>
+
+<!--yd:1dc403433c57--></body>
+</html>

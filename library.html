@@ -50,11 +50,11 @@ white-space:nowrap;font-size:12px;color:var(--dim)}
 <div class="dyn-chips" id="dynChips"><button type="button" class="dchip on" data-dyn="">全部</button><button type="button" class="dchip" data-dyn="清">清</button><button type="button" class="dchip" data-dyn="明">明</button><button type="button" class="dchip" data-dyn="宋">宋</button><button type="button" class="dchip" data-dyn="南宋">南宋</button><button type="button" class="dchip" data-dyn="唐">唐</button><button type="button" class="dchip" data-dyn="元">元</button><button type="button" class="dchip" data-dyn="汉">汉</button><button type="button" class="dchip" data-dyn="晋">晋</button><button type="button" class="dchip" data-dyn="北魏">北魏</button><button type="button" class="dchip" data-dyn="清末">清末</button><button type="button" class="dchip" data-dyn="民国">民国</button><button type="button" class="dchip" data-dyn="先秦">先秦</button><button type="button" class="dchip" data-dyn="三国魏">三国魏</button><button type="button" class="dchip" data-dyn="东晋">东晋</button><button type="button" class="dchip" data-dyn="南朝">南朝</button><button type="button" class="dchip" data-dyn="南朝梁">南朝梁</button><button type="button" class="dchip" data-dyn="辽">辽</button><button type="button" class="dchip" data-dyn="南唐">南唐</button></div>
 <div class="rowlist" id="libList"></div>
 <div class="empty" id="libEmpty" hidden>没有匹配的书名</div>
-<script src="/tongjian/data/library_books.js"></script>
+<script src="/tongjian/assets/unlock.js"></script>
 <script>
 (function(){
 "use strict";
-var BOOKS = window.LIB_BOOKS || [];
+var BOOKS = [];
 var list = document.getElementById("libList");
 var empty = document.getElementById("libEmpty");
 var input = document.getElementById("lib-q");
@@ -150,7 +150,15 @@ window.addEventListener("scroll", function(){
 }, {passive: true});
 var q0 = getQ();
 if(q0) input.value = q0;
-refilter();
+/* 数据走加密通道：unlock.js（交互 armed）→ fetch .enc → AES-GCM 解密 */
+if(window.__YD_UNLOCK__){
+  window.__YD_UNLOCK__.loadJSON("/tongjian/data/library_books.js.enc")
+    .then(function(data){ BOOKS = data; refilter(); })
+    .catch(function(){
+      countEl.textContent = "数据载入失败";
+      empty.hidden = false;
+    });
+} else { refilter(); }
 })();
 </script>
 </main>

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜索 · 舆地通鉴</title>
+<meta name="description" content="舆地通鉴全站搜索：文章、地名、人物、书名一站式检索。">
+<link rel="canonical" href="https://dengxx.github.io/tongjian/search.html">
+<meta property="og:site_name" content="舆地通鉴">
+<meta property="og:locale" content="zh-CN">
+<meta property="og:title" content="搜索">
+<meta property="og:description" content="舆地通鉴全站搜索：文章、地名、人物、书名一站式检索。">
+<link rel="stylesheet" href="/tongjian/base.css">
+<style>
+.src-status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 18px}
+.src-badge{font-size:12px;color:var(--dim);background:var(--card);border:1px solid var(--hair);
+border-radius:999px;padding:2px 12px;letter-spacing:.08em}
+.src-badge.ok{color:var(--qing);border-color:rgba(46,89,132,.35)}
+.src-badge.busy{color:var(--zhu);border-color:rgba(178,34,34,.4)}
+.src-badge.off{opacity:.6}
+.gcard h2{margin:0 0 12px;font-size:16px;color:var(--title);letter-spacing:.2em}
+.gnone{color:var(--dim);font-size:13px;letter-spacing:.25em;padding:2px 0}
+.gmore{margin-top:10px;font-size:12px;color:var(--dim);letter-spacing:.12em}
+.hot-sec+.hot-sec{margin-top:18px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "舆地通鉴 · 搜索", "url": "https://dengxx.github.io/tongjian/search.html", "description": "舆地通鉴全站搜索：文章、地名、人物、书名一站式检索。", "inLanguage": "zh-CN"}</script>
+</head>
+<body>
+<nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/articles.html">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/articles.html">文章</a><a href="/tongjian/library.html">书库</a><a href="/tongjian/place.html">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html">地图</a><a href="/tongjian/search.html" class="on">搜索</a></div></div></nav>
+<main class="site-main">
+<div class="page-head"><div class="pk">YUDI TONGJIAN</div><h1>搜索</h1><div class="pd">文章 · 地名 · 人物 · 书名，一站式全站检索</div></div>
+<div class="searchbar"><input id="search-q" type="search" placeholder="输入关键词，如：长安 / 水经注 / 苏轼 / 沿革…" autocomplete="off" autofocus></div>
+<div class="src-status" id="src-status"></div>
+<div id="search-out" style="display:none"></div>
+<div class="card" id="search-hot" style="display:none"></div>
+<script src="data/pipeline_articles.js"></script>
+<script src="data/library_books.js"></script>
+<script>
+(function(){
+'use strict';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var DYN=[["夏", -2070, -1600], ["商", -1600, -1046], ["西周", -1046, -771], ["春秋", -770, -476], ["战国", -475, -221], ["秦", -221, -207], ["西汉", -202, 8], ["新莽", 9, 23], ["东汉", 25, 220], ["三国", 220, 280], ["西晋", 265, 316], ["东晋", 317, 420], ["南北朝", 420, 589], ["隋", 581, 618], ["唐", 618, 907], ["五代", 907, 960], ["北宋", 960, 1127], ["南宋", 1127, 1279], ["元", 1271, 1368], ["明", 1368, 1644], ["清", 1644, 1912], ["民国", 1912, 1949]];
+function dynName(y){for(var i=0;i<DYN.length;i++){var d=DYN[i];
+ if(y>=d[1]&&y<=d[2])return d[0];}return '';}
+function fmtYear(y){if(y==null||y===0||y==='')return '';
+ if(y<0)return '前'+(-y);return dynName(y)||String(y);}
+function fmtSpan(a,b){var s1=fmtYear(a),s2=fmtYear(b);
+ if(s1&&s2)return s1===s2?s1:s1+'—'+s2;return s1||s2;}
+function fmtLife(a,b){if(a==null&&b==null)return '生卒不详';
+ return (a==null?'?':String(a))+'—'+(b==null?'?':String(b));}
+function trunc(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,n)+'…':s;}
+function pick(arr,n){var a=arr.slice();
+ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];
+  a[i]=a[j];a[j]=t;}return a.slice(0,n);}
+var LIMIT=8;
+
+/* 源状态：idle=未加载 loading=加载中 ready=可用 empty=暂无数据 */
+var SRC={
+ art:{label:'文章',phase:'idle',count:0},
+ place:{label:'地名',phase:'idle',count:0},
+ person:{label:'人物',phase:'idle',count:0},
+ book:{label:'书库',phase:'idle',count:0}};
+var ORDER=['art','place','person','book'];
+
+/* 文章：首帧直接加载（window.PIPELINE_ARTICLES.categories[].articles[]） */
+var artIdx=[];
+try{
+ var pa=window.PIPELINE_ARTICLES;
+ if(pa&&Array.isArray(pa.categories)){
+  pa.categories.forEach(function(c){(c.articles||[]).forEach(function(a){
+   if(!a)return;
+   artIdx.push({t:a.title||'',tl:(a.title||'').toLowerCase(),s:a.summary||'',
+    sl:(a.summary||'').toLowerCase(),d:a.date||'',u:a.url||'#'});});});
+ }
+}catch(e){}
+SRC.art.count=artIdx.length;SRC.art.phase=artIdx.length?'ready':'empty';
+
+/* 书库：首帧直接加载（window.LIB_BOOKS=[书名,朝代,成书年,字数]） */
+var bookIdx=[];
+try{
+ var lb=window.LIB_BOOKS;
+ if(Array.isArray(lb)){lb.forEach(function(b){
+  if(!b||!b[0])return;
+  bookIdx.push({t:b[0],tl:b[0].toLowerCase(),d:b[1]||'',dl:(b[1]||'').toLowerCase()});});}
+}catch(e){}
+SRC.book.count=bookIdx.length;SRC.book.phase=bookIdx.length?'ready':'empty';
+
+/* 地名/人物分片索引：懒加载完成后构建 */
+var placeIdx=[],personIdx=[];
+function buildPlaceIdx(){
+ placeIdx=[];
+ var g=window.PLACE_SHARDS;
+ if(!Array.isArray(g))return;
+ g.forEach(function(sh){
+  if(!sh||typeof sh!=='object')return;
+  for(var n in sh){
+   if(!Object.prototype.hasOwnProperty.call(sh,n))continue;
+   var v=sh[n];if(!Array.isArray(v))continue;
+   placeIdx.push({n:n,nl:n.toLowerCase(),t:v[0]||'',b:v[1],e:v[2]});}});
+ placeIdx.sort(function(a,b){return a.n<b.n?-1:a.n>b.n?1:0;});
+}
+function buildPersonIdx(){
+ personIdx=[];
+ var g=window.PERSON_SHARDS;
+ if(!Array.isArray(g))return;
+ g.forEach(function(sh){
+  if(!sh||typeof sh!=='object')return;
+  for(var n in sh){
+   if(!Object.prototype.hasOwnProperty.call(sh,n))continue;
+   var v=sh[n];if(!Array.isArray(v))continue;
+   personIdx.push({n:n,nl:n.toLowerCase(),birth:v[0],death:v[1],dyn:v[2]||'',home:v[3]||''});}});
+ personIdx.sort(function(a,b){return a.n<b.n?-1:a.n>b.n?1:0;});
+}
+
+/* 分片懒加载：动态 script 注入，首帧不加载；onerror 与全局 undefined 均容错 */
+var FILES={place:["data/place_shards/place_0.js"],person:["data/person_shards/person_0.js", "data/person_shards/person_1.js", "data/person_shards/person_2.js"]};
+var GLOBALS={place:'PLACE_SHARDS',person:'PERSON_SHARDS'};
+var injected={};
+function ensureLoad(key){
+ var st=SRC[key];
+ if(st.phase!=='idle')return;
+ var files=FILES[key]||[];
+ if(!files.length){st.phase='empty';renderStatus();return;}
+ st.phase='loading';renderStatus();
+ var pending=files.length;
+ function settle(){
+  var g=window[GLOBALS[key]],n=0;
+  if(Array.isArray(g)){g.forEach(function(sh){
+   if(sh&&typeof sh==='object')n+=Object.keys(sh).length;});}
+  st.count=n;st.phase=n?'ready':'empty';
+  if(key==='place')buildPlaceIdx();else buildPersonIdx();
+  renderStatus();
+  if(input.value.trim())run();
+ }
+ files.forEach(function(src){
+  if(injected[src]){if(--pending===0)settle();return;}
+  injected[src]=true;
+  var s=document.createElement('script');
+  s.src=src;
+  s.onload=function(){if(--pending===0)settle();};
+  s.onerror=function(){if(--pending===0)settle();};
+  document.head.appendChild(s);
+ });
+}
+
+/* 四源过滤：子串匹配；文章 title+summary，地名/人物 name，书名 title+dynasty */
+function matchArt(q){var tot=0,head=[];
+ for(var i=0;i<artIdx.length;i++){var a=artIdx[i];
+  if(a.tl.indexOf(q)>=0||a.sl.indexOf(q)>=0){tot++;if(head.length<LIMIT)head.push(a);}}
+ return{items:head,total:tot};}
+function matchPlace(q){var tot=0,head=[];
+ for(var i=0;i<placeIdx.length;i++){var p=placeIdx[i];
+  if(p.nl.indexOf(q)>=0){tot++;if(head.length<LIMIT)head.push(p);}}
+ return{items:head,total:tot};}
+function matchPerson(q){var tot=0,head=[];
+ for(var i=0;i<personIdx.length;i++){var p=personIdx[i];
+  if(p.nl.indexOf(q)>=0){tot++;if(head.length<LIMIT)head.push(p);}}
+ return{items:head,total:tot};}
+function matchBook(q){var tot=0,head=[];
+ for(var i=0;i<bookIdx.length;i++){var b=bookIdx[i];
+  if(b.tl.indexOf(q)>=0||b.dl.indexOf(q)>=0){tot++;if(head.length<LIMIT)head.push(b);}}
+ return{items:head,total:tot};}
+
+/* 行渲染 */
+function row(href,rt,rd,rm){
+ return '<a class="rowitem" href="'+esc(href)+'"><span class="rt">'+esc(rt)+
+  '</span><span class="rd">'+esc(rd)+'</span>'+
+  (rm?'<span class="rm">'+esc(rm)+'</span>':'')+'</a>';}
+function artRow(a){return row(a.u,a.t,trunc(a.s,60),a.d);}
+function placeRow(p){return row('/tongjian/place/'+encodeURIComponent(p.n)+'/',
+ p.n,p.t,fmtSpan(p.b,p.e));}
+function personRow(p){var d=(p.dyn&&p.home)?p.dyn+' · '+p.home:(p.dyn||p.home||'');
+ return row('/tongjian/person/'+encodeURIComponent(p.n)+'/',p.n,d,fmtLife(p.birth,p.death));}
+function bookRow(b){return row('/tongjian/library.html?q='+encodeURIComponent(b.t),b.t,b.d,'');}
+var MATCHERS={art:matchArt,place:matchPlace,person:matchPerson,book:matchBook};
+var ROWFN={art:artRow,place:placeRow,person:personRow,book:bookRow};
+var LABEL={art:'文章',place:'地名',person:'人物',book:'书名'};
+
+/* DOM */
+var input=document.getElementById('search-q'),
+ statusBox=document.getElementById('src-status'),
+ out=document.getElementById('search-out'),
+ hot=document.getElementById('search-hot');
+
+function renderStatus(){
+ var h='';
+ ORDER.forEach(function(k){var st=SRC[k],cls='src-badge',txt;
+  if(st.phase==='ready'){cls+=' ok';txt=st.label+' · 已加载 '+st.count.toLocaleString();}
+  else if(st.phase==='loading'){cls+=' busy';txt=st.label+' · 加载中…';}
+  else{cls+=' off';txt=st.label+' · 暂无数据';}
+  h+='<span class="'+cls+'">'+esc(txt)+'</span>';});
+ statusBox.innerHTML=h;}
+
+function renderGroups(){
+ var q=input.value.trim().toLowerCase(),h='';
+ ORDER.forEach(function(k){
+  var phase=SRC[k].phase,m=MATCHERS[k](q);
+  h+='<section class="card gcard"><h2>'+LABEL[k]+'</h2>';
+  if(phase==='loading')h+='<div class="gnone">加载中…</div>';
+  else if(phase!=='ready'||!m.total)h+='<div class="gnone">无匹配</div>';
+  else{
+   h+='<div class="rowlist">'+m.items.map(ROWFN[k]).join('')+'</div>';
+   h+='<div class="gmore">共 '+m.total.toLocaleString()+' 条'+
+    (m.total>LIMIT?' · 显示前 '+LIMIT+' 条':'')+'</div>';}
+  h+='</section>';});
+ out.innerHTML=h;out.style.display='';}
+
+/* 空查询热门推荐：分片已就绪→随机地名+书名；未就绪→书名+文章 */
+function hotSection(title,items,fn){
+ if(!items.length)return '';
+ return '<div class="hot-sec"><h3>'+title+'</h3><div class="rowlist">'+
+  items.map(fn).join('')+'</div></div>';}
+function showHot(){
+ out.style.display='none';out.innerHTML='';
+ var inner='';
+ if(SRC.place.phase==='ready'&&placeIdx.length){
+  inner+=hotSection('随机地名',pick(placeIdx,LIMIT),placeRow);
+  inner+=hotSection('随机书名',pick(bookIdx,LIMIT),bookRow);
+ }else{
+  inner+=hotSection('随机书名',pick(bookIdx,LIMIT),bookRow);
+  inner+=hotSection('文章',pick(artIdx,LIMIT),artRow);
+ }
+ hot.innerHTML='<h2>热门推荐</h2>'+(inner||'<div class="gnone">数据加载中…</div>');
+ hot.style.display='';}
+
+/* 主流程：≥1 字触发，防抖 200ms；?q= 双向同步（replaceState） */
+function run(){
+ var s=input.value.trim();
+ try{history.replaceState(null,'',
+  location.pathname+(s?'?q='+encodeURIComponent(s):''));}catch(e){}
+ if(!s){showHot();renderStatus();return;}
+ if(SRC.place.phase==='idle')ensureLoad('place');
+ if(SRC.person.phase==='idle')ensureLoad('person');
+ hot.style.display='none';
+ renderGroups();renderStatus();}
+var timer=null;
+input.addEventListener('input',function(){
+ clearTimeout(timer);timer=setTimeout(run,200);});
+input.addEventListener('keydown',function(e){
+ if(e.key==='Enter'){clearTimeout(timer);run();}});
+
+renderStatus();
+var initQ='';
+try{initQ=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}
+if(initQ){input.value=initQ;run();}else{showHot();}
+})();
+</script>
+
+</main>
+
+<div class="site-foot">
+  <div>舆地通鉴 · 以古籍为证，从地名出发</div>
+  <div class="sf-links">
+    <a href="/tongjian/articles.html">文章</a><span>·</span>
+    <a href="/tongjian/library.html">书库</a><span>·</span>
+    <a href="/tongjian/place.html">地名</a><span>·</span>
+    <a href="/tongjian/atlas.html">地图</a>
+  </div>
+</div>
+
+</body>
+</html>
