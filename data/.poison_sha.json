@@ -1,8 +1,8 @@
 {
- "data/library_books.js": "54e9c2e674d25e986062e111a32ba3367162f676b0fef2d59c29752a83993759",
- "data/atlas_points.json": "b84ba59fc7aaea6008fe3fe70c0deb642e0fe0995ae3e9b32143b1052a8af10b",
- "data/place_shards/place_0.js": "2cc98c8390921b4d2d0c93d2e2bde78d49521105543420fad84c4b9d27681471",
- "data/person_shards/person_0.js": "0e42c227d5572d52d7e879a1cfe5201fee92af786309567546fe32860ac1df0d",
- "data/person_shards/person_1.js": "9a8e22b62f919f9cc244c00a5acf310d95de71a28d3c5eada32bc9da258f9914",
- "data/person_shards/person_2.js": "510b8280f886bc95c03a26f67035e4a4c40101214568001c1793ab0041a14e41"
+ "data/library_books.js": "758adceb7ba9749ff4c18bc2759d96e62186d1a7d0a23b4490bc6e4f66f0913a",
+ "data/atlas_points.json": "1e9b9abf0d0361fac48247b7a8cc8428f8c248cbd68d53fe160422abcfdc28ae",
+ "data/place_shards/place_0.js": "0e8db691305513ef9a702c2300c5328d4077295016aa300a81af71ecc0ce4119",
+ "data/person_shards/person_0.js": "21193fdf706d9e04c9e6eba27eb9e3c6876667d60faa31de90518e2f6f87b8ed",
+ "data/person_shards/person_1.js": "43d1e19c75b3721cbccbca5be23a8d193e050f5816fb620b9847fa42ae56279c",
+ "data/person_shards/person_2.js": "6178a8d38ae11b668e44f6f9103693e0d97b0490dcfd7d38e8b6cca4e72948da"
 }
