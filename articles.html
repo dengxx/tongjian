@@ -35,11 +35,11 @@ body{
 .count{margin-top:10px;font-size:12px;color:var(--dim);letter-spacing:.3em;text-indent:.3em}
 
 /* ---------- 书名地球：库藏古籍绕球缓转 ---------- */
-.globe-wrap{position:relative;width:min(560px,100%);height:280px;margin:8px auto 0}
+.globe-wrap{position:relative;width:min(480px,100%);height:240px;margin:8px auto 0}
 /* 旋转光晕：暖朱+淡金薄雾绕球缓转（80s 一周），衬纸面不抢字 */
 .globe-wrap::before{
   content:"";position:absolute;left:50%;top:50%;z-index:0;
-  width:min(86%,280px);aspect-ratio:1/1;transform:translate(-50%,-50%);
+  width:min(86%,260px);aspect-ratio:1/1;transform:translate(-50%,-50%);
   border-radius:50%;
   background:
     radial-gradient(closest-side,rgba(178,34,34,.09),rgba(178,34,34,0) 72%),
@@ -47,7 +47,7 @@ body{
 }
 .globe-wrap::after{
   content:"";position:absolute;left:50%;top:50%;z-index:0;
-  width:min(98%,320px);aspect-ratio:1/1;transform:translate(-50%,-50%);
+  width:min(98%,300px);aspect-ratio:1/1;transform:translate(-50%,-50%);
   border-radius:50%;
   background:conic-gradient(from 0deg,
     rgba(178,34,34,0) 0deg,rgba(178,34,34,.13) 40deg,rgba(178,34,34,0) 95deg,
@@ -58,15 +58,6 @@ body{
   animation:globe-halo 80s linear infinite;
 }
 @keyframes globe-halo{to{transform:translate(-50%,-50%) rotate(360deg)}}
-/* 轨道细环 + 环顶光点：随环缓缓公转（与光晕同向同速） */
-.globe-halo{
-  position:absolute;left:50%;top:50%;z-index:0;
-  width:min(94%,302px);aspect-ratio:1/1;transform:translate(-50%,-50%);
-  border:1px solid rgba(178,34,34,.14);border-radius:50%;
-  background:radial-gradient(circle at 50% 2px,
-    rgba(178,34,34,.42),rgba(178,34,34,0) 26px);
-  animation:globe-halo 80s linear infinite;
-}
 #bookGlobe{
   position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;
   cursor:grab;touch-action:pan-y;
@@ -78,7 +69,7 @@ body{
 }
 .brand-overlay::before{
   content:"";position:absolute;left:50%;top:50%;
-  width:175px;max-width:78%;height:250px;max-height:96%;
+  width:160px;max-width:78%;height:215px;max-height:96%;
   transform:translate(-50%,-50%);
   background:radial-gradient(closest-side,
     rgba(250,248,242,.99) 0%,rgba(250,248,242,.86) 38%,rgba(250,248,242,0) 78%);
@@ -145,15 +136,13 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   .paper{padding:22px 10px 30px}
   .brand{font-size:26px}
   .art-title{font-size:20px}
-  .globe-wrap{height:215px}
-  .globe-wrap::before{width:min(84%,210px)}
-  .globe-wrap::after{width:min(96%,240px)}
-  .globe-halo{width:min(96%,240px)}
+  .globe-wrap{height:190px}
+  .globe-wrap::before{width:min(84%,200px)}
+  .globe-wrap::after{width:min(96%,225px)}
   .count{font-size:11px;letter-spacing:.15em;text-indent:.15em}
 }
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important}
-  .globe-wrap::after{animation:none !important}
 }
 </style>
   <link rel="canonical" href="https://dengxx.github.io/tongjian/articles.html">
@@ -170,7 +159,6 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   <header class="head">
     <div class="kicker">古籍 · 地名 · 人文 · 故事</div>
     <div class="globe-wrap" id="globeWrap">
-      <div class="globe-halo" aria-hidden="true"></div>
       <canvas id="bookGlobe" role="img" aria-label="由库藏古籍书名组成的旋转书球" title="拖动可拨动书球"></canvas>
       <div class="brand-overlay">
         <h1 class="brand">舆地通鉴</h1>
@@ -314,9 +302,6 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   var ctx = canvas.getContext("2d");
   if (!T.length) return;
 
-  var reduce = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   /* 固定种子洗牌：同一版库球面取样一致 */
   function mulberry32(a) {
     return function () {
@@ -336,7 +321,7 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   var W = 0, H = 0, pts = [], N = 0;
   function buildPoints() {
     var w = wrap.clientWidth || 640;
-    N = Math.min(T.length, w >= 560 ? 92 : 70);
+    N = Math.min(T.length, w >= 560 ? 80 : 60);
     pts = [];
     var GA = Math.PI * (3 - Math.sqrt(5)); /* 斐波那契均匀布点 */
     for (var k = 0; k < N; k++) {
@@ -359,7 +344,7 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  var theta = 0.6, tilt = -0.21, BASE = 0.05, vel = 0;
+  var theta = 0.6, tilt = -0.21, BASE = 0.08, vel = 0;
   var FONT = '-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",sans-serif';
 
   function frame() {
@@ -397,7 +382,7 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   function loop(ts) {
     if (!prev) prev = ts;
     var dt = Math.min((ts - prev) / 1000, 0.1); prev = ts;
-    theta += (BASE + vel) * dt; /* 约两分多钟一圈，慢转 */
+    theta += (BASE + vel) * dt; /* 约 79 秒一圈，慢转 */
     vel *= Math.pow(0.05, dt);  /* 拖动惯性衰减 */
     if (Math.abs(vel) < 0.001) vel = 0;
     frame();
@@ -419,7 +404,6 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
     var dx = e.clientX - lastX; lastX = e.clientX;
     theta += dx * 0.0045;
     vel = Math.max(-1.2, Math.min(1.2, dx * 0.09));
-    if (reduce) frame();
   });
   function endDrag() { dragging = false; canvas.classList.remove("is-drag"); }
   canvas.addEventListener("pointerup", endDrag);
@@ -427,11 +411,10 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
 
   window.addEventListener("resize", function () {
     resize(); buildPoints();
-    if (reduce) frame();
   });
 
   resize(); buildPoints();
-  if (reduce) { frame(); } else { requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
