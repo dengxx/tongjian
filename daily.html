@@ -99,6 +99,7 @@ letter-spacing:.06em}
     </div>
   </div>
 </section>
+<script src="/tongjian/assets/unlock.js"></script>
 <script src="/tongjian/data/daily.js"></script>
 <script>(function(){
 "use strict";
@@ -233,6 +234,19 @@ function pickFromShards(){
 function loadShards(){
   var btn=$("qz-again");
   if(!window.fetch){ btn.hidden=true; return; }
+  function ready(){
+    shardPool=collectShards();
+    btn.hidden=!(shardPool && shardPool.length);
+  }
+  function fail(){ btn.hidden=true; }
+  /* 加密通道优先：unlock.js armed 后解密分片；无 unlock 降级明文（本地开发） */
+  if(window.__YD_UNLOCK__){
+    window.__YD_UNLOCK__.shards("place_shards",[]).then(function(shards){
+      window.PLACE_SHARDS=shards;
+      ready();
+    }).catch(fail);
+    return;
+  }
   fetch("/tongjian/data/place_shards/place_0.js").then(function(r){
     if(!r.ok) throw new Error("HTTP "+r.status);
     return r.text();
@@ -240,9 +254,7 @@ function loadShards(){
     try{ (new Function(t))(); }catch(e){ throw e; }  /* 内容即 window.PLACE_SHARDS=…push(…) */
     shardPool=collectShards();
     btn.hidden=!(shardPool && shardPool.length);
-  }).catch(function(){
-    btn.hidden=true;  /* 404 / 断网 / 内容异常：隐藏换一题，只玩今日题 */
-  });
+  }).catch(fail);
 }
 
 /* ---------- 启动 ---------- */
@@ -272,6 +284,8 @@ boot();
     <a href="/tongjian/place.html">地名</a><span>·</span>
     <a href="/tongjian/atlas.html">地图</a>
   </div>
+  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
+  © 2026 舆地通鉴</div>
 </div>
 
 <!--yd:1dc403433c57--></body>

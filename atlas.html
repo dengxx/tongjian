@@ -75,10 +75,12 @@ padding:4px 14px;letter-spacing:.15em}
 }
 </style>
 
+<script src="/tongjian/assets/unlock.js"></script>
 <script>
 (function () {
 'use strict';
-var DATA_URL = '/tongjian/data/atlas_points.json';
+/* 数据走加密通道：unlock.js（交互 armed）→ fetch .enc → AES-GCM 解密；
+   无 unlock 时降级明文 json（本地未跑 protect_data.py 的开发场景） */
 /* 朝代断代：与 tools/site_kit.py DYNASTIES 同表（构建时注入） */
 var DYN = [["夏", -2070, -1600], ["商", -1600, -1046], ["西周", -1046, -771], ["春秋", -770, -476], ["战国", -475, -221], ["秦", -221, -207], ["西汉", -202, 8], ["新莽", 9, 23], ["东汉", 25, 220], ["三国", 220, 280], ["西晋", 265, 316], ["东晋", 317, 420], ["南北朝", 420, 589], ["隋", 581, 618], ["唐", 618, 907], ["五代", 907, 960], ["北宋", 960, 1127], ["南宋", 1127, 1279], ["元", 1271, 1368], ["明", 1368, 1644], ["清", 1644, 1912], ["民国", 1912, 1949]];
 /* 分级样式 [半径px, 颜色]：rank0 最深最大 → rank7 最浅最小 */
@@ -108,13 +110,24 @@ var chips = {};       // dyn name -> element
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
 /* ---------- 载入 ---------- */
-fetch(DATA_URL).then(function (r) {
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
-}).then(init).catch(function (e) {
-  cnt.textContent = '点位数据载入失败';
-  cnt.className = 'ab-badge flash';
-});
+function boot() {
+  if (window.__YD_UNLOCK__) {
+    window.__YD_UNLOCK__.loadJSON('/tongjian/data/atlas_points.json.enc')
+      .then(init).catch(function () {
+        cnt.textContent = '点位数据载入失败';
+        cnt.className = 'ab-badge flash';
+      });
+  } else {
+    fetch('/tongjian/data/atlas_points.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(init).catch(function () {
+      cnt.textContent = '点位数据载入失败';
+      cnt.className = 'ab-badge flash';
+    });
+  }
+}
+boot();
 
 function init(data) {
   PTS = data; N = PTS.length;
@@ -550,6 +563,8 @@ function zoomAt(mx, my, f) {
     <a href="/tongjian/place.html">地名</a><span>·</span>
     <a href="/tongjian/atlas.html">地图</a>
   </div>
+  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
+  © 2026 舆地通鉴</div>
 </div>
 
 <!--yd:19122e14ce34--></body>

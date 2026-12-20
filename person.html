@@ -51,17 +51,12 @@ padding:8px 0;line-height:1.7}
   <div class="rowlist" id="p-list"></div>
   <div class="empty" id="p-empty" hidden>未找到匹配的人物</div>
 </section>
-<script defer src="/tongjian/data/person_shards/person_0.js"></script>
-<script defer src="/tongjian/data/person_shards/person_1.js"></script>
-<script defer src="/tongjian/data/person_shards/person_2.js"></script>
+<script src="/tongjian/assets/unlock.js"></script>
 <script>
 (function(){
 "use strict";
 function init(){
-  var IDX={};
-  (window.PERSON_SHARDS||[]).forEach(function(o){
-    for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))IDX[k]=o[k];}
-  });
+  load(function(IDX){
   var MAXSHOW=200, timer=null, curDyn='';
   var qEl=document.getElementById('p-q');
   var chipsBox=document.getElementById('p-chips');
@@ -112,9 +107,21 @@ function init(){
   });
   qEl.addEventListener('input',function(){
     clearTimeout(timer);timer=setTimeout(render,150);});
-  var qs='';
-  try{qs=new URLSearchParams(location.search).get('q')||'';}catch(e){}
-  if(qs){qEl.value=qs;render();}
+    var qs='';
+    try{qs=new URLSearchParams(location.search).get('q')||'';}catch(e){}
+    if(qs){qEl.value=qs;render();}
+  });
+  function load(ready){
+    var IDX={};
+    function gather(shards){shards.forEach(function(o){
+      for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))IDX[k]=o[k];}});
+      ready(IDX);}
+    /* 加密通道：unlock.js armed 后 fetch .enc 解密；无 unlock 降级明文分片 */
+    if(window.__YD_UNLOCK__){
+      window.__YD_UNLOCK__.shards('person_shards',[]).then(gather)
+      .catch(function(){countEl.textContent='数据载入失败';emptyEl.hidden=false;});
+    }else{gather(window.PERSON_SHARDS||[]);}
+  }
 }
 if(document.readyState==='loading'){
   document.addEventListener('DOMContentLoaded',init);
@@ -131,6 +138,8 @@ if(document.readyState==='loading'){
     <a href="/tongjian/place.html">地名</a><span>·</span>
     <a href="/tongjian/atlas.html">地图</a>
   </div>
+  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
+  © 2026 舆地通鉴</div>
 </div>
 
 <!--yd:4fae991c5d4e--></body>

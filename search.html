@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-yd="8802dce05666">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,8 +33,8 @@ border-radius:999px;padding:2px 12px;letter-spacing:.08em}
 <div class="src-status" id="src-status"></div>
 <div id="search-out" style="display:none"></div>
 <div class="card" id="search-hot" style="display:none"></div>
+<script src="/tongjian/assets/unlock.js"></script>
 <script src="data/pipeline_articles.js"></script>
-<script src="data/library_books.js"></script>
 <script>
 (function(){
 'use strict';
@@ -76,23 +76,30 @@ try{
 }catch(e){}
 SRC.art.count=artIdx.length;SRC.art.phase=artIdx.length?'ready':'empty';
 
-/* 书库：首帧直接加载（window.LIB_BOOKS=[书名,朝代,成书年,字数]） */
+/* 书库：加密通道加载（unlock armed 后 fetch .enc）；无 unlock 降级 window.LIB_BOOKS */
 var bookIdx=[];
-try{
- var lb=window.LIB_BOOKS;
- if(Array.isArray(lb)){lb.forEach(function(b){
-  if(!b||!b[0])return;
-  bookIdx.push({t:b[0],tl:b[0].toLowerCase(),d:b[1]||'',dl:(b[1]||'').toLowerCase()});});}
-}catch(e){}
-SRC.book.count=bookIdx.length;SRC.book.phase=bookIdx.length?'ready':'empty';
+function loadBooks(){
+ function done(lb){
+  try{
+   if(Array.isArray(lb)){lb.forEach(function(b){
+    if(!b||!b[0])return;
+    bookIdx.push({t:b[0],tl:b[0].toLowerCase(),d:b[1]||'',dl:(b[1]||'').toLowerCase()});});}
+  }catch(e){}
+  SRC.book.count=bookIdx.length;SRC.book.phase=bookIdx.length?'ready':'empty';
+  renderStatus();
+  if(input.value.trim())run();
+ }
+ if(window.__YD_UNLOCK__){
+  window.__YD_UNLOCK__.loadJSON('/tongjian/data/library_books.js.enc')
+   .then(done).catch(function(){SRC.book.phase='empty';renderStatus();});
+ }else{done(window.LIB_BOOKS);}
+}
 
-/* 地名/人物分片索引：懒加载完成后构建 */
+/* 地名/人物分片索引：懒加载完成后构建（shards 参数 = 分片对象数组） */
 var placeIdx=[],personIdx=[];
-function buildPlaceIdx(){
+function buildPlaceIdx(shards){
  placeIdx=[];
- var g=window.PLACE_SHARDS;
- if(!Array.isArray(g))return;
- g.forEach(function(sh){
+ (shards||[]).forEach(function(sh){
   if(!sh||typeof sh!=='object')return;
   for(var n in sh){
    if(!Object.prototype.hasOwnProperty.call(sh,n))continue;
@@ -100,11 +107,9 @@ function buildPlaceIdx(){
    placeIdx.push({n:n,nl:n.toLowerCase(),t:v[0]||'',b:v[1],e:v[2]});}});
  placeIdx.sort(function(a,b){return a.n<b.n?-1:a.n>b.n?1:0;});
 }
-function buildPersonIdx(){
+function buildPersonIdx(shards){
  personIdx=[];
- var g=window.PERSON_SHARDS;
- if(!Array.isArray(g))return;
- g.forEach(function(sh){
+ (shards||[]).forEach(function(sh){
   if(!sh||typeof sh!=='object')return;
   for(var n in sh){
    if(!Object.prototype.hasOwnProperty.call(sh,n))continue;
@@ -113,7 +118,7 @@ function buildPersonIdx(){
  personIdx.sort(function(a,b){return a.n<b.n?-1:a.n>b.n?1:0;});
 }
 
-/* 分片懒加载：动态 script 注入，首帧不加载；onerror 与全局 undefined 均容错 */
+/* 分片懒加载：加密通道（unlock shards）优先，动态 script 注入仅作降级 */
 var FILES={place:["data/place_shards/place_0.js"],person:["data/person_shards/person_0.js", "data/person_shards/person_1.js", "data/person_shards/person_2.js"]};
 var GLOBALS={place:'PLACE_SHARDS',person:'PERSON_SHARDS'};
 var injected={};
@@ -123,23 +128,31 @@ function ensureLoad(key){
  var files=FILES[key]||[];
  if(!files.length){st.phase='empty';renderStatus();return;}
  st.phase='loading';renderStatus();
- var pending=files.length;
- function settle(){
-  var g=window[GLOBALS[key]],n=0;
-  if(Array.isArray(g)){g.forEach(function(sh){
-   if(sh&&typeof sh==='object')n+=Object.keys(sh).length;});}
+ function settle(shards){
+  var n=0;(shards||[]).forEach(function(sh){
+   if(sh&&typeof sh==='object')n+=Object.keys(sh).length;});
   st.count=n;st.phase=n?'ready':'empty';
-  if(key==='place')buildPlaceIdx();else buildPersonIdx();
+  if(key==='place')buildPlaceIdx(shards);else buildPersonIdx(shards);
   renderStatus();
   if(input.value.trim())run();
  }
+ if(window.__YD_UNLOCK__){
+  window.__YD_UNLOCK__.shards(key==='place'?'place_shards':'person_shards',[])
+   .then(settle).catch(function(){st.count=0;st.phase='empty';renderStatus();});
+  return;
+ }
+ var pending=files.length;
+ function legacy(){
+  var g=window[GLOBALS[key]];
+  settle(Array.isArray(g)?g:[]);
+ }
  files.forEach(function(src){
-  if(injected[src]){if(--pending===0)settle();return;}
+  if(injected[src]){if(--pending===0)legacy();return;}
   injected[src]=true;
   var s=document.createElement('script');
   s.src=src;
-  s.onload=function(){if(--pending===0)settle();};
-  s.onerror=function(){if(--pending===0)settle();};
+  s.onload=function(){if(--pending===0)legacy();};
+  s.onerror=function(){if(--pending===0)legacy();};
   document.head.appendChild(s);
  });
 }
@@ -241,6 +254,7 @@ input.addEventListener('keydown',function(e){
  if(e.key==='Enter'){clearTimeout(timer);run();}});
 
 renderStatus();
+loadBooks();
 var initQ='';
 try{initQ=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}
 if(initQ){input.value=initQ;run();}else{showHot();}
@@ -257,7 +271,9 @@ if(initQ){input.value=initQ;run();}else{showHot();}
     <a href="/tongjian/place.html">地名</a><span>·</span>
     <a href="/tongjian/atlas.html">地图</a>
   </div>
+  <div class="sf-legal">站点数据经加工考订，受版权保护；未经许可请勿整站抓取或镜像。
+  © 2026 舆地通鉴</div>
 </div>
 
-</body>
+<!--yd:8802dce05666--></body>
 </html>
