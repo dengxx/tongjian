@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<title>舆地通鉴 · Pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script>(function(){addEventListener("load",function(){setTimeout(function(){var s=document.createElement("script");s.src="https://cloud.umami.is/script.js";s.setAttribute("data-website-id","e0fa1150-956b-4498-8068-fd3ede328bac");s.async=true;document.head.appendChild(s)},600)},{once:true})})();</script>
+</head>
+<body>
+<!-- W19c token 门：默认整页假 404；持 token（localStorage 或 ?t=/#t= 注入）经 WebCrypto 校验后放行 -->
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <div class="gate-404"><b>404</b>&nbsp;Not Found</div>
+    <div class="gate-sub">The requested URL was not found on this server.</div>
+    <div class="gate-form">
+      <input id="gatePass" type="password" autocomplete="off" spellcheck="false" aria-label="access token">
+      <button id="gateGo" type="button" aria-label="解锁">→</button>
+    </div>
+  </div>
+</div>
+<header class="hdr">
+  <div class="wrap hdr-row">
+    <div class="hdr-left">
+      <h1 class="brand">舆地通鉴<span class="brand-dot">·</span>Pipeline</h1>
+<p class="subtitle">古籍考据流水线 · 从地名出发的人物与故事 · 实时状态看板</p>
+    </div>
+    <div class="hdr-right">
+      <div id="conn" class="conn conn--unknown">
+        <span class="conn-dot"></span><span id="connText">连接中…</span>
+      </div>
+      <div id="updAt" class="upd-at">等待数据…</div>
+      <nav class="hdr-links">
+        <a href="#materialSection">素材图鉴</a>
+        <a href="articles.html">文章导航</a>
+        <a href="https://github.com/dengxx/tongjian" target="_blank" rel="noopener">站点仓库</a>
+        <a href="data/pipeline_status.js?t=meta" target="_blank" rel="noopener">数据源</a>
+        <a id="localPanelLink" href="http://127.0.0.1:8471/yudi_pipeline.html" target="_blank" rel="noopener" class="hidden">本地面板</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="banner" class="banner hidden"></section>
+
+  <section aria-label="关键指标">
+    <div id="kpiRow" class="kpi-row"></div>
+  </section>
+
+  <section aria-label="阶段流水线">
+    <h2 class="sec-title">阶段流水线<span class="sec-sub">L0 → V · 8 阶段</span></h2>
+    <div id="stageGrid" class="stage-grid"></div>
+  </section>
+
+  <section id="materialSection" aria-label="素材图鉴">
+    <div class="mat-head">
+      <h2 class="sec-title">素材图鉴<span class="sec-sub" id="matSub">13 维度 · 106 视角 · 逐条素材可查</span></h2>
+      <div class="mat-search">
+        <input id="matSearch" type="search" placeholder="搜标题 / 钩子 / 考据 / 引文…" autocomplete="off" spellcheck="false" aria-label="搜索素材">
+        <button id="matSearchClear" type="button" class="hidden" aria-label="清空搜索">×</button>
+      </div>
+    </div>
+    <div id="matStats" class="mat-stats"></div>
+    <div id="matDims" class="mat-dims" role="tablist" aria-label="素材维度"></div>
+    <div class="mat-lensbar">
+      <span class="mat-lenslabel" title="同一批素材换 6 种问法：时代 / 地域 / 体裁 / 母题 / 成色 / 出处">换个读法</span>
+      <div id="matLenses" class="mat-lenses" role="tablist" aria-label="素材读法"></div>
+    </div>
+    <div id="matLensGroups" class="mat-lensgroups" role="tablist" aria-label="读法切片"></div>
+    <div id="matTypes" class="mat-types" role="tablist" aria-label="素材视角"></div>
+    <div id="matListHead" class="mat-listhead"></div>
+    <div id="matList" class="mat-list"></div>
+    <div id="matMoreWrap" class="mat-more-wrap hidden"></div>
+  </section>
+
+  <section aria-label="指标趋势">
+    <div class="trend-head">
+      <h2 class="sec-title">趋势<span class="sec-sub" id="trendSub">从 pipeline_history 采样取数</span></h2>
+      <div id="trendRange" class="range-switch" role="group" aria-label="趋势时间范围">
+        <button type="button" data-range="12h">12 小时</button>
+        <button type="button" data-range="24h">24 小时</button>
+        <button type="button" data-range="all" class="on">全部</button>
+      </div>
+    </div>
+    <div id="trendGrid" class="trend-grid"></div>
+  </section>
+
+  <div class="cols">
+    <section class="col-events" aria-label="事件流">
+      <h2 class="sec-title">事件流<span class="sec-sub">最近 40 条 · 新在上</span></h2>
+      <ol id="eventList" class="event-list"></ol>
+    </section>
+    <section class="col-hist" aria-label="历史趋势">
+      <h2 class="sec-title">历史趋势<span class="sec-sub">全史采样（较早样本自动抽稀）</span></h2>
+      <div id="histCharts" class="hist"></div>
+      <div id="stageStrip" class="stage-strip"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap" id="ftrBody">数据源 实时通道（GitHub API 解析 live 分支 commit sha → raw JSON，推送每 10 分钟）· 静态兜底 Pages main 每 10 分钟发布</div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
