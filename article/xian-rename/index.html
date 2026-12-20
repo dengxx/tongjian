@@ -54,6 +54,67 @@ p.subtitle{font-size:15px;color:#8a8578;margin:0 6px 26px;}
   .article{max-width:100%;padding:24px 14px 30px;}
   img{break-inside:avoid;}
 }
+
+/* W21 全站导航（注入） */
+:root{--ink:#3F3F3F;--title:#1e1e1e;--dim:#8a8578;--faint:#5a5648;
+--zhu:#b22222;--qing:#2e5984;--paper:#faf8f2;--page:#efece4;--hair:#d8d2c2}
+.site-nav{background:var(--paper);border-bottom:1px solid var(--hair)}
+.nav-inner{max-width:720px;margin:0 auto;padding:0 16px;display:flex;
+align-items:center;gap:18px;height:46px}
+.nav-brand{font-weight:700;color:var(--title);text-decoration:none;
+letter-spacing:.2em;font-size:15px;white-space:nowrap}
+.nav-brand em{font-style:normal;color:var(--zhu)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;
+letter-spacing:.15em;padding:4px 10px;border-radius:3px;white-space:nowrap;
+transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--zhu)}
+.nav-links a.on{color:var(--zhu);background:rgba(178,34,34,.07)}
+@media (max-width:560px){.nav-inner{gap:10px;padding:0 12px}
+.nav-brand{font-size:14px}.nav-links a{padding:4px 8px;letter-spacing:.08em}}
+.tband{margin:16px 0 0}
+.tb-row{display:flex;height:10px;border-radius:2px;overflow:hidden}
+.tb-c{flex:1;background:var(--hair);opacity:.45}
+.tb-c.on{background:var(--zhu);opacity:.75}
+.tb-labels{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px;
+font-size:11px;color:var(--dim);letter-spacing:.1em}
+.tb-l{opacity:0;height:0;overflow:hidden}
+.tb-l.on{opacity:1;height:auto}
+
+.pl{border-bottom:1px dashed rgba(46,89,132,.55);cursor:pointer}
+.pl:hover{color:var(--qing)}
+.bk{border-bottom:1px dashed rgba(178,34,34,.45);text-decoration:none}
+.hovcard{position:absolute;z-index:80;background:var(--paper);border:1px solid var(--hair);
+border-radius:5px;padding:12px 16px;max-width:300px;font-size:13px;line-height:1.8;
+box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.hovcard .hc-t{font-size:16px;font-weight:700;color:var(--title);letter-spacing:.1em}
+.hovcard .hc-m{color:var(--dim);font-size:12px;margin-top:2px}
+.hovcard .hc-m .et{color:var(--qing)}
+.hovcard .hc-p{color:var(--faint);font-size:12px}
+.hovcard .hc-a{display:inline-block;margin-top:6px;color:var(--zhu);text-decoration:none;
+font-size:12px;letter-spacing:.1em}
+.tband{margin:18px auto 0;max-width:520px}
+.tb-row{display:flex;gap:2px}
+.tb-c{flex:1;height:6px;background:var(--hair);border-radius:1px;opacity:.45}
+.tb-c.on{background:var(--zhu);opacity:.9}
+.tb-labels{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:6px}
+.tb-l{font-size:11px;color:var(--dim);letter-spacing:.15em}
+.tb-l.on{color:var(--zhu)}
+.rel{margin-top:40px;padding-top:20px;border-top:2px solid var(--hair)}
+.rel h3{margin:0 0 12px;font-size:13px;color:var(--dim);letter-spacing:.4em;text-indent:.4em;
+text-align:center;font-weight:400}
+.rel a{display:block;text-align:center;font-size:14px;color:var(--qing);
+text-decoration:none;padding:5px 0;letter-spacing:.05em}
+.rel a:hover{color:var(--zhu)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+.pn a{flex:1;font-size:13px;color:var(--dim);text-decoration:none;border:1px solid var(--hair);
+border-radius:3px;padding:10px 12px;line-height:1.6}
+.pn a:hover{border-color:var(--zhu);color:var(--zhu)}
+.pn .nx{text-align:right}
+.pn .pn-k{display:block;font-size:11px;letter-spacing:.3em;color:var(--dim)}
+.pn .pn-t{color:var(--ink)}
+
 </style>
 <style>
 #yudi-bar{position:sticky;top:0;z-index:99;background:rgba(14,18,23,.92);backdrop-filter:blur(6px);border-bottom:1px solid #222a34;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px;font-size:13px;color:#9aa4b2}
@@ -68,11 +129,23 @@ p.subtitle{font-size:15px;color:#8a8578;margin:0 6px 26px;}
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "长安改过14次名，才变成了西安", "description": "长安，中国历史上被改名最频繁的都城：十四次更名，每一刀都刻着王朝的兴衰与帝王的野心。", "inLanguage": "zh-CN", "datePublished": "2026-12-15", "dateModified": "2026-12-19", "mainEntityOfPage": "https://dengxx.github.io/tongjian/article/xian-rename/", "author": {"@type": "Organization", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian/"}, "publisher": {"@type": "Organization", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian/"}, "image": "https://dengxx.github.io/tongjian/article/xian-rename/img/01.jpg"}</script>
 </head>
-<body><div id="yudi-bar"><span>舆地通鉴 · 长安改过14次名，才变成了西安。</span><span><a href="../../articles.html">更多文章</a></span></div>
+<body>
+<nav class="site-nav"><div class="nav-inner">
+  <a class="nav-brand" href="/tongjian/articles.html">舆地通鉴<em> ·</em></a>
+  <div class="nav-links">
+    <a href="/tongjian/articles.html" class="on">文章</a>
+    <a href="/tongjian/library.html">书库</a>
+    <a href="/tongjian/place.html">地名</a>
+    <a href="/tongjian/person.html">人物</a>
+    <a href="/tongjian/atlas.html">地图</a>
+    <a href="/tongjian/search.html">搜索</a>
+  </div>
+</div></nav><div id="yudi-bar"><span>舆地通鉴 · 长安改过14次名，才变成了西安。</span><span><a href="../../articles.html">更多文章</a></span></div>
 <div class="article">
 <img class="cover" src="img/01.jpg" alt="封面">
 <h1 class="title">长安改过14次名，才变成了西安。</h1>
 <p class="subtitle">你去西安，十有八九要上城墙。</p>
+<div class="tband"><div class="tb-row"><span class="tb-c" title="夏"></span><span class="tb-c" title="商"></span><span class="tb-c" title="西周"></span><span class="tb-c" title="春秋"></span><span class="tb-c" title="战国"></span><span class="tb-c" title="秦"></span><span class="tb-c on" title="西汉"></span><span class="tb-c on" title="新莽"></span><span class="tb-c on" title="东汉"></span><span class="tb-c on" title="三国"></span><span class="tb-c on" title="西晋"></span><span class="tb-c on" title="东晋"></span><span class="tb-c on" title="南北朝"></span><span class="tb-c on" title="隋"></span><span class="tb-c on" title="唐"></span><span class="tb-c on" title="五代"></span><span class="tb-c on" title="北宋"></span><span class="tb-c on" title="南宋"></span><span class="tb-c on" title="元"></span><span class="tb-c on" title="明"></span><span class="tb-c on" title="清"></span><span class="tb-c" title="民国"></span></div><div class="tb-labels"><span class="tb-l on">西汉</span><span class="tb-l on">新莽</span><span class="tb-l on">东汉</span><span class="tb-l on">三国</span><span class="tb-l on">西晋</span><span class="tb-l on">东晋</span><span class="tb-l on">南北朝</span><span class="tb-l on">隋</span><span class="tb-l on">唐</span><span class="tb-l on">五代</span><span class="tb-l on">北宋</span><span class="tb-l on">南宋</span><span class="tb-l on">元</span><span class="tb-l on">明</span><span class="tb-l on">清</span></div></div>
 <p>南门永宁门，北门安远门，东门长乐门，西门安定门。四个名字，念起来都像一句祝福。</p>
 <p>可你站在城门洞里，顺着砖缝往外看，会不会突然愣一下。</p>
 <p>这座城，明明叫过长安。</p>
@@ -83,34 +156,34 @@ p.subtitle{font-size:15px;color:#8a8578;margin:0 6px 26px;}
 <img src="img/02.jpg" alt="改名十四环">
 <p>故事得从一条河讲起。</p>
 <p>渭河。</p>
-<p>陕西这地方，南边是秦岭，北边是黄土高原，中间夹着一条渭河，从西往东淌。八百里秦川，最早在这儿落户的是周人。</p>
+<p><span class="pl" data-n="陕西">陕西</span>这地方，南边是秦岭，北边是黄土高原，中间夹着一条渭河，从西往东淌。八百里秦川，最早在这儿落户的是周人。</p>
 <p>周文王在沣水西边修了丰京，周武王在沣水东边修了镐京，父子俩一人一座，隔水对望。</p>
 <p>《陕西通志》<sup class="cite" tabindex="0" title="《陕西通志》卷九《古迹》、卷十四《城池》，文渊阁四库全书本。">[8]<span class="tip">《陕西通志》卷九《古迹》、卷十四《城池》，文渊阁四库全书本。</span></sup>里引了《括地志》一句，「镐在丰水东，丰在镐水西」。</p>
 <p>这是这座城的第一个名字。丰镐。</p>
-<p>后来周室东迁，秦国接手了这块地方。秦人最早在雍城待着，到了秦孝公十二年，也就是公元前350年，在渭水北边筑了座新城，搬了过去。</p>
+<p>后来周室东迁，秦国接手了这块地方。秦人最早在雍城待着，到了秦孝公十二年，也就是公元前350年，在渭水北边筑了座<span class="pl" data-n="新城">新城</span>，搬了过去。</p>
 <p>《元和郡县图志》<sup class="cite" tabindex="0" title="《元和郡县图志》卷一《关内道一·京兆府》，中华书局点校本；《元和郡县志》卷一，文渊阁四库全书本。">[5]<span class="tip">《元和郡县图志》卷一《关内道一·京兆府》，中华书局点校本；《元和郡县志》卷一，文渊阁四库全书本。</span></sup>里就一句，「孝公十二年于渭北城咸阳，自汧陇徙都焉」。</p>
 <p>咸阳。山南水北为阳，它在渭水北边，九嵕山南边，两面向阳，所以叫咸阳。这名字用了不到一百五十年，秦就亡了。</p>
-<p>汉高祖七年，公元前200年，刘邦把都城从栎阳搬过来。</p>
+<p>汉高祖七年，公元前200年，刘邦把<span class="pl" data-n="都城">都城</span>从栎阳搬过来。</p>
 <p>他搬进来的这座城，是秦朝留下来的离宫。刘邦让人把它扩建，周回六十五里，还给它起了个新名。</p>
 <p>长安。</p>
 <p>这两个字不是从天上掉下来的。《明一统志》<sup class="cite" tabindex="0" title="《明一统志》卷三十二《西安府·建置沿革》及《长安县》《咸宁县》条，文渊阁四库全书本。">[3]<span class="tip">《明一统志》卷三十二《西安府·建置沿革》及《长安县》《咸宁县》条，文渊阁四库全书本。</span></sup>里写，「秦因古地名曰长安」。也就是说，秦朝的时候这儿已经有个叫「长安」的乡聚。先有长安这个地名，后有汉长安这座城。</p>
-<p>汉朝在这儿待了两百多年，中间王莽篡位，把长安改成了常安。东汉一复国，又改回去。</p>
-<p>《明一统志》里没提的是，后来姚秦那帮人又改过一次常安。这事只有康熙年间的《长安县志》记了一笔，正史里找不到旁证，存疑，先记着。</p>
-<p>汉以后是乱世。长安被叫过京兆尹，那是把它当都城在管。隋朝建国的第二年，开皇二年，隋文帝在汉城东南十三里另起炉灶，三年完工，起名大兴城。</p>
+<p>汉朝在这儿待了两百多年，中间王莽篡位，把长安改成了常安。<span class="pl" data-n="东汉">东汉</span>一复国，又改回去。</p>
+<p>《明一统志》里没提的是，后来姚秦那帮人又改过一次常安。这事只有康熙年间的《<span class="pl" data-n="长安县">长安县</span>志》记了一笔，正史里找不到旁证，存疑，先记着。</p>
+<p>汉以后是乱世。长安被叫过<span class="pl" data-n="京兆尹">京兆尹</span>，那是把它当<span class="pl" data-n="都城">都城</span>在管。隋朝建国的第二年，开皇二年，隋文帝在汉城东南十三里另起炉灶，三年完工，起名大兴城。</p>
 <p>《读史方舆纪要》<sup class="cite" tabindex="0" title="《读史方舆纪要》卷四《陕西一》，中华书局点校本。">[4]<span class="tip">《读史方舆纪要》卷四《陕西一》，中华书局点校本。</span></sup>里那句说得直白，「明年名其城曰大兴城，今西安府城是也」。</p>
 <p>你现在在西安踩着的地面，就是隋文帝选的。汉长安城从那天起，彻底成了故城。</p>
-<p>唐朝接盘，把雍州改回京兆府。开元初年改的名，一叫就是一百多年。不过这条街上还住着另一个县，叫万年县，天宝年间改叫咸宁县。今天西安还有条咸宁路，名字就是那时候埋下的。</p>
+<p>唐朝接盘，把<span class="pl" data-n="雍州">雍州</span>改回京兆府。开元初年改的名，一叫就是一百多年。不过这条街上还住着另一个县，叫<span class="pl" data-n="万年县">万年县</span>，天宝年间改叫<span class="pl" data-n="咸宁县">咸宁县</span>。今天西安还有条咸宁路，名字就是那时候埋下的。</p>
 <p>然后，安史之乱，黄巢，朱温。</p>
-<p>天祐元年，公元904年，朱温逼着唐昭宗迁都洛阳。人走了，这座城连「府」的资格都没了，被改成佑国军。军额，就是军镇的番号。</p>
+<p>天祐元年，公元904年，朱温逼着唐昭宗迁都<span class="pl" data-n="洛阳">洛阳</span>。人走了，这座城连「府」的资格都没了，被改成佑国军。军额，就是军镇的番号。</p>
 <p>从这儿开始，名字开始变得奇怪。</p>
-<p>佑国军，永平军，晋昌军，永兴军。五十多年，四个军额。换的不是名字，是这座城在国家编制里的位置。</p>
+<p>佑国军，永平军，晋昌军，<span class="pl" data-n="永兴军">永兴军</span>。五十多年，四个军额。换的不是名字，是这座城在国家编制里的位置。</p>
 <p>再往后，元朝来了。</p>
-<p>元世祖至元十六年，也就是公元1279年，把京兆府改成安西路总管府。安西，安西。三十三年之后的皇庆元年，又改成了奉元路。</p>
-<p>奉元路这个名字也没撑多久。明军来了。</p>
+<p>元世祖至元十六年，也就是公元1279年，把京兆府改成安西路总管府。安西，安西。三十三年之后的皇庆元年，又改成了<span class="pl" data-n="奉元路">奉元路</span>。</p>
+<p><span class="pl" data-n="奉元路">奉元路</span>这个名字也没撑多久。明军来了。</p>
 <p>洪武二年，公元1369年，徐达打下奉元。改府。</p>
 <p>改叫什么。</p>
 <p>《大清一统志》<sup class="cite" tabindex="0" title="《大清一统志》卷一百七十八《西安府·城池》。">[2]<span class="tip">《大清一统志》卷一百七十八《西安府·城池》。</span></sup>里写，「明洪武元年攺日西安府，九年为陕西布政使司治」。</p>
-<p>《明一统志》写得含糊一点，「本朝洪武初改为西安府」。</p>
+<p>《明一统志》写得含糊一点，「本朝洪武初改为<span class="pl" data-n="西安府">西安府</span>」。</p>
 <p>《明史·地理志》说，洪武二年三月，徐达克奉元，改府为西安。</p>
 <p>三本书，两个年份。洪武元年是1368年，那会儿明军还在江南跟元军拉锯，关中还没到手。我倾向《明史》<sup class="cite" tabindex="0" title="《明史》卷四十二《地理志三·陕西》，中华书局点校本。">[13]<span class="tip">《明史》卷四十二《地理志三·陕西》，中华书局点校本。</span></sup>的说法，洪武二年。但古书自己没对齐，我也没法替它们对齐。这段算存疑。</p>
 <img src="img/03.jpg" alt="洪武元年还是初年">
@@ -118,29 +191,29 @@ p.subtitle{font-size:15px;color:#8a8578;margin:0 6px 26px;}
 <p>安西，西安，两个字一倒。后人说，「西安」就是「安定西北」。说法很好听，也很有洪武初年经略西北的味道。但我把能翻的志书都翻了一遍，没有一本书解释过「西安」两个字。所以，「安定西北」只能算后人的推论，不是志书原文。</p>
 <p>改名这件事，到这儿就停了吗。</p>
 <p>没有。而且接下来这个细节，我觉得比改名本身还有意思。</p>
-<p>西安府底下，有两个县。</p>
-<p>长安县，和咸宁县。</p>
+<p><span class="pl" data-n="西安府">西安府</span>底下，有两个县。</p>
+<p><span class="pl" data-n="长安县">长安县</span>，和<span class="pl" data-n="咸宁县">咸宁县</span>。</p>
 <p>它们不光是两个县，它们是两个附郭县，县衙都在府城里，一个在城东，一个在城西，同城办公。</p>
 <p>《嘉庆长安县志》<sup class="cite" tabindex="0" title="《嘉庆长安县志》卷首《疆域》、卷九《城池》、卷十二《古迹》，清嘉庆刻本。">[9]<span class="tip">《嘉庆长安县志》卷首《疆域》、卷九《城池》、卷十二《古迹》，清嘉庆刻本。</span></sup>卷首有一句疆域记载，「东至咸宁县界七十步，至咸宁县治三里九十步」。</p>
-<p>从长安县衙往东走七十步，就出了长安县的地界。</p>
+<p>从<span class="pl" data-n="长安县">长安县</span>衙往东走七十步，就出了<span class="pl" data-n="长安县">长安县</span>的地界。</p>
 <p>七十步。放在今天，大概一百米。一条街的距离。</p>
 <p>一条街的东边，一个县，西边，另一个县。</p>
-<p>分不清的还有水。乾隆《西安府志》里说，城东有龙首渠，从长乐门进城，供的是咸宁县。城西有通济渠，从安定门进城，供的是长安县。两条渠同出大义谷，成化年间项忠、余子俊带人开挖，进城之后一东一西，各管各的。</p>
+<p>分不清的还有水。乾隆《<span class="pl" data-n="西安府">西安府</span>志》里说，城东有龙首渠，从长乐门进城，供的是<span class="pl" data-n="咸宁县">咸宁县</span>。城西有通济渠，从安定门进城，供的是<span class="pl" data-n="长安县">长安县</span>。两条渠同出大义谷，成化年间项忠、余子俊带人开挖，进城之后一东一西，各管各的。</p>
 <p>这座城连吃水，都是两个县分的。</p>
 <img src="img/04.jpg" alt="两个县衙同城办公">
 <p>至于今天大家常说的以钟楼为界，东咸宁西长安，古书里没有明文，这算通说，图一乐。</p>
 <p>再说城墙。</p>
 <p>今天你看到的西安城墙，很多人以为是明朝修的。对，也不对。</p>
-<p>隋唐的时候这儿有一圈外郭城，后来唐末韩建来了，把城墙一缩，只保住了皇城那一块，重新筑了一道新城。《嘉庆长安县志》里说，「按今城即因韩建所筑，宋元明以来皆仍之」。</p>
+<p>隋唐的时候这儿有一圈外郭城，后来唐末韩建来了，把城墙一缩，只保住了<span class="pl" data-n="皇城">皇城</span>那一块，重新筑了一道<span class="pl" data-n="新城">新城</span>。《嘉庆<span class="pl" data-n="长安县">长安县</span>志》里说，「按今城即因韩建所筑，宋元明以来皆仍之」。</p>
 <p>这就是今天城墙的第一层骨料。</p>
-<p>明朝洪武初年，都督濮英在韩建新城的基础上增修，把周长扩到四十里，开四门，东长乐，西安定，南永宁，北安远。这位都督的名字，两本书打了一架，《大清一统志》写「沐英」，《陕西通志》和《咸宁县志》都写「濮英」。我倾向濮英。清代的顺治、康熙、乾隆，加起来重修了四次。今天你看到的这圈城墙，是清朝修过的手艺。</p>
+<p>明朝洪武初年，都督濮英在韩建<span class="pl" data-n="新城">新城</span>的基础上增修，把周长扩到四十里，开四门，东长乐，西安定，南永宁，北安远。这位都督的名字，两本书打了一架，《大清一统志》写「沐英」，《<span class="pl" data-n="陕西">陕西</span>通志》和《<span class="pl" data-n="咸宁县">咸宁县</span>志》都写「濮英」。我倾向濮英。清代的顺治、康熙、乾隆，加起来重修了四次。今天你看到的这圈城墙，是清朝修过的手艺。</p>
 <p>从汉长安城周回六十五里，到明城周回四十里，城越来越小。网上常说，西安城从八十四平方公里缩到六平方公里。这个数字古籍里没有，我查不到出处，只能当通说看。语料能确认的，就是六十五里到四十里这一截。</p>
 <img src="img/05.jpg" alt="城墙的四次生命">
 <p>长安这个名，到底去哪儿了。</p>
 <p>它没死。</p>
 <p class="break">它降了一格。</p>
-<p>明清五百年，这座城的行政名一直是西安。但长安县这个名一直活着，它是府城的附郭首县，朝廷的公文、科举的名册，籍贯一栏写的是长安县。民国废府存县，西安府没了，长安县还在。2002年，长安县撤县设区，今天叫西安市长安区。</p>
-<p>你打开地图搜「长安」，能搜到。搜「西安府」，搜不到了。</p>
+<p>明清五百年，这座城的行政名一直是西安。但<span class="pl" data-n="长安县">长安县</span>这个名一直活着，它是府城的附郭首县，朝廷的公文、科举的名册，籍贯一栏写的是<span class="pl" data-n="长安县">长安县</span>。民国废府存县，<span class="pl" data-n="西安府">西安府</span>没了，<span class="pl" data-n="长安县">长安县</span>还在。2002年，<span class="pl" data-n="长安县">长安县</span>撤县设区，今天叫西安市长安区。</p>
+<p>你打开地图搜「长安」，能搜到。搜「<span class="pl" data-n="西安府">西安府</span>」，搜不到了。</p>
 <p>这就是我觉得这事儿最有意思的地方。一座城的名字改了，旧名字没有消失，它只是从府名，降成了县名，又变成区名。</p>
 <p class="break">西安是这座城的面子，长安是它的里子。</p>
 <p>西安，长安。安字都在。</p>
@@ -151,6 +224,36 @@ p.subtitle{font-size:15px;color:#8a8578;margin:0 6px 26px;}
 
 <div class="follow">📍 我是考据小人，一个替你翻故纸堆的账号。下一期想去哪座城？评论区点地名，得票最高的先写。</div>
 </div>
+<script>window.ARTICLE_PLACES={"西安府": {"t": "", "b": 1820, "e": 1820, "p": ""}, "陕西": {"t": "", "b": 1911, "e": 1911, "p": ""}, "新城": {"t": "", "b": 1820, "e": 1820, "p": ""}, "都城": {"t": "", "b": 1820, "e": 1820, "p": ""}, "长安县": {"t": "", "b": -202, "e": 8, "p": ""}, "安县": {"t": "", "b": 1374, "e": 1911, "p": ""}, "咸宁县": {"t": "", "b": 0, "e": 1203, "p": ""}, "东汉": {"t": "", "b": 24, "e": 190, "p": ""}, "京兆尹": {"t": "jun", "b": -104, "e": 0, "p": ""}, "雍州": {"t": "", "b": 196, "e": 219, "p": ""}, "万年县": {"t": "", "b": -200, "e": 13, "p": ""}, "洛阳": {"t": "", "b": 1820, "e": 1820, "p": ""}, "永兴军": {"t": "", "b": 977, "e": 977, "p": ""}, "奉元路": {"t": "lu", "b": 1205, "e": 1558, "p": ""}, "陕西布政使司": {"t": "", "b": 1376, "e": 1644, "p": ""}, "皇城": {"t": "", "b": 1820, "e": 1820, "p": ""}};window.ARTICLE_BOOKS={};</script>
+<script>
+(function(){
+  var P = window.ARTICLE_PLACES || {};
+  var B = window.ARTICLE_BOOKS || {};
+  function card(html){var ov=document.createElement('div');ov.className='hovcard';ov.innerHTML=html;document.body.appendChild(ov);return ov;}
+  function placeCard(n){var d=P[n];if(!d)return null;
+    var h='<div class="hc-t">'+n+'</div><div class="hc-m">'+
+      (d.t?'<span class="et">'+d.t+'</span> · ':'')+
+      (d.b!=null?(d.b<0?(-d.b)+'前':d.b)+'—'+(d.e!=null?(d.e<0?(-d.e)+'前':d.e):''):'')+
+      '</div>'+(d.p?'<div class="hc-p">今属 '+d.p+'</div>':'')+
+      '<a class="hc-a" href="/tongjian/place/'+encodeURIComponent(n)+'/">词条全文 →</a>';
+    return card(h);}
+  var cur=null,hide=null;
+  function show(el,fn){var n=el.getAttribute('data-n')||el.textContent;if(!n)return;
+    if(cur){cur.remove();cur=null;}
+    cur=fn(n);if(!cur)return;
+    var r=el.getBoundingClientRect();
+    var top=r.bottom+window.scrollY+8,left=Math.min(r.left+window.scrollX,
+      document.documentElement.clientWidth-cur.offsetWidth-14);
+    cur.style.top=top+'px';cur.style.left=Math.max(8,left)+'px';}
+  function bind(){
+    document.querySelectorAll('.pl').forEach(function(el){
+      el.addEventListener('mouseenter',function(){clearTimeout(hide);show(el,placeCard);});
+      el.addEventListener('mouseleave',function(){hide=setTimeout(function(){if(cur){cur.remove();cur=null;}},180);});
+      el.addEventListener('click',function(){show(el,placeCard);});});
+  }
+  bind();
+})();
+</script>
 </body>
 </html>
     <details class="src-rest"><summary>其余征引文献（5）</summary>

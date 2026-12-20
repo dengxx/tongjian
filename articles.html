@@ -141,6 +141,38 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   .globe-wrap::after{width:min(96%,225px)}
   .count{font-size:11px;letter-spacing:.15em;text-indent:.15em}
 }
+/* W21 全站导航 */
+.site-nav{background:var(--paper);border-bottom:1px solid var(--hair)}
+.nav-inner{max-width:920px;margin:0 auto;padding:0 16px;display:flex;
+align-items:center;gap:18px;height:46px}
+.nav-brand{font-weight:700;color:var(--title);text-decoration:none;
+letter-spacing:.2em;font-size:15px;white-space:nowrap}
+.nav-brand em{font-style:normal;color:var(--zhu)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;
+letter-spacing:.15em;padding:4px 10px;border-radius:3px;white-space:nowrap;
+transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--zhu)}
+.nav-links a.on{color:var(--zhu);background:rgba(178,34,34,.07)}
+/* W21 书卡浮层 */
+.overlay{position:fixed;inset:0;background:rgba(30,28,22,.45);display:none;
+align-items:center;justify-content:center;z-index:90;padding:20px}
+.overlay.on{display:flex}
+.sheet{background:var(--paper);border:1px solid var(--hair);border-radius:6px;
+max-width:400px;width:100%;padding:24px 26px;box-shadow:0 10px 40px rgba(0,0,0,.25);
+position:relative;text-align:center}
+.sheet h3{margin:0 0 8px;font-size:22px;color:var(--title);letter-spacing:.15em}
+.sheet .sm{font-size:13px;color:var(--dim);margin-bottom:16px}
+.sheet .sb{display:inline-block;font-size:13px;color:var(--zhu);text-decoration:none;
+border:1px solid rgba(178,34,34,.45);border-radius:3px;padding:4px 16px;
+letter-spacing:.15em}
+.sheet .sb:hover{background:rgba(178,34,34,.06)}
+.sheet .sc{position:absolute;top:8px;right:12px;border:none;background:none;
+font-size:18px;color:var(--dim);cursor:pointer;padding:4px}
+.sheet .sc:hover{color:var(--zhu)}
+@media (max-width:560px){.nav-inner{gap:10px;padding:0 12px}
+.nav-brand{font-size:14px}.nav-links a{padding:4px 8px;letter-spacing:.08em}}
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important}
 }
@@ -155,6 +187,17 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "舆地通鉴", "url": "https://dengxx.github.io/tongjian/", "description": "古籍考据流水线：古籍雷达采集 → 素材考据 → 深度文章。以古籍为证，从地名出发讲人物、故事与山河，每条史实带书证、逐字可查。Pipeline 实时状态 + 文章库。", "inLanguage": "zh-CN"}</script>
 </head>
 <body>
+<nav class="site-nav"><div class="nav-inner">
+  <a class="nav-brand" href="/tongjian/articles.html">舆地通鉴<em> ·</em></a>
+  <div class="nav-links">
+    <a href="/tongjian/articles.html" class="on">文章</a>
+    <a href="/tongjian/library.html">书库</a>
+    <a href="/tongjian/place.html">地名</a>
+    <a href="/tongjian/person.html">人物</a>
+    <a href="/tongjian/atlas.html">地图</a>
+    <a href="/tongjian/search.html">搜索</a>
+  </div>
+</div></nav>
 <div class="paper">
   <header class="head">
     <div class="kicker">古籍 · 地名 · 人文 · 故事</div>
@@ -364,6 +407,7 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
       draw.push([cx + x1 * R * s, cy + y2 * R * s, z2, p.t, s, p.accent]);
     }
     draw.sort(function (a, b) { return a[2] - b[2]; });
+    lastDraw = draw; /* W21：供点击命中测试 */
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (var k2 = 0; k2 < draw.length; k2++) {
       var o = draw[k2], z = o[2];
@@ -379,6 +423,7 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   }
 
   var prev = 0;
+  var lastDraw = null;
   function loop(ts) {
     if (!prev) prev = ts;
     var dt = Math.min((ts - prev) / 1000, 0.1); prev = ts;
@@ -408,6 +453,45 @@ mark{background:rgba(178,34,34,.14);color:var(--zhu);padding:0 1px}
   function endDrag() { dragging = false; canvas.classList.remove("is-drag"); }
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
+
+  /* W21：点击书名弹书卡（与拖动区分：位移 < 6px 且有命中点） */
+  var downX = 0, downY = 0;
+  canvas.addEventListener("pointerdown", function (e) { downX = e.clientX; downY = e.clientY; });
+  function hitTest(mx, my) {
+    if (!lastDraw) return null;
+    var rect = canvas.getBoundingClientRect();
+    var x = mx - rect.left, y = my - rect.top;
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < lastDraw.length; i++) {
+      var o = lastDraw[i];
+      if (o[2] < 0.15) continue; /* 只命中最前面的字 */
+      var dx = x - o[0], dy = y - o[1], d = dx * dx + dy * dy;
+      var rad = Math.max(14, o[3].length * 11 * o[4]);
+      if (d < rad * rad && d < bestD) { bestD = d; best = o; }
+    }
+    return best;
+  }
+  function openCard(title) {
+    var ov = document.createElement("div");
+    ov.className = "overlay on";
+    var sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML =
+      '<button class="sc" aria-label="关闭">✕</button>' +
+      '<h3>' + title + '</h3>' +
+      '<div class="sm">库藏古籍 · 归入「书库」可按朝代 / 类目浏览</div>' +
+      '<a class="sb" href="/tongjian/library.html?q=' + encodeURIComponent(title) +
+      '">在书库中查看 →</a>';
+    ov.appendChild(sheet);
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+    sheet.querySelector(".sc").addEventListener("click", function () { ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  canvas.addEventListener("pointerup", function (e) {
+    if (Math.abs(e.clientX - downX) > 6 || Math.abs(e.clientY - downY) > 6) return;
+    var hit = hitTest(e.clientX, e.clientY);
+    if (hit) openCard(hit[3]);
+  });
 
   window.addEventListener("resize", function () {
     resize(); buildPoints();
