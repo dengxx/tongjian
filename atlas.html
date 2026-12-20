@@ -1142,6 +1142,7 @@ function init(data, raw) {
 function fail(e) {
   var m = '点位数据载入失败，请刷新重试';
   if (e && /DecompressionStream|unsupported|gzip/i.test(String(e.message || e))) m = '浏览器版本过旧，请升级浏览器后查看地图';
+  if (window.console) console.warn('[atlas] load failed:', e);
   cnt.textContent = m; cnt.classList.add('flash');
 }
 function boot() {
@@ -1151,9 +1152,12 @@ function boot() {
     if (window.__ATLAS_EARLY__ && U.fromText) {
       /* 抢跑：<head> 里已开始拉密文，这里只做解密；若抢跑失败则回退到正常通道 */
       pr = window.__ATLAS_EARLY__.then(function (t) {
-        if (!t) return U.loadJSON('/tongjian/data/atlas_points.json.enc');
+        if (!t) return null;
         return U.fromText(t).then(function (json) { return JSON.parse(json); });
-      });
+      }).then(function (d) {
+        /* 抢跑拿到的数据不可用（如部署瞬间 CDN 新旧文件不一致）时走正常通道重试一次 */
+        return d || U.loadJSON('/tongjian/data/atlas_points.json.enc');
+      })["catch"](function () { return U.loadJSON('/tongjian/data/atlas_points.json.enc'); });
     } else {
       if (U.prefetch) U.prefetch('/tongjian/data/atlas_points.json.enc');
       pr = U.loadJSON('/tongjian/data/atlas_points.json.enc');
