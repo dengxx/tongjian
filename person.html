@@ -10,7 +10,139 @@
 <meta property="og:locale" content="zh-CN">
 <meta property="og:title" content="人物">
 <meta property="og:description" content="舆地通鉴人物频道：TOP 300 人物词条与全库 37046 名人名索引，据 CBDB 居住地记载与古籍人名资料。">
-<link rel="stylesheet" href="/tongjian/base.css">
+<style>
+/* base.css —— 舆地通鉴 新页面共享样式（书库/地名/人物/地图/搜索）。
+   色板与文章详情页一致：纸色系 + 朱红强调。由 publish_site.build() 拷贝到站点根。 */
+:root{--ink:#3F3F3F;--title:#1e1e1e;--dim:#8a8578;--faint:#5a5648;
+--zhu:#b22222;--qing:#2e5984;--paper:#faf8f2;--page:#efece4;--hair:#d8d2c2;
+--card:#fffdf8}
+html,body{margin:0;padding:0;background:var(--page)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC',
+'Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei',Arial,sans-serif;
+color:var(--ink);font-size:16px;line-height:1.9;letter-spacing:.25px;
+-webkit-text-size-adjust:100%}
+.site-main{max-width:920px;margin:0 auto;padding:26px 16px 20px;box-sizing:border-box;
+min-height:60vh}
+a{color:var(--qing)}
+/* ---- 通用卡片 ---- */
+.card{background:var(--card);border:1px solid var(--hair);border-radius:4px;
+padding:18px 20px;margin:0 0 16px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--title);letter-spacing:.05em}
+.card h3{margin:16px 0 8px;font-size:15px;color:var(--faint)}
+/* ---- 页头 ---- */
+.page-head{max-width:920px;margin:0 auto 20px;padding:0 16px;text-align:center}
+.page-head .pk{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:var(--dim)}
+.page-head h1{margin:10px 0 0;font-size:24px;color:var(--title);letter-spacing:.1em;font-weight:700}
+.page-head .pd{margin-top:8px;font-size:13px;color:var(--dim)}
+/* ---- 搜索框 ---- */
+.searchbar{margin:0 auto 20px;max-width:640px}
+.searchbar input{width:100%;box-sizing:border-box;padding:10px 16px;font-size:15px;
+color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:4px;
+outline:none;letter-spacing:.05em}
+.searchbar input:focus{border-color:var(--zhu)}
+/* ---- 列表 / 表格 ---- */
+.rowlist{display:flex;flex-direction:column;gap:10px}
+.rowitem{background:var(--card);border:1px solid var(--hair);border-radius:4px;
+padding:12px 16px;display:flex;align-items:baseline;gap:12px;text-decoration:none;
+color:var(--ink);transition:border-color .15s}
+.rowitem:hover{border-color:var(--zhu)}
+.rowitem .rt{font-size:16px;color:var(--title);font-weight:600;white-space:nowrap}
+.rowitem .rd{font-size:13px;color:var(--dim);flex:1;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.rowitem .rm{font-size:12px;color:var(--dim);white-space:nowrap}
+/* ---- 词条页（place/person）---- */
+.entry-head{text-align:center;padding:8px 0 6px}
+.entry-head h1{margin:6px 0 0;font-size:26px;color:var(--title);letter-spacing:.08em}
+.entry-head .em{margin-top:8px;font-size:13px;color:var(--dim);letter-spacing:.12em}
+.entry-head .em .et{color:var(--qing)}
+.dyn-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.dyn-chips span{font-size:12px;color:var(--zhu);border:1px solid rgba(178,34,34,.35);
+border-radius:999px;padding:1px 10px;letter-spacing:.1em}
+/* 时间线 */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 22px;border-left:1px solid var(--hair);
+margin-left:6px}
+.tl li:last-child{padding-bottom:2px}
+.tl li::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;
+border-radius:50%;background:var(--zhu)}
+.tl .ty{font-size:12px;color:var(--zhu);letter-spacing:.08em}
+.tl .tt{font-size:14px;color:var(--ink)}
+.tl .tp{font-size:12px;color:var(--dim)}
+/* 引文块 */
+.quote{background:var(--paper);border-left:3px solid var(--hair);border-radius:0 3px 3px 0;
+padding:10px 14px;margin:10px 0}
+.quote .qt{font-size:14px;color:var(--faint);line-height:1.95}
+.quote .qs{font-size:12px;color:var(--dim);margin-top:6px;letter-spacing:.1em}
+.quote .qs a{color:var(--qing);text-decoration:none}
+/* 确定性徽标 */
+.cert{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;
+letter-spacing:.1em;vertical-align:1px}
+.cert-direct{color:#2e7d43;border:1px solid rgba(46,125,67,.4)}
+.cert-derived{color:var(--qing);border:1px solid rgba(46,89,132,.4)}
+.cert-inferred{color:#a4762a;border:1px solid rgba(164,118,42,.45)}
+.cert-disputed{color:var(--zhu);border:1px solid rgba(178,34,34,.45)}
+/* ---- 分页 / 空态 ---- */
+.empty{text-align:center;color:var(--dim);padding:40px 0;font-size:14px;letter-spacing:.2em}
+.pager{display:none;justify-content:center;align-items:center;gap:14px;margin:22px 0}
+.pager.on{display:flex}
+.pager button{font-size:13px;color:var(--dim);background:var(--card);
+border:1px solid var(--hair);border-radius:3px;padding:5px 14px;cursor:pointer;
+letter-spacing:.1em}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager button:not(:disabled):hover{color:var(--zhu);border-color:var(--zhu)}
+.pager .pg{font-size:12px;color:var(--dim);letter-spacing:.15em}
+/* ---- 浮层（书卡/悬停卡）---- */
+.overlay{position:fixed;inset:0;background:rgba(30,28,22,.45);display:none;
+align-items:center;justify-content:center;z-index:90;padding:20px}
+.overlay.on{display:flex}
+.sheet{background:var(--paper);border:1px solid var(--hair);border-radius:6px;
+max-width:420px;width:100%;padding:24px 26px;box-shadow:0 10px 40px rgba(0,0,0,.25);
+position:relative}
+.sheet h3{margin:0 0 8px;font-size:20px;color:var(--title);letter-spacing:.1em}
+.sheet .sm{font-size:13px;color:var(--dim);margin-bottom:14px}
+.sheet .sb{display:inline-block;font-size:13px;color:var(--zhu);text-decoration:none;
+border:1px solid rgba(178,34,34,.45);border-radius:3px;padding:4px 14px;
+letter-spacing:.15em}
+.sheet .sb:hover{background:rgba(178,34,34,.06)}
+.sheet .sc{position:absolute;top:8px;right:12px;border:none;background:none;
+font-size:18px;color:var(--dim);cursor:pointer;padding:4px}
+.sheet .sc:hover{color:var(--zhu)}
+@media (max-width:560px){
+.site-main{padding:18px 12px 14px}
+.page-head h1{font-size:20px}
+.card{padding:14px}
+}
+
+/* ---------- 全站导航 + 页脚（与 tools/site_kit.py 中 NAV_CSS / FOOT_CSS 同步） ---------- */
+
+.site-nav{background:var(--paper);border-bottom:1px solid var(--hair)}
+.nav-inner{max-width:920px;margin:0 auto;padding:0 16px;display:flex;
+align-items:center;gap:18px;height:46px}
+.nav-brand{font-weight:700;color:var(--title);text-decoration:none;
+letter-spacing:.2em;font-size:15px;white-space:nowrap}
+.nav-brand em{font-style:normal;color:var(--zhu)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;
+letter-spacing:.15em;padding:4px 10px;border-radius:3px;white-space:nowrap;
+transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--zhu)}
+.nav-links a.on{color:var(--zhu);background:rgba(178,34,34,.07)}
+@media (max-width:560px){.nav-inner{gap:6px;padding:0 8px}
+.nav-brand{font-size:13px;letter-spacing:.1em}
+.nav-links a{padding:4px 5px;font-size:12px;letter-spacing:.02em}}
+
+.site-foot{max-width:920px;margin:34px auto 0;padding:22px 16px 30px;
+border-top:1px solid var(--hair);text-align:center;font-size:12px;
+color:var(--dim);letter-spacing:.2em}
+.site-foot .sf-links{margin-top:8px}
+.site-foot .sf-links a{color:var(--dim);text-decoration:none}
+.site-foot .sf-links a:hover{color:var(--zhu)}
+.site-foot .sf-links span{margin:0 6px;color:var(--hair)}
+.site-foot .sf-legal{margin-top:10px;font-size:11px;color:var(--faint);
+letter-spacing:.08em}
+
+</style>
 <style>
 .tl .ty{margin-right:8px}.tl .tt{margin-right:8px}
 .tl-more{font-size:12px;color:var(--dim);margin:8px 0 0;letter-spacing:.08em}
@@ -63,7 +195,35 @@ padding:8px 0;line-height:1.7}
     <div id="pdo-body"><div class="sm">载入中…</div></div>
   </div>
 </div>
-<script src="/tongjian/assets/unlock.js"></script>
+<script>
+/* auto-generated by tools/protect_data.py — do not edit */
+(function(){
+var S=[109,112,77,99,101,83,74,79,57,108,107,69,55,75,103,99,84,51,50,56,118,111,72,55];
+var K=null,AR=false,Q=[],P={};
+function j(t){var r=[],i=t.length-1;while(i>=0){r.push(String.fromCharCode(t[i]));i--}return r.join("")}
+function arm(){if(AR)return;AR=true;while(Q.length){(Q.shift())()}}
+if(typeof window!=="undefined"){["pointerdown","keydown","touchstart","scroll"].forEach(function(e){window.addEventListener(e,arm,{once:true,passive:true})})}
+function whenArm(){return AR?Promise.resolve():new Promise(function(res){Q.push(res)})}
+function dk(){if(K)return K;var b=new TextEncoder().encode("yd-data-v1:"+j(S));
+K=crypto.subtle.digest("SHA-256",b).then(function(kd){return crypto.subtle.importKey("raw",kd,{name:"AES-GCM"},false,["decrypt"])});return K}
+function d64(s){var b=atob(String(s)),r=new Uint8Array(b.length),i=0;while(i<b.length){r[i]=b.charCodeAt(i);i++}return r}
+function gunzip(u){var ds=new DecompressionStream("gzip");return new Response(new Blob([u]).stream().pipeThrough(ds)).text()}
+function dec(v){return dk().then(function(k){var r=d64(v);return crypto.subtle.decrypt({name:"AES-GCM",iv:r.slice(0,12)},k,r.slice(12))}).then(function(p){var t=new TextDecoder().decode(p);if(t.slice(0,2)==="GZ"){return gunzip(d64(t.slice(2)))}return t})}
+function ext(t){var m=t.match(/window\.__ENC_[A-Za-z0-9_]+\s*=\s*"([^"]+)"/);if(!m)throw new Error("no enc payload");return m[1]}
+function fetchText(url){var p=P[url];if(!p){p=P[url]=fetch(url).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text()});}return p}
+var Y={armed:function(){return AR},ready:whenArm,arm:arm,
+prefetch:function(url){fetchText(url)["catch"](function(){})},
+load:function(url){return whenArm().then(function(){return fetchText(url)}).then(ext).then(dec)},
+loadJSON:function(url){return Y.load(url).then(function(t){return JSON.parse(t)})},
+fromText:function(t){return Promise.resolve(ext(t)).then(dec)},
+manifest:function(g){return (window.__YD_MANIFEST__||{})[g]||[]},
+bucket:function(g,i){var L=Y.manifest(g);if(!L.length||i<0||i>=L.length)return Promise.resolve(null);
+return whenArm().then(function(){return fetch("/tongjian/data/"+g+"/"+L[i]+".enc").then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text()}).then(ext).then(dec)}).then(function(t){return JSON.parse(t)})},
+shards:function(g,arr){var L=Y.manifest(g);if(!L.length)return Promise.resolve(arr);
+return whenArm().then(function(){return Promise.all(L.map(function(n){return fetch("/tongjian/data/"+g+"/"+n+".enc").then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text()}).then(ext).then(dec)}));}).then(function(ts){var i=0;while(i<ts.length){arr.push(JSON.parse(ts[i]));i++}return arr})}};
+window.__YD_UNLOCK__=Y;window.__YD_MANIFEST__={"place_shards": ["place_0.js"], "person_shards": ["person_0.js", "person_1.js", "person_2.js"], "place_detail": ["pd_000.js", "pd_001.js", "pd_002.js", "pd_003.js", "pd_004.js", "pd_005.js", "pd_006.js", "pd_007.js", "pd_008.js", "pd_009.js", "pd_010.js", "pd_011.js", "pd_012.js", "pd_013.js", "pd_014.js", "pd_015.js", "pd_016.js", "pd_017.js", "pd_018.js", "pd_019.js", "pd_020.js", "pd_021.js", "pd_022.js", "pd_023.js", "pd_024.js", "pd_025.js", "pd_026.js", "pd_027.js", "pd_028.js", "pd_029.js", "pd_030.js", "pd_031.js", "pd_032.js", "pd_033.js", "pd_034.js", "pd_035.js", "pd_036.js", "pd_037.js", "pd_038.js", "pd_039.js", "pd_040.js", "pd_041.js", "pd_042.js", "pd_043.js", "pd_044.js", "pd_045.js", "pd_046.js", "pd_047.js", "pd_048.js", "pd_049.js", "pd_050.js", "pd_051.js", "pd_052.js", "pd_053.js", "pd_054.js", "pd_055.js", "pd_056.js", "pd_057.js", "pd_058.js", "pd_059.js", "pd_060.js", "pd_061.js", "pd_062.js", "pd_063.js", "pd_064.js", "pd_065.js", "pd_066.js", "pd_067.js", "pd_068.js", "pd_069.js", "pd_070.js", "pd_071.js", "pd_072.js", "pd_073.js", "pd_074.js", "pd_075.js", "pd_076.js", "pd_077.js", "pd_078.js", "pd_079.js", "pd_080.js", "pd_081.js", "pd_082.js", "pd_083.js", "pd_084.js", "pd_085.js", "pd_086.js", "pd_087.js", "pd_088.js", "pd_089.js", "pd_090.js", "pd_091.js", "pd_092.js", "pd_093.js", "pd_094.js", "pd_095.js", "pd_096.js", "pd_097.js", "pd_098.js", "pd_099.js", "pd_100.js", "pd_101.js", "pd_102.js", "pd_103.js", "pd_104.js", "pd_105.js", "pd_106.js", "pd_107.js", "pd_108.js", "pd_109.js", "pd_110.js", "pd_111.js", "pd_112.js", "pd_113.js", "pd_114.js", "pd_115.js", "pd_116.js", "pd_117.js", "pd_118.js", "pd_119.js", "pd_120.js", "pd_121.js", "pd_122.js", "pd_123.js", "pd_124.js", "pd_125.js", "pd_126.js", "pd_127.js", "pd_128.js", "pd_129.js", "pd_130.js", "pd_131.js", "pd_132.js", "pd_133.js", "pd_134.js", "pd_135.js", "pd_136.js", "pd_137.js", "pd_138.js", "pd_139.js", "pd_140.js", "pd_141.js", "pd_142.js", "pd_143.js", "pd_144.js", "pd_145.js", "pd_146.js", "pd_147.js", "pd_148.js", "pd_149.js", "pd_150.js", "pd_151.js", "pd_152.js", "pd_153.js", "pd_154.js", "pd_155.js", "pd_156.js", "pd_157.js", "pd_158.js", "pd_159.js", "pd_160.js", "pd_161.js", "pd_162.js", "pd_163.js", "pd_164.js", "pd_165.js", "pd_166.js", "pd_167.js", "pd_168.js", "pd_169.js", "pd_170.js", "pd_171.js", "pd_172.js", "pd_173.js", "pd_174.js", "pd_175.js", "pd_176.js", "pd_177.js", "pd_178.js", "pd_179.js", "pd_180.js", "pd_181.js", "pd_182.js", "pd_183.js", "pd_184.js", "pd_185.js", "pd_186.js", "pd_187.js", "pd_188.js", "pd_189.js", "pd_190.js", "pd_191.js", "pd_192.js", "pd_193.js", "pd_194.js", "pd_195.js", "pd_196.js", "pd_197.js", "pd_198.js", "pd_199.js", "pd_200.js", "pd_201.js", "pd_202.js", "pd_203.js", "pd_204.js", "pd_205.js", "pd_206.js", "pd_207.js", "pd_208.js", "pd_209.js", "pd_210.js", "pd_211.js", "pd_212.js", "pd_213.js", "pd_214.js", "pd_215.js", "pd_216.js", "pd_217.js", "pd_218.js", "pd_219.js", "pd_220.js", "pd_221.js", "pd_222.js", "pd_223.js", "pd_224.js", "pd_225.js", "pd_226.js", "pd_227.js", "pd_228.js", "pd_229.js", "pd_230.js", "pd_231.js", "pd_232.js", "pd_233.js", "pd_234.js", "pd_235.js", "pd_236.js", "pd_237.js", "pd_238.js", "pd_239.js", "pd_240.js", "pd_241.js", "pd_242.js", "pd_243.js", "pd_244.js", "pd_245.js", "pd_246.js", "pd_247.js", "pd_248.js", "pd_249.js", "pd_250.js", "pd_251.js", "pd_252.js", "pd_253.js", "pd_254.js", "pd_255.js"], "person_detail": ["pdd_000.js", "pdd_001.js", "pdd_002.js", "pdd_003.js", "pdd_004.js", "pdd_005.js", "pdd_006.js", "pdd_007.js", "pdd_008.js", "pdd_009.js", "pdd_010.js", "pdd_011.js", "pdd_012.js", "pdd_013.js", "pdd_014.js", "pdd_015.js", "pdd_016.js", "pdd_017.js", "pdd_018.js", "pdd_019.js", "pdd_020.js", "pdd_021.js", "pdd_022.js", "pdd_023.js", "pdd_024.js", "pdd_025.js", "pdd_026.js", "pdd_027.js", "pdd_028.js", "pdd_029.js", "pdd_030.js", "pdd_031.js", "pdd_032.js", "pdd_033.js", "pdd_034.js", "pdd_035.js", "pdd_036.js", "pdd_037.js", "pdd_038.js", "pdd_039.js", "pdd_040.js", "pdd_041.js", "pdd_042.js", "pdd_043.js", "pdd_044.js", "pdd_045.js", "pdd_046.js", "pdd_047.js", "pdd_048.js", "pdd_049.js", "pdd_050.js", "pdd_051.js", "pdd_052.js", "pdd_053.js", "pdd_054.js", "pdd_055.js", "pdd_056.js", "pdd_057.js", "pdd_058.js", "pdd_059.js", "pdd_060.js", "pdd_061.js", "pdd_062.js", "pdd_063.js", "pdd_064.js", "pdd_065.js", "pdd_066.js", "pdd_067.js", "pdd_068.js", "pdd_069.js", "pdd_070.js", "pdd_071.js", "pdd_072.js", "pdd_073.js", "pdd_074.js", "pdd_075.js", "pdd_076.js", "pdd_077.js", "pdd_078.js", "pdd_079.js", "pdd_080.js", "pdd_081.js", "pdd_082.js", "pdd_083.js", "pdd_084.js", "pdd_085.js", "pdd_086.js", "pdd_087.js", "pdd_088.js", "pdd_089.js", "pdd_090.js", "pdd_091.js", "pdd_092.js", "pdd_093.js", "pdd_094.js", "pdd_095.js", "pdd_096.js", "pdd_097.js", "pdd_098.js", "pdd_099.js", "pdd_100.js", "pdd_101.js", "pdd_102.js", "pdd_103.js", "pdd_104.js", "pdd_105.js", "pdd_106.js", "pdd_107.js", "pdd_108.js", "pdd_109.js", "pdd_110.js", "pdd_111.js", "pdd_112.js", "pdd_113.js", "pdd_114.js", "pdd_115.js", "pdd_116.js", "pdd_117.js", "pdd_118.js", "pdd_119.js", "pdd_120.js", "pdd_121.js", "pdd_122.js", "pdd_123.js", "pdd_124.js", "pdd_125.js", "pdd_126.js", "pdd_127.js", "pdd_128.js", "pdd_129.js", "pdd_130.js", "pdd_131.js", "pdd_132.js", "pdd_133.js", "pdd_134.js", "pdd_135.js", "pdd_136.js", "pdd_137.js", "pdd_138.js", "pdd_139.js", "pdd_140.js", "pdd_141.js", "pdd_142.js", "pdd_143.js", "pdd_144.js", "pdd_145.js", "pdd_146.js", "pdd_147.js", "pdd_148.js", "pdd_149.js", "pdd_150.js", "pdd_151.js", "pdd_152.js", "pdd_153.js", "pdd_154.js", "pdd_155.js", "pdd_156.js", "pdd_157.js", "pdd_158.js", "pdd_159.js", "pdd_160.js", "pdd_161.js", "pdd_162.js", "pdd_163.js", "pdd_164.js", "pdd_165.js", "pdd_166.js", "pdd_167.js", "pdd_168.js", "pdd_169.js", "pdd_170.js", "pdd_171.js", "pdd_172.js", "pdd_173.js", "pdd_174.js", "pdd_175.js", "pdd_176.js", "pdd_177.js", "pdd_178.js", "pdd_179.js", "pdd_180.js", "pdd_181.js", "pdd_182.js", "pdd_183.js", "pdd_184.js", "pdd_185.js", "pdd_186.js", "pdd_187.js", "pdd_188.js", "pdd_189.js", "pdd_190.js", "pdd_191.js", "pdd_192.js", "pdd_193.js", "pdd_194.js", "pdd_195.js", "pdd_196.js", "pdd_197.js", "pdd_198.js", "pdd_199.js", "pdd_200.js", "pdd_201.js", "pdd_202.js", "pdd_203.js", "pdd_204.js", "pdd_205.js", "pdd_206.js", "pdd_207.js", "pdd_208.js", "pdd_209.js", "pdd_210.js", "pdd_211.js", "pdd_212.js", "pdd_213.js", "pdd_214.js", "pdd_215.js", "pdd_216.js", "pdd_217.js", "pdd_218.js", "pdd_219.js", "pdd_220.js", "pdd_221.js", "pdd_222.js", "pdd_223.js", "pdd_224.js", "pdd_225.js", "pdd_226.js", "pdd_227.js", "pdd_228.js", "pdd_229.js", "pdd_230.js", "pdd_231.js", "pdd_232.js", "pdd_233.js", "pdd_234.js", "pdd_235.js", "pdd_236.js", "pdd_237.js", "pdd_238.js", "pdd_239.js", "pdd_240.js", "pdd_241.js", "pdd_242.js", "pdd_243.js", "pdd_244.js", "pdd_245.js", "pdd_246.js", "pdd_247.js", "pdd_248.js", "pdd_249.js", "pdd_250.js", "pdd_251.js", "pdd_252.js", "pdd_253.js", "pdd_254.js", "pdd_255.js", "pdd_256.js", "pdd_257.js", "pdd_258.js", "pdd_259.js", "pdd_260.js", "pdd_261.js", "pdd_262.js", "pdd_263.js", "pdd_264.js", "pdd_265.js", "pdd_266.js", "pdd_267.js", "pdd_268.js", "pdd_269.js", "pdd_270.js", "pdd_271.js", "pdd_272.js", "pdd_273.js", "pdd_274.js", "pdd_275.js", "pdd_276.js", "pdd_277.js", "pdd_278.js", "pdd_279.js", "pdd_280.js", "pdd_281.js", "pdd_282.js", "pdd_283.js", "pdd_284.js", "pdd_285.js", "pdd_286.js", "pdd_287.js", "pdd_288.js", "pdd_289.js", "pdd_290.js", "pdd_291.js", "pdd_292.js", "pdd_293.js", "pdd_294.js", "pdd_295.js", "pdd_296.js", "pdd_297.js", "pdd_298.js", "pdd_299.js", "pdd_300.js", "pdd_301.js", "pdd_302.js", "pdd_303.js", "pdd_304.js", "pdd_305.js", "pdd_306.js", "pdd_307.js", "pdd_308.js", "pdd_309.js", "pdd_310.js", "pdd_311.js", "pdd_312.js", "pdd_313.js", "pdd_314.js", "pdd_315.js", "pdd_316.js", "pdd_317.js", "pdd_318.js", "pdd_319.js", "pdd_320.js", "pdd_321.js", "pdd_322.js", "pdd_323.js", "pdd_324.js", "pdd_325.js", "pdd_326.js", "pdd_327.js", "pdd_328.js", "pdd_329.js", "pdd_330.js", "pdd_331.js", "pdd_332.js", "pdd_333.js", "pdd_334.js", "pdd_335.js", "pdd_336.js", "pdd_337.js", "pdd_338.js", "pdd_339.js", "pdd_340.js", "pdd_341.js", "pdd_342.js", "pdd_343.js", "pdd_344.js", "pdd_345.js", "pdd_346.js", "pdd_347.js", "pdd_348.js", "pdd_349.js", "pdd_350.js", "pdd_351.js", "pdd_352.js", "pdd_353.js", "pdd_354.js", "pdd_355.js", "pdd_356.js", "pdd_357.js", "pdd_358.js", "pdd_359.js", "pdd_360.js", "pdd_361.js", "pdd_362.js", "pdd_363.js", "pdd_364.js", "pdd_365.js", "pdd_366.js", "pdd_367.js", "pdd_368.js", "pdd_369.js", "pdd_370.js", "pdd_371.js", "pdd_372.js", "pdd_373.js", "pdd_374.js", "pdd_375.js", "pdd_376.js", "pdd_377.js", "pdd_378.js", "pdd_379.js", "pdd_380.js", "pdd_381.js", "pdd_382.js", "pdd_383.js", "pdd_384.js", "pdd_385.js", "pdd_386.js", "pdd_387.js", "pdd_388.js", "pdd_389.js", "pdd_390.js", "pdd_391.js", "pdd_392.js", "pdd_393.js", "pdd_394.js", "pdd_395.js", "pdd_396.js", "pdd_397.js", "pdd_398.js", "pdd_399.js", "pdd_400.js", "pdd_401.js", "pdd_402.js", "pdd_403.js", "pdd_404.js", "pdd_405.js", "pdd_406.js", "pdd_407.js", "pdd_408.js", "pdd_409.js", "pdd_410.js", "pdd_411.js", "pdd_412.js", "pdd_413.js", "pdd_414.js", "pdd_415.js", "pdd_416.js", "pdd_417.js", "pdd_418.js", "pdd_419.js", "pdd_420.js", "pdd_421.js", "pdd_422.js", "pdd_423.js", "pdd_424.js", "pdd_425.js", "pdd_426.js", "pdd_427.js", "pdd_428.js", "pdd_429.js", "pdd_430.js", "pdd_431.js", "pdd_432.js", "pdd_433.js", "pdd_434.js", "pdd_435.js", "pdd_436.js", "pdd_437.js", "pdd_438.js", "pdd_439.js", "pdd_440.js", "pdd_441.js", "pdd_442.js", "pdd_443.js", "pdd_444.js", "pdd_445.js", "pdd_446.js", "pdd_447.js", "pdd_448.js", "pdd_449.js", "pdd_450.js", "pdd_451.js", "pdd_452.js", "pdd_453.js", "pdd_454.js", "pdd_455.js", "pdd_456.js", "pdd_457.js", "pdd_458.js", "pdd_459.js", "pdd_460.js", "pdd_461.js", "pdd_462.js", "pdd_463.js", "pdd_464.js", "pdd_465.js", "pdd_466.js", "pdd_467.js", "pdd_468.js", "pdd_469.js", "pdd_470.js", "pdd_471.js", "pdd_472.js", "pdd_473.js", "pdd_474.js", "pdd_475.js", "pdd_476.js", "pdd_477.js", "pdd_478.js", "pdd_479.js", "pdd_480.js", "pdd_481.js", "pdd_482.js", "pdd_483.js", "pdd_484.js", "pdd_485.js", "pdd_486.js", "pdd_487.js", "pdd_488.js", "pdd_489.js", "pdd_490.js", "pdd_491.js", "pdd_492.js", "pdd_493.js", "pdd_494.js", "pdd_495.js", "pdd_496.js", "pdd_497.js", "pdd_498.js", "pdd_499.js", "pdd_500.js", "pdd_501.js", "pdd_502.js", "pdd_503.js", "pdd_504.js", "pdd_505.js", "pdd_506.js", "pdd_507.js", "pdd_508.js", "pdd_509.js", "pdd_510.js", "pdd_511.js"]};})();
+
+</script>
 <script>
 (function(){
 "use strict";
@@ -123,7 +283,7 @@ function init(){
     try{qs=new URLSearchParams(location.search).get('q')||'';}catch(e){}
     if(qs){qEl.value=qs;render();}
     /* ---- 概要浮层：全量人物详情分片按需加载（加密通道）；点搜索结果即可看履历与籍贯 ---- */
-    var DETAIL=null, waiters=null;
+    var DCACHE={}, DSEQ=0;
     var ovEl=document.getElementById('pdo-overlay');
     var ovBody=document.getElementById('pdo-body');
     function yr(y){return y!=null?String(y):'?';}
@@ -203,15 +363,23 @@ function init(){
       }
       return html;
     }
-    function loadDetail(cb){
-      if(DETAIL){cb();return;}
-      if(waiters){waiters.push(cb);return;}
-      waiters=[cb];
-      function done(sh){var o={};(sh||[]).forEach(function(x){for(var k in x)o[k]=x[k];});DETAIL=o;var L=waiters;waiters=null;L.forEach(function(f){f();});}
-      if(window.__YD_UNLOCK__){
-        if(window.__YD_UNLOCK__.arm)window.__YD_UNLOCK__.arm();
-        window.__YD_UNLOCK__.shards('person_detail',[]).then(done).catch(function(){done([]);});
-      }else{done(window.PERSON_DETAIL||[]);}
+    /* 概要浮层：按名字哈希取单桶详情（512 桶，每桶仅 ~9KB，gz+加密后 ~3KB） */
+    function hsh(nm){var u=new TextEncoder().encode(nm),h=2166136261;for(var i=0;i<u.length;i++){h^=u[i];h=Math.imul(h,16777619);}return h>>>0;}
+    function loadDetail(nm,cb){
+      if(Object.prototype.hasOwnProperty.call(DCACHE,nm)){cb(DCACHE[nm]);return;}
+      var U=window.__YD_UNLOCK__;
+      if(U){
+        if(U.arm)U.arm();
+        var L=U.manifest('person_detail');
+        if(!L.length){cb(null);return;}
+        U.bucket('person_detail',hsh(nm)%L.length).then(function(o){
+          var m=o||{};for(var k in m)DCACHE[k]=m[k];
+          cb(Object.prototype.hasOwnProperty.call(DCACHE,nm)?DCACHE[nm]:null);
+        }).catch(function(){cb(null);});
+      }else{
+        var m={};(window.PERSON_DETAIL||[]).forEach(function(x){for(var k in x)m[k]=x[k];});
+        cb(m[nm]||null);
+      }
     }
     function openDetail(name){
       if(!ovEl)return;
@@ -219,8 +387,9 @@ function init(){
       document.body.style.overflow='hidden';
       ovBody.innerHTML='<div class="sm">载入中…</div>';
       try{history.replaceState(null,'',location.pathname+'?name='+encodeURIComponent(name));}catch(e){}
-      loadDetail(function(){
-        var d=DETAIL&&DETAIL[name];
+      var my=++DSEQ;
+      loadDetail(name,function(d){
+        if(my!==DSEQ)return;
         if(!d||!IDX[name]){ovBody.innerHTML='<header class="entry-head"><h1 id="pdo-title">'+esc(name)+'</h1></header><div class="empty">暂未收录该人物的详细资料。</div>';return;}
         ovBody.innerHTML=detailHTML(name,IDX[name],d);});
     }
