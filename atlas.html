@@ -1150,7 +1150,10 @@ function boot() {
     if (U.arm) { try { U.arm(); } catch (e) {} }
     if (window.__ATLAS_EARLY__ && U.fromText) {
       /* 抢跑：<head> 里已开始拉密文，这里只做解密；若抢跑失败则回退到正常通道 */
-      pr = window.__ATLAS_EARLY__.then(function (t) { return t ? U.fromText(t) : U.loadJSON('/tongjian/data/atlas_points.json.enc'); });
+      pr = window.__ATLAS_EARLY__.then(function (t) {
+        if (!t) return U.loadJSON('/tongjian/data/atlas_points.json.enc');
+        return U.fromText(t).then(function (json) { return JSON.parse(json); });
+      });
     } else {
       if (U.prefetch) U.prefetch('/tongjian/data/atlas_points.json.enc');
       pr = U.loadJSON('/tongjian/data/atlas_points.json.enc');
