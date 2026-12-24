@@ -15,8 +15,8 @@
 
 - [舆地通鉴 · 古籍里的地名与山河](https://dengxx.github.io/tongjian/): 首页，文章与各频道入口
 - [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部考据文章索引（当前 16 篇）
-- [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口
-- [人物频道](https://dengxx.github.io/tongjian/person.html): 历代人物词条入口
+- [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口（已放行可检索词条 217 个）
+- [人物频道](https://dengxx.github.io/tongjian/person.html): 历代人物词条入口（已放行可检索词条 209 个）
 - [历史地图](https://dengxx.github.io/tongjian/atlas.html): 历代政区与聚落分布
 
 ## 文章（16 篇，按发布日期倒序）
@@ -37,6 +37,12 @@
 - [2160位古人同籍一个县，庐陵凭什么叫文章节义之邦。](https://dengxx.github.io/tongjian/article/luling/): 早读课背到《醉翁亭记》，全班齐声，开头是环滁皆山也，背到末句都很熟，太守谓谁，庐陵欧阳修也。
 - [安徽的徽，原本是一根三股绳](https://dengxx.github.io/tongjian/article/huizhou-huizi/): 安徽的「徽」不是徽州的徽——它原本是一根三股绳，被一代代写错、写歪，才长成了今天的模样。
 - [长安改过14次名，才变成了西安](https://dengxx.github.io/tongjian/article/xian-rename/): 长安，中国历史上被改名最频繁的都城：十四次更名，每一刀都刻着王朝的兴衰与帝王的野心。
+
+## 词条页收录口径
+
+- 地名页须满足：坐标有效（非 0 哨兵）、沿革时间线不少于 4 期、正文不少于 200 字、无乱码或异常年份；当前放行 217 个。
+- 人物页须满足：居住记载不少于 5 条、正文不少于 240 字、无乱码或异常年份；当前放行 209 个。
+- 未达标的词条页保留 noindex,follow（用户可从频道页正常访问），数据补齐后再自动放行。
 
 ## 引用规范
 
