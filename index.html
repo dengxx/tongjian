@@ -207,10 +207,14 @@ display:block;margin-bottom:4px;letter-spacing:.2em}
 
 /* ---- 全站导航 ---- */
 .portal{max-width:880px;margin:34px auto 0}
-.sec-h{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.sec-h{display:flex;align-items:center;gap:14px;margin:0 0 16px;font-weight:400}
 .sec-h::before,.sec-h::after{content:"";flex:1;height:1px;background:var(--hair)}
 .sec-h span{font-size:13px;color:var(--dim);letter-spacing:.5em;text-indent:.5em;
 white-space:nowrap}
+/* ---- 关于本站：静态导语，给搜索引擎与首屏读者可读的实体说明 ---- */
+.about{max-width:880px;margin:34px auto 0}
+.about p{font-size:14px;line-height:1.9;color:var(--faint);margin:0;text-align:justify}
+.about a{color:var(--zhu);text-decoration:none;border-bottom:1px solid rgba(178,34,34,.25)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tile{display:flex;align-items:center;gap:14px;padding:16px 16px;background:var(--card);
 border:1px solid var(--hair);border-radius:4px;text-decoration:none;color:var(--ink);
@@ -269,7 +273,7 @@ letter-spacing:.08em}
   .kicker{letter-spacing:.4em;text-indent:.4em}
   .hint{letter-spacing:.22em;text-indent:.22em}
   .tiles{grid-template-columns:1fr}
-  .portal,.latest{margin-top:26px}
+  .portal,.about,.latest{margin-top:26px}
   .litems{grid-template-columns:1fr}
 }
 
@@ -310,7 +314,7 @@ letter-spacing:.08em}
   </header>
 
   <section class="portal" aria-label="全站导航">
-    <div class="sec-h"><span>全站导航</span></div>
+    <h2 class="sec-h"><span>全站导航</span></h2>
     <div class="tiles">
       <a class="tile" href="/tongjian/articles.html"><span class="glyph" aria-hidden="true">文</span><span class="tb"><span class="tl"><b>文章</b><i>16 篇</i></span><span class="td">历史地名考据长文</span></span></a>
       <a class="tile" href="/tongjian/place.html"><span class="glyph" aria-hidden="true">地</span><span class="tb"><span class="tl"><b>地名</b><i>11,668 处</i></span><span class="td">古今对照 · 沿革与今属</span></span></a>
@@ -324,8 +328,13 @@ letter-spacing:.08em}
     </form>
   </section>
 
+  <section class="about" aria-label="关于舆地通鉴">
+    <h2 class="sec-h"><span>关于本站</span></h2>
+    <p>舆地通鉴是一个以古籍为证的历史地名与人物志，所有词条免费查阅：在<a href="/tongjian/place.html">历史地名</a>频道检索 11,668 处地名的古今对照、沿革时间线与今属；在<a href="/tongjian/person.html">历史人物</a>频道查看 37,046 位人物的词条、居住记载与足迹；在<a href="/tongjian/atlas.html">历史地图</a>上按朝代与年份查看 21,774 个历代地名点位；在<a href="/tongjian/articles.html">文章</a>里读附古籍出处的考据长文。地名、人物与年代数据整理自古籍与公开资料，每条尽量注明出处。</p>
+  </section>
+
   <section class="latest" aria-label="近作">
-    <div class="sec-h"><span>近作</span></div>
+    <h2 class="sec-h"><span>近作</span></h2>
     <div class="litems">
       <a class="litem" href="https://dengxx.github.io/tongjian/article/jizao/"><span class="lmeta"><span class="lc">其他</span><span>2026-12-24</span></span><span class="ltitle">灶王爷上天前，为啥先吃块糖？</span><span class="lsum">二十三，糖瓜粘。</span></a>
       <a class="litem" href="https://dengxx.github.io/tongjian/article/tongguan/"><span class="lmeta"><span class="lc">其他</span><span>2026-12-19</span></span><span class="ltitle">832米内叠着5个古地名，潼关这块地，改了两千年的名。</span><span class="lsum">街角那家肉夹馍店的招牌上印着潼关两个字，饼是脆的，名字是热的。</span></a>
