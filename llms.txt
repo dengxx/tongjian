@@ -15,9 +15,9 @@
 
 - [舆地通鉴 · 古籍里的地名与山河](https://dengxx.github.io/tongjian/): 首页，文章与各频道入口
 - [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部考据文章索引（当前 16 篇）
-- [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口（已放行可检索词条 230 个）
+- [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口（已放行可检索词条 248 个）
 - [人物频道](https://dengxx.github.io/tongjian/person.html): 历代人物词条入口（已放行可检索词条 209 个）
-- [地名索引](https://dengxx.github.io/tongjian/place-index.html): 全部可检索地名词条（当前 230 条），按拼音首字母排列
+- [地名索引](https://dengxx.github.io/tongjian/place-index.html): 全部可检索地名词条（当前 248 条），按拼音首字母排列
 - [人物索引](https://dengxx.github.io/tongjian/person-index.html): 全部可检索人物词条（当前 209 条），按拼音首字母排列
 - [历史地图](https://dengxx.github.io/tongjian/atlas.html): 历代政区与聚落分布
 
@@ -42,7 +42,7 @@
 
 ## 词条页收录口径
 
-- 地名页须满足：坐标有效（非 0 哨兵）、沿革时间线不少于 4 期、正文不少于 200 字、无乱码或异常年份；当前放行 230 个。
+- 地名页须满足：坐标有效（非 0 哨兵）、沿革时间线不少于 4 期、正文不少于 200 字、无乱码或异常年份；当前放行 248 个。
 - 人物页须满足：居住记载不少于 5 条、正文不少于 240 字、无乱码或异常年份；当前放行 209 个。
 - 未达标的词条页保留 noindex,follow（用户可从频道页正常访问），数据补齐后再自动放行。
 

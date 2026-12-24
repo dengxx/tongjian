@@ -206,7 +206,7 @@ window.__YD_UNLOCK__=Y;window.__YD_MANIFEST__={"place_shards": ["place_0.js"], "
 (function(){
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){
 return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function yr(y){return y==null?'?':(y>=9999?'今':(y<0?'前'+(-y):String(y)));}
+function yr(y){return y==null||y===0?'?':(y>=9999?'今':(y<0?'前'+(-y):String(y)));}
 var idx=[],byName={},LOADED=false;
 function fromShards(shards){
 shards.forEach(function(sh){
