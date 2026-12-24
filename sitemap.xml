@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://dengxx.github.io/tongjian/</loc><lastmod>2026-12-20T12:56:02+00:00</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://dengxx.github.io/tongjian/articles.html</loc><lastmod>2026-12-19T00:00:00+00:00</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://dengxx.github.io/tongjian/articles.html</loc><lastmod>2026-12-24T00:00:00+00:00</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/article/xian-rename/</loc><lastmod>2026-12-20T12:18:17+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/article/huizhou-huizi/</loc><lastmod>2026-12-20T12:18:51+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/article/changshan-taboo/</loc><lastmod>2026-12-20T12:18:51+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -17,6 +17,7 @@
   <url><loc>https://dengxx.github.io/tongjian/article/jiyin/</loc><lastmod>2026-12-20T12:18:51+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/article/tongguan/</loc><lastmod>2026-12-20T12:18:51+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/article/luling/</loc><lastmod>2026-12-20T12:18:51+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dengxx.github.io/tongjian/article/jizao/</loc><lastmod>2026-12-24T01:11:59+00:00</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/place.html</loc><lastmod>2026-12-24T01:06:48+00:00</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/person.html</loc><lastmod>2026-12-24T01:06:48+00:00</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://dengxx.github.io/tongjian/atlas.html</loc><lastmod>2026-12-24T01:06:48+00:00</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
