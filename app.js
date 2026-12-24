@@ -382,7 +382,10 @@ function histSeries(key, samples) {
   var pts = [];
   (samples || []).forEach(function (s) {
     var kk = s && s.k;
-    if (kk && typeof kk[key] === "number") pts.push({ t: s.t, e: sampleEpoch(s), v: kk[key] });
+    if (!kk) return;
+    var vv = kk[key];
+    if (typeof vv === "boolean") vv = vv ? 1 : 0;   /* verify_ok 新契约为布尔，按 0/1 台阶绘制 */
+    if (typeof vv === "number") pts.push({ t: s.t, e: sampleEpoch(s), v: vv });
   });
   return pts;
 }
@@ -403,7 +406,12 @@ function renderKpis(nowMs) {
     var v = k ? k[def.key] : null;
     var card = el("div", "kpi");
     card.appendChild(el("div", "kpi-label", def.label));
-    card.appendChild(el("div", "kpi-value", fmtNum(v)));
+    /* verify_ok 是布尔值：fmtNum 只接受 number（旧代码把它显示成 —） */
+    var vText = fmtNum(v);
+    if (def.key === "verify_ok") {
+      vText = (v === true || v === 1) ? "通过" : ((v === false || v === 0) ? "未通过" : "—");
+    }
+    card.appendChild(el("div", "kpi-value", vText));
     var delta = el("div", "kpi-delta");
     if (prev && typeof prev[def.key] === "number" && typeof v === "number" && v !== prev[def.key]) {
       var diffv = v - prev[def.key];
@@ -414,9 +422,21 @@ function renderKpis(nowMs) {
     /* W13：KPI 迷你趋势线（≥2 个历史采样才画；verify_ok 0/1 也画成台阶线） */
     var pts = histSeries(def.key, samples);
     if (pts.length >= 2) {
-      card.appendChild(sparkSVG(pts.map(function (p) { return p.v; }),
-                                trendColor(def.key), 120, 24, 2.5))
-        .classList.add("kpi-spark");
+      var spark = sparkSVG(pts.map(function (p) { return p.v; }),
+                           trendColor(def.key), 120, 24, 2.5);
+      spark.classList.add("kpi-spark");
+      var t0 = fmtAxisT(pts[0].t), t1 = fmtAxisT(pts[pts.length - 1].t);
+      var tip = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      tip.textContent = def.label + "：" + fmtNum(pts[0].v) + "（" + t0 + "）→ " +
+        fmtNum(pts[pts.length - 1].v) + "（" + t1 + "）";
+      spark.appendChild(tip);
+      spark.setAttribute("aria-label", tip.textContent);
+      card.appendChild(spark);
+      /* 迷你趋势也带时间轴：左=首个采样，右=最新采样（悬停可看完整起止值与变化） */
+      var ax = el("div", "kpi-axis");
+      ax.appendChild(el("span", null, t0));
+      ax.appendChild(el("span", null, t1));
+      card.appendChild(ax);
     }
     row.appendChild(card);
   });
@@ -609,6 +629,12 @@ function fmtHistT(t) {
   }
   return String(t == null ? "" : t);
 }
+/* KPI 迷你趋势轴用短时间：MM-DD HH:MM（同年省略年份） */
+function fmtAxisT(t) {
+  var s = fmtHistT(t);
+  var m = s.match(/^(?:\d{4}-)?(\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+  return m ? (m[1] + " " + m[2]) : s;
+}
 function sparkSVG(values, color, w, h, pad) {
   pad = pad || 3;
   var n = values.length;
@@ -666,6 +692,25 @@ function trendSVG(pts, color, w, h, pad) {
   svg.setAttribute("viewBox", "0 0 " + w + " " + h);
   svg.setAttribute("preserveAspectRatio", "none");
   svg.classList.add("trend-svg");
+  /* 时间轴网格：5 条等距纵线（横轴按真实采样时刻定位，右侧留最新点） */
+  for (var gi = 0; gi <= 4; gi++) {
+    var gx = pad + (w - pad * 2) * gi / 4;
+    var grid = document.createElementNS(svgNS, "line");
+    grid.setAttribute("x1", gx); grid.setAttribute("x2", gx);
+    grid.setAttribute("y1", pad); grid.setAttribute("y2", h - pad);
+    grid.setAttribute("stroke", "currentColor");
+    grid.setAttribute("stroke-opacity", "0.10");
+    grid.setAttribute("stroke-dasharray", "2 3");
+    grid.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.appendChild(grid);
+  }
+  var base = document.createElementNS(svgNS, "line");
+  base.setAttribute("x1", pad); base.setAttribute("x2", w - pad);
+  base.setAttribute("y1", h - pad + 0.5); base.setAttribute("y2", h - pad + 0.5);
+  base.setAttribute("stroke", "currentColor");
+  base.setAttribute("stroke-opacity", "0.22");
+  base.setAttribute("vector-effect", "non-scaling-stroke");
+  svg.appendChild(base);
   var pts2 = pts.map(function (p) {
     var fx = typeof p.e === "number" ? (p.e - x0) / span : (n === 1 ? 0.5 : pts.indexOf(p) / (n - 1));
     var y = h - pad - (h - pad * 2) * ((p.v - min) / (max - min));

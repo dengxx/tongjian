@@ -108,6 +108,11 @@ main { flex: 1; padding: 18px 0 30px; }
 .kpi-delta.up { color: var(--ok); }
 .kpi-delta.down { color: var(--err); }
 .kpi-spark { display: block; width: 100%; height: 22px; margin-top: 5px; }
+.kpi-axis {
+  display: flex; justify-content: space-between; gap: 4px;
+  color: var(--tx-3); font-size: 9.5px; line-height: 1.2; margin-top: 3px;
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
+}
 
 /* ---------- W13 趋势区 ---------- */
 .trend-head {
@@ -150,7 +155,11 @@ main { flex: 1; padding: 18px 0 30px; }
   display: flex; justify-content: space-between; gap: 8px;
   color: var(--tx-3); font-size: 10.5px; margin-top: 2px;
   font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap;
+  border-top: 1px solid var(--line); padding-top: 4px;
 }
+.trend-axis span:first-child { text-align: left; }
+.trend-axis span:nth-child(2) { text-align: center; }
+.trend-axis span:last-child { text-align: right; }
 
 /* ---------- 阶段卡片 ---------- */
 .stage-grid {
