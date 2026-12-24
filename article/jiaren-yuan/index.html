@@ -65,22 +65,6 @@ box-shadow:0 2px 14px rgba(0,0,0,.10)}
 font-size:12px;color:var(--dim);letter-spacing:.4em;text-indent:.4em}
 .foot a{color:var(--zhu);text-decoration:none;letter-spacing:.2em}
 
-/* W19e2 悬停脚注 */
-.cite{position:relative;cursor:help;color:#b22222;font-weight:700;font-size:12px;
-line-height:1;vertical-align:super;letter-spacing:0;margin:0 2px;outline:none}
-.cite .tip{position:absolute;left:50%;bottom:170%;transform:translateX(-50%);
-width:min(380px,76vw);background:#fffdf7;border:1px solid #d8d2c2;border-radius:4px;
-box-shadow:0 6px 22px rgba(0,0,0,.16);padding:10px 13px;font-size:12.5px;line-height:1.85;
-color:#3F3F3F;text-align:justify;letter-spacing:.2px;font-weight:400;
-opacity:0;visibility:hidden;transition:opacity .15s ease;z-index:30;pointer-events:none}
-.cite:hover .tip,.cite:focus .tip{opacity:1;visibility:visible}
-.cite .tip::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);
-border:6px solid transparent;border-top-color:#d8d2c2}
-.cite .tip{font-family:inherit}
-.src-rest{margin:2.2em 0 0;font-size:13px;color:#8a8578}
-.src-rest summary{cursor:pointer;letter-spacing:.2em}
-.src-rest ol{margin:.6em 0 0;padding-left:1.6em;line-height:1.8;text-align:justify}
-
 .pl{border-bottom:1px dashed rgba(46,89,132,.55);cursor:pointer}
 .pl:hover{color:var(--qing)}
 .bk{border-bottom:1px dashed rgba(178,34,34,.45);text-decoration:none}
@@ -152,11 +136,11 @@ body{font-size:16px}}
     <p>他有四个。</p>
     <figure><img src="img/02.jpg" loading="lazy" alt=""></figure>
     <p>故事是这样的。</p>
-    <p>我建了个历史地理知识库，把几百部地方志、科举录、人物传数字化入库，让程序把每一个「某某[某县人]」的写法抽出来，跟哈佛的 CBDB 比对。CBDB 里躺着六十多万个有名字可考的中国古人。</p>
-    <p>比对跑完，池子里留下 101 条待核线索：65 条来自 CBDB 对照，31 条是同名错配，还有 5 条暂无定论。</p>
+    <p>我建了个历史地理知识库，把几百部地方志、科举录、人物传录入进来，让程序把每一个「某某[某县人]」的写法抽出来，跟哈佛做的中国历代人物传记资料库比对。那个库里躺着六十多万个有名字可考的中国古人。</p>
+    <p>比对跑完，池子里留下 101 条待核线索：65 条来自跟人物库的对照，31 条是同名错配，还有 5 条暂无定论。</p>
     <p>随便举两个。</p>
-    <p>韩文镜，方志写洪洞人，CBDB 说咸宁人。就是「苏三离了<span class="pl" data-n="洪洞县">洪洞县</span>」的那个洪洞。</p>
-    <p>成克巩，清初的内阁大学士，方志写洪洞，CBDB 写大名。这个更微妙，成家祖上是大名人，后来落籍洪洞，两种写法各有依据，属于「祖籍和占籍打架」的典型。</p>
+    <p>韩文镜，方志写洪洞人，人物库写咸宁人。就是「苏三离了<span class="pl" data-n="洪洞县">洪洞县</span>」的那个洪洞。</p>
+    <p>成克巩，清初的内阁大学士，方志写洪洞，人物库写大名。这个更微妙，成家祖上是大名人，后来落籍洪洞，两种写法各有依据，属于「祖籍和占籍打架」的典型。</p>
     <p>更多的时候没这么浪漫，就是抄错了。</p>
     <p>贾仁元是里面最夸张的一个。那 65 条「双故乡」线索里，大部分是一票对三票，改过来就完事。</p>
     <p>贾仁元不一样。</p>
@@ -201,9 +185,9 @@ body{font-size:16px}}
     <p>河津那一条就是这么来的。可能某个河津出身的官员转述时说错了，可能抄书的人拿了另一份有错的底本，也可能《河津县志》先写了，《<span class="pl" data-n="山西">山西</span>通志》的编者转抄时没核对。</p>
     <p>在没有数据库的年代，核对一个远方官员的籍贯，成本高到离谱。写错了，也没有人会发现，除非三百年后，有人把几百部书塞进电脑，一条一条地撞。</p>
     <p>撞出来了。</p>
-    <p>顺便说一句，这个过程没有听起来那么酷。我写了个抓取器，把维基文库和国图古籍平台上的几百部志书全文拉下来，切成三十多万段，逐段跑正则，抽出所有「某某[某县人]」的写法。刚跑通的时候抽出来四千多个疑似矛盾，人工复核完，九成是程序抽错了段，剩下的才是真冲突。考据这行，机器只能帮你把候选捞出来，顶要紧的那一下，还是得人眼。</p>
-    <p>这类错不是孤例。那 65 条 CBDB 对照的「双故乡」线索里，有方志把人写错县的，有卫所籍和原籍搞混的，有同一年科举里两个同名同姓的人被后人合并成一个人的。每一个案子背后，都是一次几百年前的笔误，或者一次有意的抢人。</p>
-    <p>CBDB 里躺着六十六万古代人物。一个活人一辈子认识的人，撑死几千个。六十六万人，是人类历史上名字可考的极小一部分，已经被数字化了。</p>
+    <p>顺便说一句，这个过程没有听起来那么酷。我写了个小程序，把维基文库和国图古籍平台上的几百部志书全文拉下来，切成三十多万段，逐段按格式筛，抽出所有「某某[某县人]」的写法。刚跑通的时候抽出来四千多个疑似矛盾，人工复核完，九成是程序抽错了段，剩下的才是真冲突。考据这行，机器只能帮你把候选捞出来，顶要紧的那一下，还是得人眼。</p>
+    <p>这类错不是孤例。那 65 条跟人物库对照出来的「双故乡」线索里，有方志把人写错县的，有卫所籍和原籍搞混的，有同一年科举里两个同名同姓的人被后人合并成一个人的。每一个案子背后，都是一次几百年前的笔误，或者一次有意的抢人。</p>
+    <p>那个人物库里躺着六十六万古代人物。一个活人一辈子认识的人，撑死几千个。六十六万人，是人类历史上名字可考的极小一部分，已经被录进电脑了。</p>
     <p>而这些人里，每一个人的「故乡」，都可能写错。</p>
     <p>我们今天觉得籍贯是天经地义的事。身份证上一行字，户口本上一行字，清清楚楚。</p>
     <p>古人不是。</p>
