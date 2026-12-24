@@ -1,16 +1,25 @@
 # 舆地通鉴
 
-> 古籍考据流水线：古籍雷达采集 → 素材考据 → 深度文章。以古籍为证，从地名出发讲人物、故事与山河，每条史实带书证、逐字可查。Pipeline 实时状态 + 文章库。
-> 数据管线：古籍雷达(19源) → 归档 → 抽取 → 素材考据(S/A/B 三级置信) → 深度文章。
-> 文章内每条古籍引文都经原文逐字核对，未命中的一律降级为存疑并如实标注。
-> 主页 https://dengxx.github.io/tongjian/ · 文章目录 https://dengxx.github.io/tongjian/articles.html · RSS https://dengxx.github.io/tongjian/rss.xml
+> 舆地通鉴——以古籍为证，从地名出发，讲人物、故事与山河。古籍地名沿革、历代人物与考据长文，每条史实附出处、可逐字查证。
+> 官网：https://dengxx.github.io/tongjian/ · 文章目录：https://dengxx.github.io/tongjian/articles.html · RSS：https://dengxx.github.io/tongjian/rss.xml
+> 站内古籍引文尽量逐字核对原文；地名沿革采用 TGAZ / CHGIS 数据，人物据 CBDB 记载整理。
+> 每条考据尽量给出出处；未命中的存疑内容如实标注，欢迎读者复核。
 
-## 页面
+## 关于
 
-- [舆地通鉴 · Pipeline 实时状态](https://dengxx.github.io/tongjian/): 古籍考据流水线 9 阶段实时看板
-- [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部古籍考据文章索引
+- 站名：舆地通鉴
+- 内容：历史地名考据长文、历代地名沿革、历代人物资料、历史地图
+- 语言：简体中文
 
-## 文章（古籍考据：从地名出发讲人物、故事与山河，每篇 2000+ 字，文末附逐字核对过的查证来源）
+## 主要页面
+
+- [舆地通鉴 · 古籍里的地名与山河](https://dengxx.github.io/tongjian/): 首页，文章与各频道入口
+- [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部考据文章索引（当前 15 篇）
+- [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口
+- [人物频道](https://dengxx.github.io/tongjian/person.html): 历代人物词条入口
+- [历史地图](https://dengxx.github.io/tongjian/atlas.html): 历代政区与聚落分布
+
+## 文章（15 篇，按发布日期倒序）
 
 - [赵子龙的那个常山，是被人改了名的](https://dengxx.github.io/tongjian/article/changshan-taboo/): 「吾乃常山赵子龙也」喊了两千年——可常山这个名字，早在唐代就为避讳被改掉了。追一遍这条名字的死亡与复活。
 - [这三个省，最短的只活了16年，地图上找不到了](https://dengxx.github.io/tongjian/article/gone-provinces/): 热河、察哈尔、绥远——三个从地图上消失的省，最短的只活了16年。它们各自藏着一段近代中国的行政区划史。
@@ -31,4 +40,4 @@
 ## 引用规范
 
 - 引用请注明来源：舆地通鉴（https://dengxx.github.io/tongjian），并给出具体文章链接。
-- 内容持续更新；数据快照每 10 分钟刷新，文章按考据进度新增。
+- 文章按考据进度持续新增；最新篇目见文章目录与 RSS。

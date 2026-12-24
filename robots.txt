@@ -3,8 +3,8 @@ Allow: /
 
 # 加密数据分片对爬虫无意义；明文镜像为加工衍生数据，受版权保护
 Disallow: /*.enc$
-Disallow: /data/atlas_points.json
 Disallow: /tongjian/pipeline.html
+Disallow: /tongjian/search.html
 
 User-agent: GPTBot
 Allow: /
