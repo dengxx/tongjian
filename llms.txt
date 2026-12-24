@@ -25,9 +25,9 @@
 
 - [一个明朝兵部尚书，四个地方都说他是自己人](https://dengxx.github.io/tongjian/article/jiaren-yuan/): 万泉、河津、万全、万全都司——明代兵部尚书贾仁元的籍贯，在几部方志里被写成了四个地方。程序比对出线索，人眼回到原书逐条核对。
 - [灶王爷上天前，为啥先吃块糖？](https://dengxx.github.io/tongjian/article/jizao/): 二十三，糖瓜粘。灶王爷上天前为啥先吃糖？从民国《双城县志》的「粘住神口」，到《帝京景物略》的九个字祝词、《东京梦华录》的「醉司命」——一块糖背后是中国人的祭灶公关学。
-- [赵子龙的那个常山，是被人改了名的](https://dengxx.github.io/tongjian/article/changshan-taboo/): 「吾乃常山赵子龙也」喊了两千年——可常山这个名字，早在唐代就为避讳被改掉了。追一遍这条名字的死亡与复活。
-- [这三个省，最短的只活了16年，地图上找不到了](https://dengxx.github.io/tongjian/article/gone-provinces/): 热河、察哈尔、绥远——三个从地图上消失的省，最短的只活了16年。它们各自藏着一段近代中国的行政区划史。
-- [中国地图，会从一数到万](https://dengxx.github.io/tongjian/article/number-places/): 三元庵、六里桥、十里铺：中国地名会从一数到万。数字地名背后，是古人给大地标坐标的老办法。
+- [赵子龙的那个常山，是被人改了名的](https://dengxx.github.io/tongjian/article/changshan-taboo/): 「吾乃常山赵子龙也」喊了两千年——可赵子龙的那个常山，早在唐代就因避讳被改名真定。追一遍常山、真定、正定这条名字的死亡与复活，看避讳如何改写一座城的地名。
+- [这三个省，最短的只活了16年，地图上找不到了](https://dengxx.github.io/tongjian/article/gone-provinces/): 热河、察哈尔、绥远——三个从地图上消失的省，最短的只活了16年。它们从哪里来、为何被撤销、地名今天还留在哪里？从近代中国的行政区划史，追回三个消失的省。
+- [中国地图，会从一数到万](https://dengxx.github.io/tongjian/article/number-places/): 三元庵、六里桥、十里铺、万寿路：中国地名会从一数到万。为什么地名里藏着这么多数字？从一到万，数字地名背后是古人给大地标坐标、记里程的老办法。
 - [一座县城一夜沉进湖底，凶手是一支朱笔。](https://dengxx.github.io/tongjian/article/liyang-lake/): 「历阳之都，一夕为湖」——安徽马鞍山和县古名历阳，传说石龟眼赤、朱笔点睛即沉城。从《淮南子》到《舆地纪胜》，追一场沉城传说的来历与今天。
 - [一局棋还没下完，人间过了一百年。](https://dengxx.github.io/tongjian/article/lanke-mountain/): 一局围棋还没下完，人间已过百年。浙江衢州与广东肇庆高要各有一座烂柯山，共用一个成语，故事细节却对不上。翻方志与诗文，看「烂柯」到底从哪来。
 - [唐诗宋词里出现49次的楼兰，其实是个打不到的假想敌。](https://dengxx.github.io/tongjian/article/loulan/): 唐诗里出现37次、宋词里12次——「不破楼兰终不还」的楼兰，为什么总在诗里挨打？把全唐五代诗与全宋词搜了一遍，49次点名背后，是一个唐朝人打不到的假想敌。
@@ -38,8 +38,8 @@
 - [一条河，只剩下了名字。](https://dengxx.github.io/tongjian/article/jiyin/): 济水，《尚书》里与长江、黄河并列的河，今天地图上已搜不到。济南、济源、济宁、济阳都挂着它的名字，还有一个古郡叫济阴。一条消失的河，为什么只剩下名字？
 - [832米内叠着5个古地名，潼关这块地，改了两千年的名。](https://dengxx.github.io/tongjian/article/tongguan/): 黄河在潼关拐了个九十度的弯。以潼关故城为圆心，832米半径内叠着五个古代政区名字，从王莽朝的县一直到清代。五个名字摞在同一块黄土上，看潼关两千年的建置变迁。
 - [2160位古人同籍一个县，庐陵凭什么叫文章节义之邦。](https://dengxx.github.io/tongjian/article/luling/): 《醉翁亭记》末句「太守谓谁？庐陵欧阳修也」。把方志里写庐陵的籍贯一行行数过，有2160条、1843个名字。一个县为什么被称为「文章节义之邦」？从欧阳修到文天祥，看庐陵的人文底账。
-- [安徽的徽，原本是一根三股绳](https://dengxx.github.io/tongjian/article/huizhou-huizi/): 安徽的「徽」不是徽州的徽——它原本是一根三股绳，被一代代写错、写歪，才长成了今天的模样。
-- [长安改过14次名，才变成了西安](https://dengxx.github.io/tongjian/article/xian-rename/): 长安，中国历史上被改名最频繁的都城：十四次更名，每一刀都刻着王朝的兴衰与帝王的野心。
+- [安徽的徽，原本是一根三股绳](https://dengxx.github.io/tongjian/article/huizhou-huizi/): 安徽的「徽」不是徽州的徽——它原本是一根三股绳，被一代代写错、写歪，才长成了今天的模样。从《说文》到方志，拆开「徽」字里的绳、丝与山，看省名的字源流变。
+- [长安改过14次名，才变成了西安](https://dengxx.github.io/tongjian/article/xian-rename/): 长安为什么改叫西安？这座都城在历史上改过十四次名字，每一刀都刻着王朝的兴衰与帝王的野心。从镐京、长安到西安，一口气读完两千多年改名史。
 
 ## 词条页收录口径
 
