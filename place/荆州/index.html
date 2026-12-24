@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-yd="272411e7b9d2">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,139 +10,7 @@
 <meta property="og:locale" content="zh-CN">
 <meta property="og:title" content="荆州：历史沿革、古今对照与古籍出处">
 <meta property="og:description" content="荆州是见载于东汉的历史地名，共 34 期沿革（184—759），涉及东汉、三国、西晋、东晋等朝代。查看荆州的古今地名对照、治所历史坐标、沿革时间线与古籍引文。">
-<style>
-/* base.css —— 舆地通鉴 新页面共享样式（书库/地名/人物/地图/搜索）。
-   色板与文章详情页一致：纸色系 + 朱红强调。由 publish_site.build() 拷贝到站点根。 */
-:root{--ink:#3F3F3F;--title:#1e1e1e;--dim:#8a8578;--faint:#5a5648;
---zhu:#b22222;--qing:#2e5984;--paper:#faf8f2;--page:#efece4;--hair:#d8d2c2;
---card:#fffdf8}
-html,body{margin:0;padding:0;background:var(--page)}
-body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC',
-'Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei',Arial,sans-serif;
-color:var(--ink);font-size:16px;line-height:1.9;letter-spacing:.25px;
--webkit-text-size-adjust:100%}
-.site-main{max-width:920px;margin:0 auto;padding:26px 16px 20px;box-sizing:border-box;
-min-height:60vh}
-a{color:var(--qing)}
-/* ---- 通用卡片 ---- */
-.card{background:var(--card);border:1px solid var(--hair);border-radius:4px;
-padding:18px 20px;margin:0 0 16px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
-.card h2{margin:0 0 12px;font-size:18px;color:var(--title);letter-spacing:.05em}
-.card h3{margin:16px 0 8px;font-size:15px;color:var(--faint)}
-/* ---- 页头 ---- */
-.page-head{max-width:920px;margin:0 auto 20px;padding:0 16px;text-align:center}
-.page-head .pk{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:var(--dim)}
-.page-head h1{margin:10px 0 0;font-size:24px;color:var(--title);letter-spacing:.1em;font-weight:700}
-.page-head .pd{margin-top:8px;font-size:13px;color:var(--dim)}
-/* ---- 搜索框 ---- */
-.searchbar{margin:0 auto 20px;max-width:640px}
-.searchbar input{width:100%;box-sizing:border-box;padding:10px 16px;font-size:15px;
-color:var(--ink);background:var(--card);border:1px solid var(--hair);border-radius:4px;
-outline:none;letter-spacing:.05em}
-.searchbar input:focus{border-color:var(--zhu)}
-/* ---- 列表 / 表格 ---- */
-.rowlist{display:flex;flex-direction:column;gap:10px}
-.rowitem{background:var(--card);border:1px solid var(--hair);border-radius:4px;
-padding:12px 16px;display:flex;align-items:baseline;gap:12px;text-decoration:none;
-color:var(--ink);transition:border-color .15s}
-.rowitem:hover{border-color:var(--zhu)}
-.rowitem .rt{font-size:16px;color:var(--title);font-weight:600;white-space:nowrap}
-.rowitem .rd{font-size:13px;color:var(--dim);flex:1;overflow:hidden;
-text-overflow:ellipsis;white-space:nowrap}
-.rowitem .rm{font-size:12px;color:var(--dim);white-space:nowrap}
-/* ---- 词条页（place/person）---- */
-.entry-head{text-align:center;padding:8px 0 6px}
-.entry-head h1{margin:6px 0 0;font-size:26px;color:var(--title);letter-spacing:.08em}
-.entry-head .em{margin-top:8px;font-size:13px;color:var(--dim);letter-spacing:.12em}
-.entry-head .em .et{color:var(--qing)}
-.dyn-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-.dyn-chips span{font-size:12px;color:var(--zhu);border:1px solid rgba(178,34,34,.35);
-border-radius:999px;padding:1px 10px;letter-spacing:.1em}
-/* 时间线 */
-.tl{list-style:none;margin:0;padding:0}
-.tl li{position:relative;padding:0 0 14px 22px;border-left:1px solid var(--hair);
-margin-left:6px}
-.tl li:last-child{padding-bottom:2px}
-.tl li::before{content:"";position:absolute;left:-4px;top:9px;width:7px;height:7px;
-border-radius:50%;background:var(--zhu)}
-.tl .ty{font-size:12px;color:var(--zhu);letter-spacing:.08em}
-.tl .tt{font-size:14px;color:var(--ink)}
-.tl .tp{font-size:12px;color:var(--dim)}
-/* 引文块 */
-.quote{background:var(--paper);border-left:3px solid var(--hair);border-radius:0 3px 3px 0;
-padding:10px 14px;margin:10px 0}
-.quote .qt{font-size:14px;color:var(--faint);line-height:1.95}
-.quote .qs{font-size:12px;color:var(--dim);margin-top:6px;letter-spacing:.1em}
-.quote .qs a{color:var(--qing);text-decoration:none}
-/* 确定性徽标 */
-.cert{display:inline-block;font-size:11px;border-radius:3px;padding:0 6px;
-letter-spacing:.1em;vertical-align:1px}
-.cert-direct{color:#2e7d43;border:1px solid rgba(46,125,67,.4)}
-.cert-derived{color:var(--qing);border:1px solid rgba(46,89,132,.4)}
-.cert-inferred{color:#a4762a;border:1px solid rgba(164,118,42,.45)}
-.cert-disputed{color:var(--zhu);border:1px solid rgba(178,34,34,.45)}
-/* ---- 分页 / 空态 ---- */
-.empty{text-align:center;color:var(--dim);padding:40px 0;font-size:14px;letter-spacing:.2em}
-.pager{display:none;justify-content:center;align-items:center;gap:14px;margin:22px 0}
-.pager.on{display:flex}
-.pager button{font-size:13px;color:var(--dim);background:var(--card);
-border:1px solid var(--hair);border-radius:3px;padding:5px 14px;cursor:pointer;
-letter-spacing:.1em}
-.pager button:disabled{opacity:.4;cursor:default}
-.pager button:not(:disabled):hover{color:var(--zhu);border-color:var(--zhu)}
-.pager .pg{font-size:12px;color:var(--dim);letter-spacing:.15em}
-/* ---- 浮层（书卡/悬停卡）---- */
-.overlay{position:fixed;inset:0;background:rgba(30,28,22,.45);display:none;
-align-items:center;justify-content:center;z-index:90;padding:20px}
-.overlay.on{display:flex}
-.sheet{background:var(--paper);border:1px solid var(--hair);border-radius:6px;
-max-width:420px;width:100%;padding:24px 26px;box-shadow:0 10px 40px rgba(0,0,0,.25);
-position:relative}
-.sheet h3{margin:0 0 8px;font-size:20px;color:var(--title);letter-spacing:.1em}
-.sheet .sm{font-size:13px;color:var(--dim);margin-bottom:14px}
-.sheet .sb{display:inline-block;font-size:13px;color:var(--zhu);text-decoration:none;
-border:1px solid rgba(178,34,34,.45);border-radius:3px;padding:4px 14px;
-letter-spacing:.15em}
-.sheet .sb:hover{background:rgba(178,34,34,.06)}
-.sheet .sc{position:absolute;top:8px;right:12px;border:none;background:none;
-font-size:18px;color:var(--dim);cursor:pointer;padding:4px}
-.sheet .sc:hover{color:var(--zhu)}
-@media (max-width:560px){
-.site-main{padding:18px 12px 14px}
-.page-head h1{font-size:20px}
-.card{padding:14px}
-}
-
-/* ---------- 全站导航 + 页脚（与 tools/site_kit.py 中 NAV_CSS / FOOT_CSS 同步） ---------- */
-
-.site-nav{background:var(--paper);border-bottom:1px solid var(--hair)}
-.nav-inner{max-width:920px;margin:0 auto;padding:0 16px;display:flex;
-align-items:center;gap:18px;height:46px}
-.nav-brand{font-weight:700;color:var(--title);text-decoration:none;
-letter-spacing:.2em;font-size:15px;white-space:nowrap}
-.nav-brand em{font-style:normal;color:var(--zhu)}
-.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
-.nav-links::-webkit-scrollbar{display:none}
-.nav-links a{font-size:13px;color:var(--dim);text-decoration:none;
-letter-spacing:.15em;padding:4px 10px;border-radius:3px;white-space:nowrap;
-transition:color .15s,background .15s}
-.nav-links a:hover{color:var(--zhu)}
-.nav-links a.on{color:var(--zhu);background:rgba(178,34,34,.07)}
-@media (max-width:560px){.nav-inner{gap:6px;padding:0 8px}
-.nav-brand{font-size:13px;letter-spacing:.1em}
-.nav-links a{padding:4px 5px;font-size:12px;letter-spacing:.02em}}
-
-.site-foot{max-width:920px;margin:34px auto 0;padding:22px 16px 30px;
-border-top:1px solid var(--hair);text-align:center;font-size:12px;
-color:var(--dim);letter-spacing:.2em}
-.site-foot .sf-links{margin-top:8px}
-.site-foot .sf-links a{color:var(--dim);text-decoration:none}
-.site-foot .sf-links a:hover{color:var(--zhu)}
-.site-foot .sf-links span{margin:0 6px;color:var(--hair)}
-.site-foot .sf-legal{margin-top:10px;font-size:11px;color:var(--faint);
-letter-spacing:.08em}
-
-</style>
+<link rel="stylesheet" href="/tongjian/base.css">
 <style>
 .tl .ty{display:block;margin-bottom:2px}
 .tl .tt{margin-right:10px}
@@ -170,7 +38,7 @@ color:var(--title);letter-spacing:.02em}
 <body>
 <nav class="site-nav"><div class="nav-inner"><a class="nav-brand" href="/tongjian/">舆地通鉴<em> ·</em></a><div class="nav-links"><a href="/tongjian/index.html">首页</a><a href="/tongjian/articles.html">文章</a><a href="/tongjian/place.html" class="on">地名</a><a href="/tongjian/person.html">人物</a><a href="/tongjian/atlas.html">地图</a><a href="/tongjian/search.html">搜索</a></div></div></nav>
 <main class="site-main">
-<div class="entry-head"><h1>荆州</h1><div class="em"><span class="cert cert-direct">直据</span></div><div class="dyn-chips"><span>东汉</span><span>三国</span><span>西晋</span><span>东晋</span><span>南北朝</span><span>唐</span><span>隋</span></div></div><div class="card"><h2>沿革时间线（34 期）</h2><ul class="tl"><li><span class="ty">东汉 184—190</span><span class="tt"></span></li><li><span class="ty">东汉 188—225</span><span class="tt"></span></li><li><span class="ty">东汉 191—208</span><span class="tt"></span></li><li><span class="ty">三国 226—290（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">西晋 281—317</span><span class="tt"></span></li><li><span class="ty">西晋 291—327（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">西晋 313—318</span><span class="tt"></span></li><li><span class="ty">西晋 315—347</span><span class="tt"></span></li><li><span class="ty">东晋 318—329（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 328—344</span><span class="tt"></span></li><li><span class="ty">东晋 330—345（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 345—411</span><span class="tt"></span></li><li><span class="ty">东晋 346—385</span><span class="tt"></span></li><li><span class="ty">东晋 351—369</span><span class="tt"></span></li><li><span class="ty">东晋 352—383（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 386—553（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 397—317</span><span class="tt"></span></li><li><span class="ty">东晋 412—428（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 422—451（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 439—493</span><span class="tt"></span></li><li><span class="ty">南北朝 452—453（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 467—588</span><span class="tt"></span></li><li><span class="ty">南北朝 494—505（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 507—586</span><span class="tt"></span></li><li><span class="ty">南北朝 567—589</span><span class="tt"></span></li><li><span class="ty">南北朝 587—588</span><span class="tt">州</span></li><li><span class="ty">南北朝 588—606</span><span class="tt">州</span></li><li><span class="ty">南北朝 589—606（合并 3 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 621—624（合并 2 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 621—741（合并 2 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 625—633（合并 3 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 627—741</span><span class="tt">州</span></li><li><span class="ty">唐 634—741</span><span class="tt">州</span></li><li><span class="ty">唐 758—759（合并 3 条记载）</span><span class="tt">州</span></li></ul></div><div class="card"><h2>古今对照</h2><p class="geo-p">历史中心点 111.8702, 28.9258<span style="color:var(--dim)">（经纬度）</span></p><p class="geo-note">坐标为 TGAZ 沿革层记录的历史中心点，指该期政区治所位置，非现代地理位置。</p></div><div class="card"><h2>引文摘录（6 段）</h2><p style="font-size:12px;color:var(--dim);margin:0 0 4px">截录自馆藏史事条目之原文片段。</p><div class="quote"><div class="qt">三月若一年逺五年【石氏星经】客星干犯东井则大臣诛彗星在东井国大人死七十日主当之五十日相当之三十日兵将当之流星出东井所之国大水【荆州星经】东井八星</div><div class="qs">陕西通志·陜西通志巻一</div></div><div class="quote"><div class="qt">巨卿茂陵人光武帝时以数切谏失旨出为平隂令有政绩复徴拜大中大夫】谢夷吾【字尧卿防稽山险人明帝时为夀张令尝表邑女子张禹之孝行蝗起泰山过夀张界不入以尤异迁荆州刺史】陈　宠【字昭公沛国洨人章帝时泰山太守史称其勤心物务厯二部三卿所在皆有治绩】袁　安【汝</div><div class="qs">山东通志·山东通志卷二十七</div></div><div class="quote"><div class="qt">御之自龙门度汾水拔其新筑五城之应也【隋天文志】建徳三年十月蒲州饥诏遭饥乏絶者令向郿城以西及荆州管内就食五年十一月己卯河东地震六年七月癸未应州献芝草九月甲申绛州献白雀【周书】六年十月己未庚申月连晕规昴毕五车及参占曰兵起又曰王自将兵癸亥帝率众攻晋州</div><div class="qs">山西通志·山西通志卷一百六十二</div></div><div class="quote"><div class="qt">權將諸葛瑾與尚軍對江瑾渡入江中渚而分水軍於江中尚夜多持油船將歩騎萬餘人於下流濳渡攻革諸軍夾江燒其舟船水陸並攻破之城未拔會大疫詔勅尚引諸軍還益封六百户并前千九百戸假鉞進爲牧荆州殘荒外接蠻夷而與□萬曆二六四年刋魂志乞五百主五吳阻漢水爲境舊良、多居江</div><div class="qs">三國志：四十五卷</div></div><div class="quote"><div class="qt">降立幡旗爲象人於城上因遁走兵皆解散尚十餘騎權先使朱然潘璋斷其徑路十二月璋司馬馬忠獲羽及其子平都督趙累等於章鄕遂定荆州是歲大疫盡除荆州民租稅曹公表權爲驃騎將軍假節領荆州牧封南昌侯權遣校尉梁寓奉貢干漢及令王惇市馬又遣朱光等歸魏略曰梁寓字孔儒吳人也權</div><div class="qs">三國志：四十五卷</div></div><div class="quote"><div class="qt">子以生，惟此君子，作汉之英，德为龙光，声化鹤鸣。此山以建安三年崩，声闻五六十里，雉皆屋雊。县人恶之，以问侍中庞季。季云：山崩川竭，国土将亡之占也。十三年，魏武平荆州，沔南凋散。沔水又迳鄀县故城南，古鄀子之国也，秦、楚之间，自商、密迁此，为楚附庸</div><div class="qs">水经注·卷二十八</div></div></div><div class="card"><h2>相关链接</h2><div class="rel"><a href="/tongjian/atlas.html#name=荆州">地图定位 ↗</a><a href="/tongjian/place.html">地名频道 ↗</a><a href="/tongjian/place-index.html">地名索引 ↗</a></div></div>
+<div class="entry-head"><h1>荆州</h1><div class="dyn-chips"><span>东汉</span><span>三国</span><span>西晋</span><span>东晋</span><span>南北朝</span><span>唐</span><span>隋</span></div></div><div class="card"><h2>沿革时间线（34 期）</h2><ul class="tl"><li><span class="ty">东汉 184—190</span><span class="tt"></span></li><li><span class="ty">东汉 188—225</span><span class="tt"></span></li><li><span class="ty">东汉 191—208</span><span class="tt"></span></li><li><span class="ty">三国 226—290（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">西晋 281—317</span><span class="tt"></span></li><li><span class="ty">西晋 291—327（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">西晋 313—318</span><span class="tt"></span></li><li><span class="ty">西晋 315—347</span><span class="tt"></span></li><li><span class="ty">东晋 318—329（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 328—344</span><span class="tt"></span></li><li><span class="ty">东晋 330—345（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 345—411</span><span class="tt"></span></li><li><span class="ty">东晋 346—385</span><span class="tt"></span></li><li><span class="ty">东晋 351—369</span><span class="tt"></span></li><li><span class="ty">东晋 352—383（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 386—553（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">东晋 397—317</span><span class="tt"></span></li><li><span class="ty">东晋 412—428（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 422—451（合并 3 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 439—493</span><span class="tt"></span></li><li><span class="ty">南北朝 452—453（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 467—588</span><span class="tt"></span></li><li><span class="ty">南北朝 494—505（合并 2 条记载）</span><span class="tt"></span></li><li><span class="ty">南北朝 507—586</span><span class="tt"></span></li><li><span class="ty">南北朝 567—589</span><span class="tt"></span></li><li><span class="ty">南北朝 587—588</span><span class="tt">州</span></li><li><span class="ty">南北朝 588—606</span><span class="tt">州</span></li><li><span class="ty">南北朝 589—606（合并 3 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 621—624（合并 2 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 621—741（合并 2 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 625—633（合并 3 条记载）</span><span class="tt">州</span></li><li><span class="ty">唐 627—741</span><span class="tt">州</span></li><li><span class="ty">唐 634—741</span><span class="tt">州</span></li><li><span class="ty">唐 758—759（合并 3 条记载）</span><span class="tt">州</span></li></ul></div><div class="card"><h2>古今对照</h2><p class="geo-p">历史中心点 111.8702, 28.9258<span style="color:var(--dim)">（经纬度）</span></p><p class="geo-note">坐标为 TGAZ 沿革层记录的历史中心点，指该期政区治所位置，非现代地理位置。</p></div><div class="card"><h2>引文摘录（6 段）</h2><p style="font-size:12px;color:var(--dim);margin:0 0 4px">截录自馆藏史事条目之原文片段。</p><div class="quote"><div class="qt">三月若一年逺五年【石氏星经】客星干犯东井则大臣诛彗星在东井国大人死七十日主当之五十日相当之三十日兵将当之流星出东井所之国大水【荆州星经】东井八星</div><div class="qs">陕西通志·陜西通志巻一</div></div><div class="quote"><div class="qt">巨卿茂陵人光武帝时以数切谏失旨出为平隂令有政绩复徴拜大中大夫】谢夷吾【字尧卿防稽山险人明帝时为夀张令尝表邑女子张禹之孝行蝗起泰山过夀张界不入以尤异迁荆州刺史】陈　宠【字昭公沛国洨人章帝时泰山太守史称其勤心物务厯二部三卿所在皆有治绩】袁　安【汝</div><div class="qs">山东通志·山东通志卷二十七</div></div><div class="quote"><div class="qt">御之自龙门度汾水拔其新筑五城之应也【隋天文志】建徳三年十月蒲州饥诏遭饥乏絶者令向郿城以西及荆州管内就食五年十一月己卯河东地震六年七月癸未应州献芝草九月甲申绛州献白雀【周书】六年十月己未庚申月连晕规昴毕五车及参占曰兵起又曰王自将兵癸亥帝率众攻晋州</div><div class="qs">山西通志·山西通志卷一百六十二</div></div><div class="quote"><div class="qt">權將諸葛瑾與尚軍對江瑾渡入江中渚而分水軍於江中尚夜多持油船將歩騎萬餘人於下流濳渡攻革諸軍夾江燒其舟船水陸並攻破之城未拔會大疫詔勅尚引諸軍還益封六百户并前千九百戸假鉞進爲牧荆州殘荒外接蠻夷而與□萬曆二六四年刋魂志乞五百主五吳阻漢水爲境舊良、多居江</div><div class="qs">三國志：四十五卷</div></div><div class="quote"><div class="qt">降立幡旗爲象人於城上因遁走兵皆解散尚十餘騎權先使朱然潘璋斷其徑路十二月璋司馬馬忠獲羽及其子平都督趙累等於章鄕遂定荆州是歲大疫盡除荆州民租稅曹公表權爲驃騎將軍假節領荆州牧封南昌侯權遣校尉梁寓奉貢干漢及令王惇市馬又遣朱光等歸魏略曰梁寓字孔儒吳人也權</div><div class="qs">三國志：四十五卷</div></div><div class="quote"><div class="qt">子以生，惟此君子，作汉之英，德为龙光，声化鹤鸣。此山以建安三年崩，声闻五六十里，雉皆屋雊。县人恶之，以问侍中庞季。季云：山崩川竭，国土将亡之占也。十三年，魏武平荆州，沔南凋散。沔水又迳鄀县故城南，古鄀子之国也，秦、楚之间，自商、密迁此，为楚附庸</div><div class="qs">水经注·卷二十八</div></div></div><div class="card"><h2>相关链接</h2><div class="rel"><a href="/tongjian/atlas.html#name=荆州">地图定位 ↗</a><a href="/tongjian/place.html">地名频道 ↗</a><a href="/tongjian/place-index.html">地名索引 ↗</a></div></div>
 <!-- nb:start --><style>.nb-note{font-size:12px;color:var(--dim);margin:0 0 6px}.nb-list{list-style:none;margin:4px 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 22px}.nb-list li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px dashed var(--hair)}.nb-list a{color:var(--title);text-decoration:none;font-size:15px}.nb-list a:hover{color:var(--zhu)}.nb-d{font-size:11px;color:var(--dim);white-space:nowrap}</style><div class="card nb-card"><h2>邻近的历史地名</h2><p class="nb-note">按历史中心点坐标由近到远列出。该坐标是各朝政区治所的历史中心点，非现代地理位置，距离仅供参考。</p><ul class="nb-list"><li><a href="https://dengxx.github.io/tongjian/place/%E5%B8%B8%E5%BE%B7%E5%BA%9C/">常德府</a><span class="nb-d">约 21 公里</span></li><li><a href="https://dengxx.github.io/tongjian/place/%E6%9C%97%E5%B7%9E/">朗州</a><span class="nb-d">约 21 公里</span></li><li><a href="https://dengxx.github.io/tongjian/place/%E6%AD%A6%E5%B7%9E/">武州</a><span class="nb-d">约 21 公里</span></li><li><a href="https://dengxx.github.io/tongjian/place/%E6%BE%A7%E5%B7%9E/">澧州</a><span class="nb-d">约 77 公里</span></li><li><a href="https://dengxx.github.io/tongjian/place/%E6%BD%AD%E5%B7%9E/">潭州</a><span class="nb-d">约 135 公里</span></li><li><a href="https://dengxx.github.io/tongjian/place/%E6%B2%85%E5%B7%9E/">沅州</a><span class="nb-d">约 147 公里</span></li></ul><div class="rel"><a href="/tongjian/place-index.html">全部地名索引 ↗</a></div></div><!-- nb:end -->
 </main>
 
@@ -188,5 +56,5 @@ color:var(--title);letter-spacing:.02em}
 </div>
 
 
-<!--yd:272411e7b9d2--></body>
+</body>
 </html>

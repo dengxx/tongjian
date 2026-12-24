@@ -145,7 +145,6 @@ function init(){
     var ovEl=document.getElementById('pdo-overlay');
     var ovBody=document.getElementById('pdo-body');
     function yr(y){return y!=null?String(y):'?';}
-    var CERT_CLASS={'直据':'cert-direct','推证':'cert-derived','推断':'cert-inferred','存疑':'cert-disputed'};
     function rowLi(r){
       var y=r[0],ey=r[1],pl=r[2],ds=r[3],loc=r[4];
       var ty=(y!=null&&ey!=null&&ey!==y)?(y+'—'+ey):(y!=null?String(y):(ey!=null?String(ey):'年代不详'));
@@ -161,9 +160,8 @@ function init(){
       return ((a[1]||0)-(b[1]||0));
     }
     function detailHTML(name,v,d){
-      var ids=d[0]||[], cert=d[1], chips=d[2]||[], dpl=d[3], dx=d[4], dy=d[5], rows=d[6]||[], gazRows=d[7]||[];
+      var ids=d[0]||[], chips=d[2]||[], dpl=d[3], dx=d[4], dy=d[5], rows=d[6]||[], gazRows=d[7]||[];
       var html='<header class="entry-head"><h1 id="pdo-title">'+esc(name)+'</h1><div class="em"><span class="et">'+esc(meta(v))+'</span>';
-      if(cert)html+=' · <span class="cert '+(CERT_CLASS[cert]||'cert-inferred')+'">'+esc(cert)+'</span>';
       html+='</div>';
       if(chips.length)html+='<div class="dyn-chips">'+chips.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>';
       html+='</header>';
