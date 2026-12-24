@@ -196,7 +196,7 @@ transition:color .15s,background .15s}
   if (!arts.length) return;
   arts.sort(function (x, y) { return (y.a.date || "").localeCompare(x.a.date || ""); });
 
-  var PAGE_SIZE = 5;
+  var PAGE_SIZE = 1000; // W24：首页目录一次性输出全部文章内链，执行 JS 的爬虫（Googlebot 等）也能看到全部链接；分页条仅在超过 1000 篇时出现
   var state = { q: "", page: 1 };
 
   var input = document.getElementById("q");
