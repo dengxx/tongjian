@@ -14,17 +14,23 @@
 ## 主要页面
 
 - [舆地通鉴 · 古籍里的地名与山河](https://dengxx.github.io/tongjian/): 首页，文章与各频道入口
-- [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部考据文章索引（当前 17 篇）
+- [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部考据文章索引（当前 23 篇）
 - [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口（已放行可检索词条 248 个）
 - [人物频道](https://dengxx.github.io/tongjian/person.html): 历代人物词条入口（已放行可检索词条 209 个）
 - [地名索引](https://dengxx.github.io/tongjian/place-index.html): 全部可检索地名词条（当前 248 条），按拼音首字母排列
 - [人物索引](https://dengxx.github.io/tongjian/person-index.html): 全部可检索人物词条（当前 209 条），按拼音首字母排列
 - [历史地图](https://dengxx.github.io/tongjian/atlas.html): 历代政区与聚落分布
 
-## 文章（17 篇，按发布日期倒序）
+## 文章（23 篇，按发布日期倒序）
 
 - [一个明朝兵部尚书，四个地方都说他是自己人](https://dengxx.github.io/tongjian/article/jiaren-yuan/): 万泉、河津、万全、万全都司——明代兵部尚书贾仁元的籍贯，在几部方志里被写成了四个地方。程序比对出线索，人眼回到原书逐条核对。
 - [灶王爷上天前，为啥先吃块糖？](https://dengxx.github.io/tongjian/article/jizao/): 二十三，糖瓜粘。灶王爷上天前为啥先吃糖？从民国《双城县志》的「粘住神口」，到《帝京景物略》的九个字祝词、《东京梦华录》的「醉司命」——一块糖背后是中国人的祭灶公关学。
+- [八十多年前的县志里，有一首催生谣把年龄焦虑唱到六十岁](https://dengxx.github.io/tongjian/article/cuisheng-yao/): 民国《通化县志》里录了一首嗣续歌，把无子的焦虑从二十岁一路唱到六十岁。一首被县志郑重收进的催生谣，是旧时代人口压力的民间回声，也是方志替普通人保存情绪的证据。
+- [清朝北漂在北京买了103间房，只给老乡住](https://dengxx.github.io/tongjian/article/huiguan/): 清朝的北京会馆，是同乡士子与商帮的落脚处。103间房只给老乡住——谁出钱、谁入住、谁管理，一本会馆房产账，就是一部移民社会的互助史。
+- [六岁能写文章的神童，后来都怎么样了](https://dengxx.github.io/tongjian/article/shentong/): 方志里「六岁能文」的神童条目，后来都怎么样了？把神童们的后半生一个个追出来：有的兑现天赋，有的泯然众人，有的干脆消失。方志只记开头，这篇补上结局。
+- [宋朝皇帝的年货单，820斤茶只算土特产](https://dengxx.github.io/tongjian/article/tugong/): 建州820斤茶、福州6万颗荔枝——宋朝皇帝的年货单上，这些只算「土特产」。读土贡清单：清单上写的是物，背后站着的是人；账单早在别的地方付过了。
+- [古代没有热搜，老百姓把贪官编成歌天天唱](https://dengxx.github.io/tongjian/article/tanguan-yao/): 没有热搜，不代表没有舆论。「易打鬼，清如水」唱清官，「狗吠要钱」骂贪官，一首歌把两个人的官声钉在一起。古代是读书人替大家按了保存键，好口碑则像那条下塘，被人叫了几百年。
+- [明朝人为了不内耗，活着就把墓志写好了](https://dengxx.github.io/tongjian/article/muzhi/): 张庶「万事都休在盖棺」、曹庭栋自题「慈山居士寿藏」、赵岐贤人宴、王夫之七字碑——活着给自己写墓志，不是悲观，是提前把一生结清：不花冤枉钱，不听谀墓词。
 - [赵子龙的那个常山，是被人改了名的](https://dengxx.github.io/tongjian/article/changshan-taboo/): 「吾乃常山赵子龙也」喊了两千年——可赵子龙的那个常山，早在唐代就因避讳被改名真定。追一遍常山、真定、正定这条名字的死亡与复活，看避讳如何改写一座城的地名。
 - [这三个省，最短的只活了16年，地图上找不到了](https://dengxx.github.io/tongjian/article/gone-provinces/): 热河、察哈尔、绥远——三个从地图上消失的省，最短的只活了16年。它们从哪里来、为何被撤销、地名今天还留在哪里？从近代中国的行政区划史，追回三个消失的省。
 - [中国地图，会从一数到万](https://dengxx.github.io/tongjian/article/number-places/): 三元庵、六里桥、十里铺、万寿路：中国地名会从一数到万。为什么地名里藏着这么多数字？从一到万，数字地名背后是古人给大地标坐标、记里程的老办法。
