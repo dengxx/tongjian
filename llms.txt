@@ -17,6 +17,8 @@
 - [文章目录](https://dengxx.github.io/tongjian/articles.html): 全部考据文章索引（当前 16 篇）
 - [地名频道](https://dengxx.github.io/tongjian/place.html): 历代地名沿革查询入口（已放行可检索词条 230 个）
 - [人物频道](https://dengxx.github.io/tongjian/person.html): 历代人物词条入口（已放行可检索词条 209 个）
+- [地名索引](https://dengxx.github.io/tongjian/place-index.html): 全部可检索地名词条（当前 230 条），按拼音首字母排列
+- [人物索引](https://dengxx.github.io/tongjian/person-index.html): 全部可检索人物词条（当前 209 条），按拼音首字母排列
 - [历史地图](https://dengxx.github.io/tongjian/atlas.html): 历代政区与聚落分布
 
 ## 文章（16 篇，按发布日期倒序）
